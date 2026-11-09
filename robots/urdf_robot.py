@@ -114,6 +114,8 @@ class URDFRobot(LeggedRobot):
             max_leg_reach = max(max_leg_reach, reach)
 
         base_height = max_leg_reach * 0.7  # standing at ~70% of full extension
+        # Exposed for MotionController (terrain-following hover height)
+        self.base_height = base_height
         if base_position is None:
             base_position = np.array([0.0, 0.0, base_height])
 

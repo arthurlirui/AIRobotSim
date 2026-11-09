@@ -110,33 +110,37 @@ class ScriptedNavExpert:
 
     def act(self, obs: np.ndarray) -> np.ndarray:
         # obs = [goal_body(3), vel(3), rays(n)]
+        # rays span -90°..+90° in the body frame: negative angles are the
+        # robot's RIGHT side, positive angles the LEFT side
         n = self.env.n_rays
         rays = obs[6:6 + n]
         goal_x, goal_y = obs[0], obs[1]
 
-        # Desired heading is toward the goal; obstacle avoidance via the
-        # ray with the most clearance on each half
         mid = n // 2
-        left_clear = np.mean(rays[:mid]) if mid else 1.0
-        right_clear = np.mean(rays[mid + 1:]) if mid else 1.0
-        front = rays[mid] if n % 2 else np.mean(rays)
+        right_clear = np.mean(rays[:mid]) if mid else 1.0
+        left_clear = np.mean(rays[mid + 1:]) if mid else 1.0
+        if n % 2:
+            front = rays[mid]
+        else:
+            front = np.mean(rays[mid - 1:mid + 1])  # two centre rays
 
         steer = 0.0
         speed = 1.0
-        if front < 0.4:  # obstacle ahead
+        if front < 0.4:  # obstacle ahead → veer toward the clearer side
             speed = 0.3
             steer = 1.0 if left_clear > right_clear else -1.0
-        # Combine goal-seeking (small proportional steer) with avoidance
-        steer += np.clip(-goal_y * 2.0, -0.5, 0.5)
-        # Slow near goal
-        dist = np.hypot(goal_x, goal_y)
-        if dist < 0.05:
+        # Combine goal-seeking (small proportional steer): goal on the
+        # left (goal_y > 0) needs a positive yaw rate (turn left)
+        steer += np.clip(goal_y * 2.0, -0.5, 0.5)
+        # Slow near goal — undo the observation normalisation (goal /20)
+        dist_m = np.hypot(goal_x, goal_y) * 20.0
+        if dist_m < self.env.reach_radius:
             speed = 0.0
 
         if self.env.action_dim == 2:
             return np.array([speed, np.clip(steer, -1, 1)])
         return np.array([np.clip(speed, -1, 1),
-                         np.clip(-goal_y, -1, 1) * 0.5,
+                         np.clip(goal_y, -1, 1) * 0.5,
                          np.clip(obs[2], -1, 1) * 0.5])
 
 

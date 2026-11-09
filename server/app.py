@@ -107,11 +107,25 @@ class ScenarioRunRequest(BaseModel):
     name: str = "scenario"
 
 
+# Defensive upper bound on episode length for the synchronous endpoint —
+# a hostile/typo'd config must not occupy a thread-pool thread for hours.
+MAX_SCENARIO_STEPS = 100_000
+
+
 @app.post("/api/scenarios/run")
 def run_scenario(req: ScenarioRunRequest) -> dict:
+    steps = req.config.get("steps", 100)
+    if not isinstance(steps, int) or isinstance(steps, bool) or steps < 0:
+        return {"error": f"'steps' must be a non-negative integer, "
+                         f"got {steps!r}"}
+    if steps > MAX_SCENARIO_STEPS:
+        return {"error": f"'steps' too large (max {MAX_SCENARIO_STEPS})"}
     t0 = time.perf_counter()
-    sc = Scenario.from_dict({"name": req.name, **req.config})
-    result = sc.run()
+    try:
+        sc = Scenario.from_dict({"name": req.name, **req.config})
+        result = sc.run()
+    except Exception as e:
+        return {"error": f"scenario failed: {type(e).__name__}: {e}"}
     wall = time.perf_counter() - t0
     return {
         "scenario": result.scenario_name,
@@ -226,6 +240,9 @@ def _vec(v) -> list[float]:
 async def ws_sim(ws: WebSocket) -> None:
     await ws.accept()
     session: Optional[SimSession] = None
+    # Upper bound on frames per "step" message — protects the event loop
+    # from a single request blocking it for hours.
+    MAX_STEP_FRAMES = 1000
     try:
         while True:
             raw = await ws.receive_text()
@@ -239,7 +256,12 @@ async def ws_sim(ws: WebSocket) -> None:
 
             if mtype == "create":
                 cfg = msg.get("config", {})
-                session = SimSession(cfg)
+                try:
+                    session = SimSession(cfg)
+                except Exception as e:
+                    await ws.send_json({"type": "error",
+                                        "message": f"create failed: {e}"})
+                    continue
                 info = session.describe()
                 await ws.send_json({"type": "created", **info,
                                     "terrain": terrain_payload(session.env)})
@@ -249,22 +271,34 @@ async def ws_sim(ws: WebSocket) -> None:
                     await ws.send_json({"type": "error",
                                         "message": "no active simulation"})
                     continue
-                n = int(msg.get("n", 1))
-                for _ in range(n):
-                    outputs = session.world.step()
-                    await ws.send_json({
-                        "type": "frame",
-                        "t": session.world.t,
-                        "step": session.step_index,
-                        "robots": snapshot_payload(session.world),
-                        "lidar": {rid: lidar_payload(rid, session.world)
-                                  for rid in session.world.robots},
-                        "comm_links": comm_links_payload(session.world),
-                        "algorithms": algorithm_metrics_payload(session.world),
-                        "actions": {rid: _jsonable([float(x) for x in out.actions.get(rid, [])])
-                                    for out in outputs for rid in out.actions},
-                    })
-                    session.step_index += 1
+                try:
+                    n = int(msg.get("n", 1))
+                except (TypeError, ValueError):
+                    await ws.send_json({"type": "error",
+                                        "message": "'n' must be an integer"})
+                    continue
+                n = max(1, min(n, MAX_STEP_FRAMES))
+                try:
+                    for _ in range(n):
+                        outputs = session.world.step()
+                        await ws.send_json({
+                            "type": "frame",
+                            "t": session.world.t,
+                            "step": session.step_index,
+                            "robots": snapshot_payload(session.world),
+                            "lidar": {rid: lidar_payload(rid, session.world)
+                                      for rid in session.world.robots},
+                            "comm_links": comm_links_payload(session.world),
+                            "algorithms": algorithm_metrics_payload(session.world),
+                            "actions": {rid: _jsonable([float(x) for x in out.actions.get(rid, [])])
+                                        for out in outputs for rid in out.actions},
+                        })
+                        session.step_index += 1
+                except Exception as e:
+                    # A failed step must not kill the connection — report
+                    # it and let the client decide (recreate / disconnect).
+                    await ws.send_json({"type": "error",
+                                        "message": f"step failed: {e}"})
 
             elif mtype == "pause":
                 # The client simply stops sending "step"; nothing to do
@@ -273,8 +307,13 @@ async def ws_sim(ws: WebSocket) -> None:
 
             elif mtype == "reset":
                 if session is not None:
-                    cfg = session.config
-                    session = SimSession(cfg)
+                    try:
+                        cfg = session.config
+                        session = SimSession(cfg)
+                    except Exception as e:
+                        await ws.send_json({"type": "error",
+                                            "message": f"reset failed: {e}"})
+                        continue
                     await ws.send_json({
                         "type": "created",
                         **session.describe(),

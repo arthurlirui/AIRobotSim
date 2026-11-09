@@ -58,6 +58,7 @@ class NavigationEnv:
         self.rng = np.random.default_rng(seed)
         self._steps = 0
         self._start: Optional[np.ndarray] = None
+        self._start_orientation: Optional[np.ndarray] = None
 
     # ------------------------------------------------------------------
     # Spaces (informal — arrays, not gym.Space objects)
@@ -94,7 +95,10 @@ class NavigationEnv:
         rays = np.ones(self.n_rays)
         for i in range(self.n_rays):
             ang = -np.pi / 2 + np.pi * i / max(self.n_rays - 1, 1)
-            d = np.array([c * np.cos(ang), s * np.cos(ang), np.sin(ang)])
+            # Horizontal fan: rotate the body-frame ray direction by yaw
+            d = np.array([c * np.cos(ang) - s * np.sin(ang),
+                          s * np.cos(ang) + c * np.sin(ang),
+                          0.0])
             hit = self.env.ray_cast(self.robot.position + np.array([0, 0, 0.1]),
                                     d, max_dist=self.ray_range)
             rays[i] = (hit if hit is not None else self.ray_range) / self.ray_range
@@ -102,11 +106,25 @@ class NavigationEnv:
         return np.concatenate([goal_body, vel, rays])
 
     def reset(self, *, start: Optional[np.ndarray] = None) -> np.ndarray:
+        """Reset to the episode start pose.
+
+        The first ``reset()`` records the robot's current pose as the
+        episode start; later resets always restore it so episodes never
+        chain.  Pass ``start`` to override the start position.
+        """
         if start is not None:
-            self.robot.state.base_position = np.asarray(start, dtype=float).copy()
+            self._start = np.asarray(start, dtype=float).copy()
+        if self._start_orientation is None:
+            # First reset: the current pose becomes the episode start
+            if self._start is None:
+                self._start = self.robot.position.copy()
+            self._start_orientation = \
+                self.robot.state.base_orientation.copy()
+        # Always restore the episode start so episodes don't chain
+        self.robot.state.base_position = self._start.copy()
+        self.robot.state.base_orientation[:] = self._start_orientation
         self.robot.state.base_velocity[:] = 0
         self.robot.state.base_angular_velocity[:] = 0
-        self._start = self.robot.position.copy()
         self._steps = 0
         return self._observation()
 

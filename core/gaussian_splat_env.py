@@ -183,12 +183,15 @@ class GaussianSplatEnv:
             s = self.splats[idx]
             if s.contains_point(point, n_sigma=2.0):
                 results.append(idx)
-        # Also check by distance for safety
+        # Also check by anisotropic distance for safety: each axis is
+        # scaled by its own semi-axis + radius, so a flat ground splat
+        # only collides near its actual slab, not within max(scale) in 3D.
         if not results:
             for idx in self._nearby_indices(point):
                 s = self.splats[idx]
-                d = np.linalg.norm(point - s.position)
-                if d < radius + max(s.scale):
+                denom = np.maximum(s.scale, 1e-6) + radius
+                d = np.linalg.norm((point - s.position) / denom)
+                if d <= 1.0:
                     results.append(idx)
         return results
 

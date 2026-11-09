@@ -274,6 +274,12 @@ class GaitPlanner:
             hip = leg_offsets[name].copy()
             foot_rest_z = -0.3
 
+            if name not in leg_order:
+                # Not a hexapod leg (e.g. biped/quadruped): just stand
+                cmd.foot_targets[name] = hip + np.array([0, 0, foot_rest_z])
+                cmd.contacts[name] = True
+                continue
+
             idx = leg_order.index(name)
             swing_start = idx * swing_frac
             swing_end = swing_start + swing_frac

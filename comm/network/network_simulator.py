@@ -255,9 +255,12 @@ class CommNetworkSimulator:
                                   drop_reason="no_route")
 
         q = self.topology.route_quality(path)
-        # Simple per-packet delivery probability: 1 - path_ber, sampled.
-        # For deterministic reporting we flag delivered = path_ber < 0.5.
-        delivered = q["path_ber"] < 0.5
+        # Per-packet delivery probability: the whole payload survives all
+        # hops, i.e. (1 - path_ber) ** payload_size_bits.  For
+        # deterministic reporting we flag delivered when that probability
+        # is at least 50% (rather than the raw per-bit BER).
+        survival = (1.0 - min(q["path_ber"], 1.0)) ** max(payload_size_bits, 1)
+        delivered = survival >= 0.5
         return DeliveryResult(
             delivered=delivered,
             path=path,

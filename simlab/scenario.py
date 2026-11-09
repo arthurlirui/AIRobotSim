@@ -60,8 +60,10 @@ class Scenario:
         ec = self.config.get("env", {})
         if ec.get("terrain"):
             gen = TerrainGenerator()
-            splats = gen.generate(ec["terrain"], **ec.get("terrain_kwargs", {}))
-            return GaussianSplatEnv(splats, ground_level=ec.get("ground_level", 0.0))
+            env = gen.generate_single(ec["terrain"],
+                                      **ec.get("terrain_kwargs", {}))
+            env.ground_level = float(ec.get("ground_level", 0.0))
+            return env
         if ec.get("procedural"):
             return self._procedural_env(ec["procedural"])
         # default: a small synthetic scene with a few obstacle splats

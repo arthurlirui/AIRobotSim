@@ -91,8 +91,8 @@ class BoidsSwarm(SwarmControlBase):
 
         # connectivity metric from comm snapshot
         snap = observations.get("comm_snapshot")
-        if snap is not None and getattr(snap, "topology_adjacency", None) is not None:
-            adj = snap.topology_adjacency
+        if snap is not None and getattr(snap, "adjacency", None) is not None:
+            adj = snap.adjacency
             if adj.shape[0] == n and adj.any():
                 self._connected_steps += 1
 
@@ -195,8 +195,8 @@ class ConsensusSwarm(SwarmControlBase):
         # adjacency from comm snapshot (fallback to all-to-all)
         snap = observations.get("comm_snapshot")
         adj = None
-        if snap is not None and getattr(snap, "topology_adjacency", None) is not None:
-            adj = snap.topology_adjacency
+        if snap is not None and getattr(snap, "adjacency", None) is not None:
+            adj = snap.adjacency
             if adj.shape[0] != n:
                 adj = None
         if adj is None:

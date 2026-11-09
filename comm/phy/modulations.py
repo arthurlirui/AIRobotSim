@@ -32,10 +32,10 @@ def _erfc(x: float) -> float:
 
 
 def _bpsk_ber(snr_lin: float) -> float:
-    """Exact BER for coherent BPSK: 0.5 * erfc(sqrt(2*Eb/N0))."""
+    """Exact BER for coherent BPSK: 0.5 * erfc(sqrt(Eb/N0))."""
     if snr_lin <= 0.0:
         return 0.5
-    return 0.5 * _erfc(math.sqrt(2.0 * snr_lin))
+    return 0.5 * _erfc(math.sqrt(snr_lin))
 
 
 def _qpsk_ber(snr_lin: float) -> float:

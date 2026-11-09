@@ -89,6 +89,11 @@ class GaitController:
         self._prev: dict[str, np.ndarray] = {}
         self._init_footholds()
 
+        # Body hover height above the lowest active contact in the
+        # design's neutral stance (used to pin body height while walking)
+        zs = [w[2] for w in self._landed.values()]
+        self._hover_height = float(self.robot.base_position[2] - min(zs))
+
     # ------------------------------------------------------------------
     # Setup helpers
     # ------------------------------------------------------------------
@@ -143,8 +148,8 @@ class GaitController:
 
         # Start-of-swing detection per group: phase crossed g_start
         def _crossed(g_start: float) -> bool:
-            if self.phase < prev_phase:   # wrap: treat as full crossing
-                return True
+            if self.phase < prev_phase:   # wrapped past 1.0 this step
+                return g_start > prev_phase or g_start <= self.phase
             return prev_phase < g_start <= self.phase
 
         # Assemble the joint command by merging per-leg IK solutions
@@ -156,7 +161,7 @@ class GaitController:
             g_start = gi * swing_frac
             in_swing = g_start <= self.phase < g_start + swing_frac
 
-            if _crossed(g_start) or (self.phase < prev_phase and gi == 0):
+            if _crossed(g_start):
                 # A new swing begins: previous target becomes the source
                 self._prev[foot] = self._landed[foot].copy()
                 # Next foothold: stride ahead of the landing point
@@ -186,17 +191,18 @@ class GaitController:
         # PD-step toward the merged joint targets
         self.robot.step(dt, q_desired)
 
-        # Body propulsion: advance the base over the stance feet
+        # Body propulsion: the body advances one stride per cycle to match
+        # the feet (each swing moves a foot one stride per cycle)
         self.robot.base_position += heading_vec * (self.stride * speed) \
-            * dt / self.period * n_groups
+            * dt / self.period
 
         # Keep grounded: lowest active contact pins the body height
         self.robot.update_contacts(self.env)
         active_z = [self.robot.contact_positions[f][2]
                     for f, a in self.robot.contact_active.items() if a]
         if active_z:
-            target_z = float(np.mean(active_z))
-            # Body hover height from the design's neutral stance
-            self.robot.base_position[2] += 0.5 * (target_z - target_z)
+            target_z = min(active_z) + self._hover_height
+            self.robot.base_position[2] += 0.5 * (target_z
+                                                  - self.robot.base_position[2])
 
         return q_desired

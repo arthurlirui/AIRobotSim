@@ -207,7 +207,9 @@ class VectorizedSwarm(World):
         for i, rid in enumerate(ids):
             a = actions.get(rid)
             if a is not None:
-                act[i] = np.asarray(a, dtype=float)[:3]
+                a = np.asarray(a, dtype=float).ravel()
+                # Wheeled robots emit 2-tuples (v, omega) — zero-pad to 3.
+                act[i, :min(len(a), 3)] = a[:3]
         for i, rid in enumerate(ids):
             robot = self.robots[rid]
             if isinstance(robot, UAV):
