@@ -1,12 +1,16 @@
-# AIRobotSim — 基于三维重建的机器人集群交互实验平台
+# AIRobotSim — 城市级智慧城市模拟器与数字孪生平台
 
 [English](#english) | 简体中文
 
-> 一个以**高保真三维重建**为场景、以 **Three.js** 为渲染与交互层、以真实机器人模型为主体的机器人集群 / 通信 / 交互**实验平台**。
+> **愿景**：让每一座城市都拥有一个可计算、可推演、可交互的数字镜像——无人机在楼宇间配送、人形机器人在街区间巡检、自动驾驶汽车在真实交通流中穿行，这一切都能在真实城市的三维重建场景中被**低成本、可重复、可观测**地研究、验证和迭代。
+>
+> **使命**：构建一个**城市级模拟器 + 城市级数字孪生系统**——以高保真三维重建（3D Gaussian Splatting, 3DGS）为空间底座、以真实机器人模型为行为主体、以真实传感器物理模型为感知通道、以城市级算法（感知 / 规划 / 交通 / AI）为智能核心，为智慧未来城市提供从"单机行为"到"城市级群体智能"的全栈仿真与推演能力。
 
-AIRobotSim 面向的核心问题是：当多台足式机器人被放进一个由真实世界三维重建（3D Gaussian Splatting, 3DGS / NeRF 类高保真重建）生成的虚拟场景中时，**集群协同、机间通信、个体-环境交互**这些在物理世界中昂贵且难以复现的问题，能否在一个可重复、可观测、可改造的数字场景中被研究、验证和迭代。
+系统的完整蓝图（总体架构、地图 / 传感器 / 算法 / 机器人模块设计、数字孪生编排、路线图）见 **[城市级数字孪生总体设计](docs/city-digital-twin-design.md)**；开源工具选型（CARLA / SUMO / Cesium / Lanelet2 / 3DGS 城市重建等，2026-11 调研）见 **[开源工具调研](docs/opensource-tools-survey.md)**。
 
-平台目前以 Python 仿真内核 + Three.js 前端的形式组织：Python 侧负责机器人运动学 / 动力学、步态规划、地形适应与碰撞；Three.js 侧（`assets/preview.html`）负责 3DGS 场景渲染、机器人可视化和实时交互。两者通过 JSON 动画数据（`assets/animation_data.json`）解耦，方便独立迭代。
+当前仓库是这一蓝图的**已落地内核**：平台现阶段以 Python 仿真内核 + Three.js / Web 前端的形式组织，在"单场景高保真重建 + 多机器人集群"层面已经端到端可用——Python 侧负责机器人运动学 / 动力学、步态规划、地形适应与碰撞、算法与通信仿真；Three.js 侧（`assets/preview.html` 与 `app/` 控制台）负责 3DGS 场景渲染、机器人可视化和实时交互。两者通过 JSON 动画数据 / WebSocket 帧流解耦，方便独立迭代。面向城市级的扩展模块（`citymap/` 城市地图、`citylab/` 数字孪生编排、交通与传感器算法族）按[总体设计](docs/city-digital-twin-design.md)的四阶段路线图推进。
+
+AIRobotSim 面向的核心问题是：当多台异构智能体（足式机器人 / 无人机 / 轮式机器人，未来含自动驾驶汽车）被放进一个由真实世界三维重建生成的虚拟场景中时，**集群协同、机间通信、个体-环境交互**这些在物理世界中昂贵且难以复现的问题，能否在一个可重复、可观测、可改造的数字场景中被研究、验证和迭代。
 
 ---
 
@@ -19,6 +23,44 @@ AIRobotSim 不是一个通用物理引擎，而是一个**面向研究的实验�
 3. **集群 / 通信 / 交互问题**——在上述场景与模型之上，研究多机器人集群行为、机间通信约束对协同的影响，以及单机与复杂重建地形之间的交互（足端落点、碰撞响应、感知）。
 
 这三点共同构成了平台区别于传统仿真器的定位：**用真实重建的场景 + 真实机器人模型，去研究物理世界难以低成本复现的集群与交互问题**。
+
+---
+
+## 文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [城市级数字孪生总体设计](docs/city-digital-twin-design.md) | **愿景与使命 · 总体架构 · 地图/传感器/算法/机器人模块设计 · 数字孪生编排 · 路线图** |
+| [功能设计](docs/functional-design.md) | **API 级功能设计**：citymap / 传感器扩展 / 车辆 / 新算法族 / citylab / 控制台协议 + 验收断言 |
+| [开源工具调研](docs/opensource-tools-survey.md) | 城市地图 / 交通 / 自动驾驶仿真 / 三维渲染 / 3DGS 重建 / 机器人 / 感知算法选型（2026-11） |
+| [CARLA 环境运维手册](docs/carla-environment.md) | **本机 CARLA 0.9.16 测试环境**：安装记录 · 配置 · 使用指南 · 已知问题 · 维护清单 |
+| [CHANGELOG](CHANGELOG.md) | **版本信息与变更日志**（0.1.0 仿真内核 → 0.7.0 城市级蓝图） |
+| [环境与机器人模块设计](docs/env-robot-module-design.md) | 3DGS 环境 · 地形 · URDF 机器人 |
+| [通信模块设计](docs/comm-module-design.md) | 多制式信道 · 集群网络 · 实验场景 |
+| [传感器与 RL/RT 设计](docs/sensors-rl-rt-design.md) | 相机光学模型族 · 强化学习 / 模仿学习 |
+| [算法平台设计](docs/algorithm-platform-design.md) | SLAM / 导航 / 集群 / 检测算法 + simlab 编排 |
+| [构型设计模块](docs/design-module-design.md) | 元器件级机器人构型设计 |
+| [Web 控制台设计](docs/web-console-design.md) | 统一仿真控制台（前后端） |
+
+---
+
+## 版本与当前进展
+
+当前版本：**v0.7.0**（版本号见 [VERSION](VERSION)，变更历史见 [CHANGELOG](CHANGELOG.md)，版本与功能对照表见 [功能设计 §7](docs/functional-design.md)）。
+
+| 版本 | 里程碑 | 状态 |
+|---|---|---|
+| v0.1.0 | 仿真内核：3DGS 环境 · 足式机器人 · 步态 · 交互 | ✅ |
+| v0.2.0 | 通信基座：统计信道 · 链路预算 · 集群网络 | ✅ |
+| v0.3.0 | 感知与学习：相机传感器族 · RL/IL · 几何遮挡/Sionna/THz/FSO · UAV/轮式 | ✅ |
+| v0.4.0 | 构型设计：元器件级构型 + 步态 FK | ✅ |
+| v0.5.0 | 算法平台：SLAM/导航/集群/检测 + simlab 编排 | ✅ |
+| v0.6.0 | 统一控制台：server + app Web 应用 | ✅ |
+| **v0.7.0** | **城市级蓝图：总体设计 + 功能设计 + 开源调研 + 版本体系** | ✅ **当前** |
+| v0.8.0 | Phase 1 城市地图底座：citymap/ + 激光雷达 + 前端城市模式 | 🚧 下一步 |
+| v0.9.0 | Phase 2 行驶智能体与交通：车辆 + 交通算法 + SUMO 耦合 + IMU/GPS | 📋 规划 |
+| v0.10.0 | Phase 3 数字孪生形态：TwinWorld/TwinSync/CityKPI | 📋 规划 |
+| v1.0.0 | Phase 4 智能与生态深化：CG 地图处理 + CARLA 耦合 + 城市级 RL | 📋 规划 |
 
 ---
 
@@ -512,6 +554,14 @@ d_rand = random_design(seed=0)   # 2–6 腿 × 2–3 关节
 | `design.config` | RobotDesign 构型校验 + JSON + random_design + 预设构型 |
 | `design.builder` | SimRobot：FK / 雅可比 / 阻尼 IK / PD 执行器 / 3DGS 接触 |
 | `design.locomotion` | GaitController：通用步态（tripod/trot），足端落在重建地形上 |
+| `algorithms.base` | 算法统一抽象：AlgorithmBase / SLAM / Navigation / Swarm / Detection 基类 |
+| `algorithms.slam` | 占栅格 SLAM、位姿图 SLAM 参考实现 |
+| `algorithms.navigation` | 势场导航、A\* 全局 + DWA 局部参考实现 |
+| `algorithms.swarm` | Boids 集群、领航-跟随、一致性共识 |
+| `algorithms.detection` | 欧氏聚类检测、射线包络检测 |
+| `simlab.world` / `simlab.scenario` / `simlab.benchmark` | 仿真编排：World / Scenario / Benchmark / Metrics / Registry / 向量化集群 |
+| `server` | 仿真控制台后端（FastAPI：REST + WebSocket） |
+| `app` | 仿真控制台前端（Vue 3 + Pinia + Three.js：实时仿真 / 通信实验 / 构型设计） |
 | `chemlab` | 3D 虚拟化学实验室前端子项目（Three.js + Vite，脚手架） |
 | `physics-lab` | 3D 虚拟物理实验室前端子项目（Three.js + cannon-es，脚手架） |
 
@@ -574,11 +624,15 @@ cd physics-lab                                # 纯静态 vendor，可直接用�
 
 ## English
 
-# AIRobotSim — Reconstruction-Based Robot Swarm Interaction Platform
+# AIRobotSim — City-Scale Smart-City Simulator & Digital Twin Platform
 
-An **experimental platform** that studies swarm coordination, inter-robot communication, and robot-environment interaction by placing real robot models inside **high-fidelity 3D reconstructions** (3D Gaussian Splatting) rendered on a **Three.js** front end.
+**Vision**: give every city a computable, explorable digital mirror — where drones weave between buildings, humanoid robots patrol the streets, and autonomous vehicles drive in real traffic, all researchable, verifiable, and iterable **cheaply, reproducibly, and observably** inside reconstructions of the real city.
 
-The platform is organized as a Python simulation kernel (kinematics, gait planning, terrain adaptation, collision) plus a Three.js rendering / interaction layer (`assets/preview.html`), decoupled via JSON animation data. The reconstruction serves as the robot's environment, the URDF models keep the robots physically credible, and on top of that the platform targets the problems that are expensive to reproduce in the physical world: **swarm behavior, communication constraints, and interaction with complex reconstructed terrain**.
+**Mission**: build a **city-scale simulator + city digital twin** on a high-fidelity 3D reconstruction (3D Gaussian Splatting) spatial foundation, with real robot models as actors, physically-grounded sensor models as perception channels, and city-level algorithms (perception / planning / traffic / AI) as the intelligence core.
+
+The full blueprint (architecture, map / sensor / algorithm / robot module designs, digital-twin orchestration, roadmap) is in [docs/city-digital-twin-design.md](docs/city-digital-twin-design.md) (Chinese), with the open-source tool survey in [docs/opensource-tools-survey.md](docs/opensource-tools-survey.md).
+
+This repository is the **landed kernel** of that blueprint: an **experimental platform** that studies swarm coordination, inter-robot communication, and robot-environment interaction by placing real robot models (legged robots, UAVs, wheeled robots) inside high-fidelity 3D reconstructions, already end-to-end usable at the "single-scene + multi-robot" scale. It is organized as a Python simulation kernel (kinematics, gait planning, terrain adaptation, collision, algorithms, communication) plus Three.js / Web front ends (`assets/preview.html`, `app/` console), decoupled via JSON animation data and WebSocket frame streams.
 
 Two browser-side **interactive virtual-lab front ends** (`chemlab/` — 3D chemistry lab, `physics-lab/` — 3D physics lab with cannon-es) are scaffolded as separate Vite/Three.js sub-projects, decoupled from the Python kernel.
 
