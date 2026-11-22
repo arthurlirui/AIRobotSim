@@ -36,6 +36,8 @@ dependencies:
       - mujoco
       - mujoco-warp
       - pytorch3d
+      # SimReady (NVIDIA OpenUSD 资产规范) 解析：simready/ 模块
+      - usd-core
       # 无线射线追踪信道仿真（可选：Layer-2 信道，未安装时自动降级）
       - sionna
 

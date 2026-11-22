@@ -1,0 +1,72 @@
+#usda 1.0
+(
+    customLayerData = {
+        dictionary SimReady_Metadata = {
+            dictionary Variants = {
+                dictionary Physics = {
+                    dictionary MuJoCo = {
+                        string activateOption = "Enabled"
+                        string prim = "/RootNode"
+                        string variantSetName = "MuJoCo"
+                    }
+                    dictionary Newton = {
+                        string activateOption = "Enabled"
+                        string prim = "/RootNode"
+                        string variantSetName = "Newton"
+                    }
+                    dictionary PhysX = {
+                        string activateOption = "Enabled"
+                        string prim = "/RootNode"
+                        string variantSetName = "PhysX"
+                    }
+                }
+            }
+            string asset_type = "prop"
+        }
+        string asset_dir = ":/git/simready_foundations/sample_content/common_assets/props_general/alcohol_a01"
+        string asset_name = "alcohol_a01"
+        string asset_type = "prop"
+        string profile = "Prop-Robotics-Neutral"
+        string source_file = "../simready_usd/sm_alcohol_a01_01.usd"
+        string usd_date_generated = "2026-03-02 11:48:52"
+        bool used_dsrs_exporter = 1
+    }
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+
+def Scope "Instances"
+{
+    def Xform "model_normalized_0_vis_mesh" (
+        prepend references = @./geometries.usd@</Geometries/model_normalized_0_vis_mesh>
+    )
+    {
+        over "model_normalized_0_vis_mesh" (
+            prepend apiSchemas = ["MaterialBindingAPI", "SemanticsLabelsAPI:wikidata_class", "SemanticsLabelsAPI:wikidata_qcode", "PhysicsCollisionAPI", "PhysicsMassAPI", "NewtonCollisionAPI", "PhysicsMeshCollisionAPI", "NewtonMeshCollisionAPI"]
+        )
+        {
+            custom rel material:binding
+            prepend rel material:binding = </Instances/model_normalized_0_vis_mesh/VisualMaterials/tn__defaultMat002_YK>
+            float newton:contactGap = 0
+            uniform int newton:maxHullVertices = -1
+            uniform token physics:approximation = "convexHull"
+            point3f physics:centerOfMass = (0.00008719358, 0.000022634758, 0.0023836498)
+            float3 physics:diagonalInertia = (0.0006410198, 0.00064098317, 0.00009548049)
+            float physics:mass = 0.2788325
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            token[] semantics:labels:wikidata_class = ["bottle"]
+            token[] semantics:labels:wikidata_qcode = ["Q80228"]
+        }
+
+        def Scope "VisualMaterials"
+        {
+            def Material "tn__defaultMat002_YK" (
+                instanceable = true
+                prepend references = @./materials.usda@</Materials/tn__defaultMat002_YK>
+            )
+            {
+            }
+        }
+    }
+}
+
