@@ -8,7 +8,9 @@ export const useSimStore = defineStore('sim', {
     status: 'idle',          // idle | connecting | live | paused | error
     error: '',
     world: null,             // {robots, algorithms, dt, has_comm, terrain}
+    city: null,              // city geometry {buildings, roads} when env is a CityMap
     frame: null,             // latest frame from the server
+    kpi: null,               // latest CityKPI snapshot (twin mode)
     step: 0,
     simTime: 0,
   }),
@@ -46,6 +48,8 @@ export const useSimStore = defineStore('sim', {
       switch (msg.type) {
         case 'created':
           this.world = msg
+          this.city = msg.city && msg.city.buildings ? msg.city : null
+          this.kpi = null
           this.frame = null
           this.step = 0
           this.simTime = 0
@@ -53,6 +57,7 @@ export const useSimStore = defineStore('sim', {
           break
         case 'frame':
           this.frame = msg
+          if (msg.kpi && msg.kpi.latest) this.kpi = msg.kpi.latest
           this.step = msg.step
           this.simTime = msg.t
           break

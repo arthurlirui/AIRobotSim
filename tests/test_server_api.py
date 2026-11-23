@@ -106,6 +106,99 @@ class TestServerAPI(unittest.TestCase):
             # comm links present since comm configured
             self.assertTrue(len(frame["comm_links"]) > 0)
 
+    def test_ws_city_session(self):
+        """City mode: city geometry in `created`, traffic flow in frames."""
+        cfg = {
+            "env": {"city": {"source": "mini"}},
+            "robots": [
+                {"name": "r0", "type": "wheeled", "position": [-4, 0, 0]},
+            ],
+            "algorithms": [
+                {"kind": "navigation", "name": "potential_field",
+                 "config": {"robot_id": "r0", "goal": [4, 0, 0]}},
+            ],
+            "traffic": {"n": 12, "desired_speed": 8.0, "seed": 0},
+            "world": {"seed": 0, "lidar_range": 10.0},
+        }
+        with self.client.websocket_connect("/ws/sim") as ws:
+            ws.send_text(json.dumps({"type": "create", "config": cfg}))
+            created = json.loads(ws.receive_text())
+            self.assertEqual(created["type"], "created")
+            # city payload: buildings + roads from the mini city
+            city = created["city"]
+            self.assertEqual(len(city["buildings"]), 16)
+            self.assertTrue(len(city["roads"]) > 0)
+            for b in city["buildings"]:
+                self.assertGreater(len(b["footprint"]), 2)
+                self.assertGreater(b["height"], 0.0)
+            self.assertTrue(created["has_traffic"])
+
+            ws.send_text(json.dumps({"type": "step", "n": 5}))
+            frames = [json.loads(ws.receive_text()) for _ in range(5)]
+            for f in frames:
+                self.assertEqual(f["type"], "frame")
+                # traffic field present with the requested agents
+                self.assertEqual(len(f["traffic"]), 12)
+                for car in f["traffic"]:
+                    self.assertIn("pos", car)
+                    self.assertIn("heading", car)
+            # the flow must actually move over 0.5 s
+            moved = any(
+                frames[-1]["traffic"][i]["pos"] != frames[0]["traffic"][i]["pos"]
+                for i in range(12))
+            self.assertTrue(moved, "traffic agents did not move")
+            # robot still simulates on the city ground
+            self.assertIn("r0", frames[-1]["robots"])
+            # plain (non-city) sessions must keep working: empty city dict
+            ws.send_text(json.dumps({"type": "create", "config": {
+                "env": {"procedural": {"n_obstacles": 2, "size": 6}},
+                "robots": [{"name": "r0", "type": "wheeled",
+                            "position": [-2, 0, 0]}],
+            }}))
+            created2 = json.loads(ws.receive_text())
+            self.assertEqual(created2["type"], "created")
+            self.assertEqual(created2["city"], {})
+            self.assertFalse(created2["has_traffic"])
+            self.assertFalse(created2["is_twin"])
+
+    def test_ws_twin_session(self):
+        """Twin mode: KPI frame field + TwinSync deviation on create."""
+        cfg = {
+            "env": {"city": {"source": "mini"}},
+            "robots": [{"name": "ego", "type": "vehicle",
+                        "position": [-200, 0, 0]}],
+            "algorithms": [
+                {"kind": "driving", "name": "astar_frenet",
+                 "config": {"robot_id": "ego", "origin": [-200, 0, 0],
+                            "destination": [200, 150, 0],
+                            "cruise_speed": 9.0}}],
+            "traffic": {"n": 10, "seed": 0},
+            "twin": {"edges": {"1003-1004": {"speed": 4.0,
+                                              "free_flow": 8.0}}},
+            "world": {"seed": 0},
+        }
+        with self.client.websocket_connect("/ws/sim") as ws:
+            ws.send_text(json.dumps({"type": "create", "config": cfg}))
+            created = json.loads(ws.receive_text())
+            self.assertEqual(created["type"], "created")
+            self.assertTrue(created["is_twin"])
+            self.assertTrue(created["has_traffic"])
+            # TwinSync seeded from the config's real-world edge observation
+            self.assertIn("1003-1004", created["twin_sync"]["edges"])
+
+            ws.send_text(json.dumps({"type": "step", "n": 5}))
+            for _ in range(5):
+                frame = json.loads(ws.receive_text())
+                self.assertEqual(frame["type"], "frame")
+                kpi = frame["kpi"]
+                self.assertIn("latest", kpi)
+                self.assertEqual(kpi["latest"]["traffic"]["n_vehicles"], 10)
+                self.assertIn("energy", kpi["latest"])
+                self.assertGreater(kpi["steps"], 0)
+            # the twin KPI tracks the ego mission
+            last = kpi["latest"]
+            self.assertGreater(last["mission"]["mean_progress"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

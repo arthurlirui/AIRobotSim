@@ -51,6 +51,7 @@ from server.sim_session import SimSession
 from server.payloads import (
     snapshot_payload, lidar_payload, comm_links_payload,
     algorithm_metrics_payload, terrain_payload, _jsonable,
+    city_payload,
 )
 
 app = FastAPI(
@@ -71,7 +72,8 @@ app.add_middleware(
 # Catalog endpoint — everything the frontend needs to build forms/menus.
 # ---------------------------------------------------------------------------
 
-ALGORITHM_KINDS = ["slam", "navigation", "detection", "swarm"]
+ALGORITHM_KINDS = ["slam", "navigation", "detection", "swarm",
+                    "driving"]
 
 
 @app.get("/api/catalog")
@@ -264,7 +266,9 @@ async def ws_sim(ws: WebSocket) -> None:
                     continue
                 info = session.describe()
                 await ws.send_json({"type": "created", **info,
-                                    "terrain": terrain_payload(session.env)})
+                                    "terrain": terrain_payload(session.env),
+                                    "city": city_payload(session.env),
+                                    "twin_sync": session.twin_sync_payload()})
 
             elif mtype == "step":
                 if session is None:
@@ -290,6 +294,8 @@ async def ws_sim(ws: WebSocket) -> None:
                                       for rid in session.world.robots},
                             "comm_links": comm_links_payload(session.world),
                             "algorithms": algorithm_metrics_payload(session.world),
+                            "traffic": session.step_traffic(),
+                            "kpi": session.kpi_payload(),
                             "actions": {rid: _jsonable([float(x) for x in out.actions.get(rid, [])])
                                         for out in outputs for rid in out.actions},
                         })

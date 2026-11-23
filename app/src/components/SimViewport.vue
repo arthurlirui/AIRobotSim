@@ -10,7 +10,7 @@ const store = useSimStore()
 const el = ref(null)
 
 let renderer, scene, camera, raf
-let terrainGroup, robotGroup, lidarGroup, commGroup
+let terrainGroup, robotGroup, lidarGroup, commGroup, cityGroup, trafficGroup
 let drag = null
 
 const ROBOT_COLORS = [0x4d9fff, 0xff8a4d, 0x3fd08a, 0xff4d6d, 0xc04dff]
@@ -44,7 +44,10 @@ onMounted(() => {
   robotGroup = new THREE.Group()
   lidarGroup = new THREE.Group()
   commGroup = new THREE.Group()
-  scene.add(terrainGroup, robotGroup, lidarGroup, commGroup)
+  cityGroup = new THREE.Group()
+  trafficGroup = new THREE.Group()
+  scene.add(terrainGroup, robotGroup, lidarGroup, commGroup,
+            cityGroup, trafficGroup)
 
   // simple orbit camera
   const dom = renderer.domElement
@@ -101,9 +104,68 @@ onBeforeUnmount(() => {
 
 // ---- reactive scene updates -------------------------------------------
 
+watch(() => store.city, (c) => {
+  cityGroup.clear()
+  if (!c) return
+  // buildings: extruded footprints, shaded by height
+  const hMax = Math.max(...c.buildings.map((b) => b.height), 1)
+  for (const b of c.buildings) {
+    const shape = new THREE.Shape()
+    b.footprint.forEach(([x, y], i) => {
+      if (i === 0) shape.moveTo(x, y)
+      else shape.lineTo(x, y)
+    })
+    shape.closePath()
+    const geo = new THREE.ExtrudeGeometry(shape,
+      { depth: b.height, bevelEnabled: false })
+    geo.rotateX(Math.PI / 2)
+    const shade = 0.45 + 0.55 * (b.height / hMax)
+    const mat = new THREE.MeshLambertMaterial({
+      color: new THREE.Color(shade * 0.72, shade * 0.78, shade * 0.9) })
+    const m = new THREE.Mesh(geo, mat)
+    m.position.y = b.height
+    cityGroup.add(m)
+    // roof edge for readability
+    const edge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo),
+      new THREE.LineBasicMaterial({ color: 0x141a24 }))
+    edge.position.copy(m.position)
+    cityGroup.add(edge)
+  }
+  // roads: flat yellow strips (2 m wide) on the ground
+  for (const r of c.roads) {
+    const [a, b] = r.points
+    const dx = b[0] - a[0], dy = b[1] - a[1]
+    const len = Math.hypot(dx, dy)
+    if (len < 1e-3) continue
+    const geo = new THREE.PlaneGeometry(len, 4)
+    geo.rotateX(-Math.PI / 2)   // lie flat in the XZ plane, length on X
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({
+      color: 0xe8b83a }))
+    // ENU y maps to three +z (same convention as robots/lidar)
+    m.rotation.y = Math.atan2(-dy, dx)
+    m.position.set((a[0] + b[0]) / 2, 0.05, (a[1] + b[1]) / 2)
+    cityGroup.add(m)
+  }
+})
+
 watch(() => store.world, (w) => {
   terrainGroup.clear()
   if (!w) return
+  if (store.city) {
+    // city scale: pull the camera up and push the fog horizon out
+    scene.fog = new THREE.Fog(0x0b0f16, 250, 1400)
+    camera.far = 3000
+    camera.updateProjectionMatrix()
+    camera.position.set(150, 120, 150)
+    camera.lookAt(0, 0, 0)
+  } else {
+    scene.fog = new THREE.Fog(0x0b0f16, 30, 80)
+    camera.far = 200
+    camera.updateProjectionMatrix()
+    camera.position.set(12, 10, 12)
+    camera.lookAt(0, 0, 0)
+  }
   for (const s of w.terrain.splats) {
     const geo = new THREE.BoxGeometry(
       Math.max(0.1, s.scale[0] * 2), Math.max(0.05, s.scale[2] * 2),
@@ -126,14 +188,16 @@ watch(() => store.frame, (f) => {
   robotGroup.clear()
   for (let i = 0; i < ids.length; i++) {
     const r = f.robots[ids[i]]
-    const color = ROBOT_COLORS[i % ROBOT_COLORS.length]
+    const isVehicle = r.kind === 'BicycleVehicle'
+    const color = isVehicle ? 0x36d1dc
+      : ROBOT_COLORS[i % ROBOT_COLORS.length]
     const body = new THREE.Mesh(
-      new THREE.BoxGeometry(0.5, 0.3, 0.5),
+      new THREE.BoxGeometry(...(isVehicle ? [4.6, 1.3, 2.2] : [0.5, 0.3, 0.5])),
       new THREE.MeshLambertMaterial({ color }))
     const head = new THREE.Mesh(
       new THREE.ConeGeometry(0.14, 0.3, 8),
       new THREE.MeshLambertMaterial({ color: 0xffffff }))
-    head.position.set(0.25, 0.02, 0)
+    head.position.set(isVehicle ? 2.3 : 0.25, 0.02, 0)
     head.rotation.z = -Math.PI / 2
     const g = new THREE.Group()
     g.add(body, head)
@@ -162,6 +226,19 @@ watch(() => store.frame, (f) => {
     lidarGroup.add(new THREE.LineSegments(
       geo, new THREE.LineBasicMaterial({
         color: 0x3fd08a, transparent: true, opacity: 0.25 })))
+  }
+  // traffic agents
+  trafficGroup.clear()
+  if (f.traffic && f.traffic.length) {
+    for (const car of f.traffic) {
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(5.5, 1.6, 2.4),
+        new THREE.MeshLambertMaterial({
+          color: 0xff5a2d, emissive: 0x2a0a02 }))
+      body.position.set(car.pos[0], 0.8, car.pos[1])
+      body.rotation.y = -car.heading
+      trafficGroup.add(body)
+    }
   }
   // comm links
   commGroup.clear()

@@ -104,3 +104,46 @@ def terrain_payload(env) -> dict:
         })
     return {"splats": splats,
             "ground_level": float(getattr(env, "ground_level", 0.0))}
+
+
+def is_city(env) -> bool:
+    """True when the session env is a city-scale CityMap."""
+    return hasattr(env, "buildings") and hasattr(env, "roads")
+
+
+def city_payload(env) -> dict:
+    """
+    Static city geometry for the `created` message: extruded-building
+    footprints and road-network segments, in local ENU metres.
+
+    Empty dict unless the env is a :class:`citymap.citymap_api.CityMap`.
+    """
+    if not is_city(env):
+        return {}
+    buildings = []
+    for fp, h in zip(env.buildings.footprints, env.buildings.heights):
+        buildings.append({
+            "footprint": [[float(p[0]), float(p[1])] for p in fp],
+            "height": float(h),
+        })
+    roads = []
+    seen = set()
+    for edges in env.roads._adj.values():
+        for e in edges:
+            if (e.u, e.v) in seen or (e.v, e.u) in seen:
+                continue
+            seen.add((e.u, e.v))
+            a, b = env.roads.node_pos[e.u], env.roads.node_pos[e.v]
+            roads.append({
+                "points": [[float(a[0]), float(a[1])],
+                           [float(b[0]), float(b[1])]],
+                "road_type": e.road_type,
+            })
+    return {"buildings": buildings, "roads": roads}
+
+
+def traffic_payload(coupler) -> list[dict]:
+    """Per-frame traffic agent states (the `traffic` frame field)."""
+    if coupler is None:
+        return []
+    return coupler.snapshot()

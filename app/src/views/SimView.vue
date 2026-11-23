@@ -14,6 +14,15 @@ const cfg = reactive({
   size: 10,
   terrain: 'procedural',
   difficulty: 0.5,
+  trafficCount: 16,
+  twinMode: true,
+  twinEdges: [
+    { edge: '1003-1004', speed: 4.0 },
+    { edge: '1004-1005', speed: 2.7 },
+  ],
+  egoVehicle: true,
+  egoOrigin: [-200, 0, 0],
+  egoDest: [200, 150, 0],
   robots: [
     { name: 'r0', type: 'wheeled', position: [-4, 0, 0] },
     { name: 'r1', type: 'wheeled', position: [-4, 2, 0] },
@@ -26,6 +35,8 @@ const cfg = reactive({
   speedHz: 10,
 })
 
+const isCity = computed(() => cfg.terrain === 'city')
+
 let timer = null
 const running = ref(false)
 
@@ -35,21 +46,38 @@ const algoList = computed(() =>
 function buildConfig() {
   const env = cfg.terrain === 'procedural'
     ? { procedural: { n_obstacles: cfg.nObstacles, size: cfg.size } }
-    : { terrain: cfg.terrain,
-        terrain_kwargs: { difficulty: cfg.difficulty } }
+    : cfg.terrain === 'city'
+      ? { city: { source: 'mini' } }
+      : { terrain: cfg.terrain,
+          terrain_kwargs: { difficulty: cfg.difficulty } }
   const algos = []
-  if (cfg.algorithmKind && cfg.algorithmName) {
+  let robots = cfg.robots.map((r) => ({
+    name: r.name, type: r.type,
+    position: r.position, max_speed: 2.0 }))
+  if (isCity.value && cfg.egoVehicle) {
+    // ego 车辆:A* 路由 + Pure Pursuit 驾驶栈,取代默认轮式机器人
+    robots = [{ name: 'ego', type: 'vehicle',
+                position: cfg.egoOrigin, max_speed: 30.0 }]
+    algos.push({ kind: 'driving', name: 'astar_frenet',
+                 config: { robot_id: 'ego', origin: cfg.egoOrigin,
+                           destination: cfg.egoDest, cruise_speed: 9.0 } })
+  } else if (cfg.algorithmKind && cfg.algorithmName) {
     const ac = { kind: cfg.algorithmKind, name: cfg.algorithmName,
                  config: { robot_id: 'r0', goal: cfg.goal } }
     algos.push(ac)
   }
   return {
     env,
-    robots: cfg.robots.map((r) => ({
-      name: r.name, type: r.type,
-      position: r.position, max_speed: 2.0 })),
+    robots,
     algorithms: algos,
     comm: cfg.useComm ? { channel: 'free_space' } : null,
+    traffic: cfg.terrain === 'city'
+      ? { n: cfg.trafficCount, desired_speed: 8.0, seed: 0 }
+      : null,
+    twin: (cfg.terrain === 'city' && cfg.twinMode)
+      ? { edges: Object.fromEntries(
+          cfg.twinEdges.map((e) => [e.edge, { speed: e.speed }])) }
+      : null,
     world: { dt: 0.1, seed: 0, lidar_rays: 36, lidar_range: 6.0 },
   }
 }
@@ -91,6 +119,7 @@ function fmt(v) {
       <label>环境
         <select v-model="cfg.terrain">
           <option value="procedural">程序化障碍场景</option>
+          <option value="city">城市街景（mini city + 交通流）</option>
           <option v-for="t in catalog?.terrains ?? []" :key="t" :value="t">
             {{ t }}
           </option>
@@ -100,11 +129,46 @@ function fmt(v) {
         <input type="range" v-model.number="cfg.nObstacles" min="0" max="20" />
         <span class="muted">{{ cfg.nObstacles }}</span>
       </label>
-      <label v-else>难度
+      <label v-if="isCity">交通流车辆数
+        <input type="range" v-model.number="cfg.trafficCount" min="0" max="60" />
+        <span class="muted">{{ cfg.trafficCount }}</span>
+      </label>
+      <label v-if="isCity">自动驾驶 ego 车辆
+        <input type="checkbox" v-model="cfg.egoVehicle" />
+      </label>
+      <label v-if="isCity">数字孪生模式(KPI + 真实路况校准)
+        <input type="checkbox" v-model="cfg.twinMode" />
+      </label>
+      <template v-if="isCity && cfg.twinMode">
+        <label v-for="(e, i) in cfg.twinEdges" :key="e.edge"
+               class="twin-edge">
+          真实路况 {{ e.edge }}
+          <div class="row">
+            <input type="number" v-model.number="cfg.twinEdges[i].speed"
+                   step="0.5" min="0" max="15" />
+            <span class="muted">m/s</span>
+          </div>
+        </label>
+      </template>
+      <template v-if="isCity && cfg.egoVehicle">
+        <label>起点 (x, y)
+          <div class="row">
+            <input type="number" v-model.number="cfg.egoOrigin[0]" />
+            <input type="number" v-model.number="cfg.egoOrigin[1]" />
+          </div>
+        </label>
+        <label>终点 (x, y)
+          <div class="row">
+            <input type="number" v-model.number="cfg.egoDest[0]" />
+            <input type="number" v-model.number="cfg.egoDest[1]" />
+          </div>
+        </label>
+      </template>
+      <label v-if="!isCity && cfg.terrain !== 'procedural'">难度
         <input type="range" v-model.number="cfg.difficulty" min="0" max="1" step="0.1" />
         <span class="muted">{{ cfg.difficulty }}</span>
       </label>
-      <label>场地尺寸
+      <label v-if="!isCity">场地尺寸
         <input type="number" v-model.number="cfg.size" min="4" max="30" />
       </label>
       <label>启用通信网络
@@ -172,6 +236,25 @@ function fmt(v) {
         </p>
         <p class="muted">算法: {{ store.world.algorithms.join(', ') }}</p>
         <p class="muted">通信: {{ store.world.has_comm ? '已启用' : '无' }}</p>
+        <p v-if="store.world.has_traffic" class="muted">
+          交通流: {{ (store.frame?.traffic ?? []).length }} 辆车运行中
+        </p>
+        <p v-if="store.world.is_twin" class="muted twin-badge">
+          数字孪生模式:活跃块调度 + TwinSync 校准
+        </p>
+      </div>
+      <div v-if="store.kpi" class="kpi-block">
+        <h4>城市 KPI(实时)</h4>
+        <table class="kpi-table">
+          <tbody>
+            <tr><td>交通均速</td><td class="num">{{ store.kpi.traffic.mean_speed.toFixed(2) }} m/s</td></tr>
+            <tr><td>流量率</td><td class="num">{{ (store.kpi.traffic.flow_fraction * 100).toFixed(0) }} %</td></tr>
+            <tr><td>车辆数</td><td class="num">{{ store.kpi.traffic.n_vehicles }}</td></tr>
+            <tr><td>任务进度</td><td class="num">{{ (store.kpi.mission.mean_progress * 100).toFixed(1) }} %</td></tr>
+            <tr><td>能耗</td><td class="num">{{ store.kpi.energy.kwh.toFixed(3) }} kWh</td></tr>
+            <tr><td>碳排放</td><td class="num">{{ store.kpi.energy.co2_kg.toFixed(3) }} kg CO₂</td></tr>
+          </tbody>
+        </table>
       </div>
       <table v-if="metricRows.length">
         <tbody>
@@ -217,4 +300,10 @@ function fmt(v) {
 .error { color: #ff4d6d; font-size: 12px; }
 .actions { display: flex; gap: 8px; margin-top: 10px; }
 .world-info p { margin: 4px 0; font-size: 13px; }
+.twin-badge { color: #4d9fff; font-weight: 600; }
+.kpi-block h4 { margin: 12px 0 6px; font-size: 13px; }
+.kpi-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.kpi-table td { padding: 3px 4px; border-bottom: 1px solid var(--border); }
+.kpi-table td.num { text-align: right; font-family: Consolas, monospace; }
+.twin-edge { font-size: 12px; }
 </style>
