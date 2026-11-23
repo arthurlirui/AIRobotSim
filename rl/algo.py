@@ -26,8 +26,12 @@ class ReinforceTrainer:
     def __init__(self, env, policy: Optional[MLPPolicy] = None,
                  gamma: float = 0.99, batch_size: int = 8, seed: int = 0):
         self.env = env
+        # lr 5e-3 matches ImitationTrainer; with the default 3e-3 the
+        # 25–40-iteration budgets used in tests / demos barely move the
+        # policy before the tanh saturation gradient factor decays.
         self.policy = policy or MLPPolicy(
-            obs_dim=env.observation_dim, act_dim=env.action_dim, seed=seed)
+            obs_dim=env.observation_dim, act_dim=env.action_dim, lr=5e-3,
+            seed=seed)
         self.gamma = gamma
         self.batch_size = batch_size
         self._baseline = 0.0

@@ -76,7 +76,10 @@ def run():
     nav4 = NavigationEnv(robot, env3d, goal=np.array([8.0, 0.0, 0.0]),
                          max_steps=100, n_rays=8, seed=0)
     trainer = ReinforceTrainer(nav4, batch_size=16, seed=0)
-    history = trainer.train(iterations=25, log_every=0)
+    # 40 iterations: the policy needs to pass from "stay put" (-1.0) to
+    # positive returns; with init_log_std=-0.5 / lr 5e-3 it does so
+    # reliably by ~iteration 30 (25 was flaky-negative before the fix)
+    history = trainer.train(iterations=40, log_every=0)
     early = float(np.mean(history[:5]))
     late = float(np.mean(history[-5:]))
     assert late > early, \

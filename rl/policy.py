@@ -17,7 +17,8 @@ class MLPPolicy:
 
     def __init__(self, obs_dim: int, act_dim: int,
                  hidden: int = 64, lr: float = 3e-3,
-                 action_limit: float = 1.0, seed: int = 0):
+                 action_limit: float = 1.0, init_log_std: float = -0.5,
+                 seed: int = 0):
         self.obs_dim = obs_dim
         self.act_dim = act_dim
         self.hidden = hidden
@@ -35,7 +36,11 @@ class MLPPolicy:
         self.b2 = np.zeros(hidden)
         self.W3 = init(hidden, act_dim)
         self.b3 = np.zeros(act_dim)
-        self.log_std = np.zeros(act_dim)
+        # std < 1 at init keeps tanh-squashed actions away from the ±1
+        # saturation region, where the (1 - mu²) gradient factor dies and
+        # REINFORCE learning stalls (empirically: late-phase returns go
+        # from -1.0 to positive at the same iteration budget)
+        self.log_std = np.full(act_dim, init_log_std)
 
         # Gradients accumulated over a rollout
         self._grads: dict[str, np.ndarray] = {}
