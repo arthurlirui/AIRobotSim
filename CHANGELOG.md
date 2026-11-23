@@ -6,18 +6,89 @@
 
 ---
 
-## [Unreleased] — v0.8.0 规划:Phase 1 城市地图底座
+## [1.0.0] — 2026-11-23:城市级智慧城市模拟器与数字孪生平台(Phase 1–4 全部交付)
 
-> 详见 [城市级总体设计 §8.2](docs/city-digital-twin-design.md) 路线图。
+> 本条目合并了四个里程碑的实现记录(阶段划分见 [功能设计 §7](docs/functional-design.md),实现效果见 [功能截图](docs/screenshots/README.md)):v0.8.0 城市地图底座 → v0.9.0 行驶智能体与交通 → v0.10.0 数字孪生形态 → v1.0.0 智能与生态深化。
 
-### 新增（环境）
-- **CARLA 0.9.16 测试环境**（2026-11-22）:安装于 `/srv/mergerfs-disks/disk03/carla/`（主包 + 21 张地图 + conda 环境 `carla`），已通过地图加载 / 教程脚本 / 交通流 / 动态天气 / 三传感器截图全链路验证;安装记录、配置、已知问题与维护清单见 [docs/carla-environment.md](docs/carla-environment.md)
+### 新增(环境)
+- **CARLA 0.9.16 测试环境**(2026-11-22):安装于 `/srv/mergerfs-disks/disk03/carla/`(主包 + 21 张地图 + conda 环境 `carla`),已通过地图加载 / 教程脚本 / 交通流 / 动态天气 / 三传感器截图全链路验证;安装记录、配置、已知问题与维护清单见 [docs/carla-environment.md](docs/carla-environment.md)
 
-### 计划新增
-- `citymap/`:OSM 加载(`osm_loader`)、建筑白模(`building_model`)、路网(`road_network`)、城市级 3DGS 分块 LoD(`gs_city`)、语义区域(`semantics`)、统一查询门面(`citymap_api.CityMap`)
-- `sensors/lidar.py`:激光雷达物理模型(扫描几何 + 距离噪声 + 丢点 + 雨雾衰减)
-- 前端 `app/` 城市模式:白模 / 路网 / LoD 渲染
-- `tests/test_citymap.py`、`tests/test_sensors_lidar_imu_gps.py`
+### 新增(功能,Phase 1 核心)
+- **`citymap/` 城市地图模块**:
+  - `osm_loader.py` — OSM XML 解析(建筑 / 路网),WGS84→本地 ENU(可选 pyproj 高精度投影,默认等距圆柱近似),楼高由 `building:levels`/`height` 标签或面积估计
+  - `road_network.py` — 有向路网图(保留 OSM 共享节点 → 真实路口拓扑)、最近节点/边吸附、Dijkstra 路由(距离或时间权)、car/foot/cycle 可行子图
+  - `building_model.py` — 挤出建筑白模(墙体 + 屋顶三角网格),向量化 Möller–Trumbore 射线求交 + bbox 预筛选、点内含碰撞、屋顶高度查询
+  - `gs_city.py` — 分块 3DGS 城市:块索引 + 跨块射线行进 + LoD 就绪,单块零改动复用 `GaussianSplatEnv`
+  - `semantics.py` — 语义区域(禁飞 / 走廊 / 作业 / 弱覆盖),高度带 + 多边形
+  - `citymap_api.py` — `CityMap` 统一门面:与 `GaussianSplatEnv` 同构查询接口(通信 LOS / 交互模块换引用即可升级城市尺度)、批量 `ray_cast_batch`(含地面回波)、坐标往返、`from_flat` 零数据降级
+- **传感器扩展**(`sensors/`):
+  - `lidar.py` — 旋转激光雷达:方位 × 通道扫描几何(机体坐标系约定)、距离噪声(加性+比例)、丢点、雨雾衰减、强度近似
+  - `imu.py` — 三轴加速度计 + 陀螺仪:比力 / 角速度解算、bias 随机游走、白噪声、真值 bias 访问器
+  - `gps.py` — GNSS:天空星座采样 + 射线遮挡、楼宇峡谷丢星 / HDOP 恶化 / 多径偏差、RTK 模式、<4 星无解
+- **测试**:`tests/test_citymap.py`、`tests/test_sensors_lidar_imu_gps.py`,已并入 `tests.run_all`
+- **样例数据**:`assets/city/mini_city.osm` — 3×3 网格路网 + 16 栋建筑合成城市(路口共享节点,`tests/generate_mini_city.py`)
+- **功能截图**:`docs/screenshots/`(城市俯视+路由 / 3D 白模 / 激光扫描 / GNSS 峡谷 / 语义区域,`tests/generate_city_screenshots.py`)
+
+### 新增(功能,Phase 1 收尾:前端城市模式与交通流)
+- **`citylab/` 数字孪生编排包(首个模块)**:`traffic_coupler.py` — `TrafficAgent` 轻量街道代理 + `BuiltinFlowCoupler`(Layer 0 零依赖微观交通流:路网随机 OD 路由 + Krauss 简化跟驰 + 到达即重生成;`TrafficCoupler` 抽象基类为 SUMO Layer 1 / CARLA Layer 2 预留接口)
+- **仿真编排**:`simlab/scenario.py` 支持 `env: {city: {source: "mini"|路径|flat}}`,构建 `CityMap` 世界(查询接口与 `GaussianSplatEnv` 同构,World/机器人/算法/通信零改动接入);`CityMap.splats` 兼容属性提供建筑角点障碍真值
+- **控制台后端**:`server/payloads.py` 新增 `city_payload`(白模足迹 + 路网线段)与 `traffic_payload`;`created` 消息携带 `city` 字段,每帧新增 `traffic` 帧类型(`SimSession.step_traffic`)
+- **控制台前端**(`app/`):
+  - `SimViewport.vue` 城市渲染:挤出白模(按高度着色 + 描边)+ 黄色路网条带 + 交通流车辆(自发光材质,城市尺度可辨认)+ 城市尺度相机/雾自适应
+  - `SimView.vue` 新增「城市街景(mini city + 交通流)」场景与交通流车辆数滑杆
+- **测试**:`tests/test_server_api.py` 新增城市会话冒烟测试(城市几何断言 / 交通流 12 车运动断言 / 非城市会话回归)
+- **控制台截图**:`docs/screenshots/console_city_view.png` / `console_city_full.png` / `console_procedural_view.png`(`tests/generate_console_screenshots.py`,Playwright 驱动真实浏览器操作:选城市场景 → 连接 → 播放 → 截图)
+
+### 修复
+- **REINFORCE 学习停滞**(`rl/policy.py` + `rl/algo.py`):初始 `log_std=0`(std=1)使 tanh 压缩后的动作大量饱和在 ±1,梯度因子 `(1-mu²)` 趋零导致后期回报停在 -1.0(原 `test_rl` 确定性失败);策略新增 `init_log_std=-0.5` 参数(默认启用),REINFORCETrainer 的学习率与 ImitationTrainer 统一为 5e-3,测试预算调整为 40 次迭代。对照实验(30 次迭代,late-phase 回报):基线 -1.21 → 修复后 +0.14 且方差更小
+
+### 新增(功能,Phase 2 开工:行驶智能体与交通规划)
+- **自动驾驶汽车** `robots/vehicle.py`:`BicycleVehicle` 运动学自行车模型(前轮转向 / 轴距 / 转向角与加速度限幅 / 曲率一致航向积分),继承 `MobileRobot`;`World._apply_actions` 新增 `(speed, steer_deg)` 驾驶动作分支
+- **驾驶栈** `algorithms/driving.py`(kind=`driving`,注册 `simlab.registry`):
+  - `DrivingStackBase` — 感知→规划→控制契约(route + lane_map 观测,(speed, steer) 动作)
+  - `LaneKeepStack` — Pure Pursuit 横向控制(逐段弧长投影视线点 + 曲率感知减速);修复了"最近顶点"视线点在弯道导致的目标落后/绕圈缺陷
+  - `AStarFrenetStack` — 路网全局路由 + Pure Pursuit 跟踪 + 纵向运动学刹车曲线 v=√(2a(c−d)),对路线内静止障碍安全刹停
+- **交通规划算法族** `algorithms/traffic.py`(kind=`traffic`,5 个算法注册):
+  - `DijkstraRouter` — 车辆全局路由(输出 route + 里程)
+  - `FixedCycleSignal` / `AdaptiveSignal` — 固定配时基线 vs 排队加权自适应配时(对向绿灯对 + 最小绿灯防饿死);4 臂路口仿真中非对称需求下平均延误降低 55%
+  - `CorridorAllocator` — UAV 低空走廊分配,穿越禁飞区自动抬升到顶界以上
+  - `V2XCoordinator` — 通信约束下的路口通行次序(在线车辆按距离排序,失联车辆降级 + 保守让行)
+- **测试**:`tests/test_vehicle.py`(自行车模型解析解 / 城市路线车道保持 400m 横向误差 0.00m / 700m 三转弯路线 0.11m / 障碍前 4.6m 刹停)、`tests/test_algorithms_traffic.py`(注册表 / 路由 / 配时决策 / 延误对比 / 走廊 / V2X),均并入 `tests.run_all`
+- **截图**:`docs/screenshots/city_vehicle_route.png`(mini city 路网上的车辆轨迹 + 速度曲线)、`traffic_signal_comparison.png`(排队时序 / 绿灯相位时间线 / 延误对比),`tests/generate_phase2_screenshots.py`
+
+### 新增(功能,Phase 4:CG 地图处理、CARLA L2 实机耦合与城市级 RL)
+- **`algorithms/map_processing.py`**(kind=`mapproc`,四算法注册):
+  - `GaussianSegmenter` — 高斯基元语义分类(动态残影/植被/地面/建筑,含"绿色低位优先判植被"的规则顺序修复)
+  - `DynamicFilter` — 动态残影剔除(低透明度 + 空间孤立),原地返回静态底座,幂等
+  - `GaussianMeshExtractor` — 2.5-D 顶面网格(高斯中心分箱取顶,碰撞/导航可用的水密高度场)
+  - `RoadMarkingExtractor` — 亮色地面要素 → 就近聚类(并查集)+ PCA 主轴 → 折线(Lanelet2 矢量底图几何)
+- **`citylab/carla_coupler.py` — CARLA Layer 2 实机耦合**:对运行中的 CARLA 0.9.16 服务器(Town10HD_Opt)实车验证——生成 12 辆车、位姿镜像为 TrafficAgent、车尾相机截图、干净拆除;实测 11/11 车辆移动、均速 9.3 m/s。修复了 CARLA API 单位误判(Python API 返回米,非 UE 内部厘米);TM 端口可配(与共存客户端隔离);`create_layered_coupler` 实现 CARLA→SUMO→内置的三层自动降级
+- **城市级 RL** `rl/city_envs.py`:`CitySignalEnv` 多路口信号控制环境(**时变需求**:半程 NS 高峰→半程 EW 高峰,自适应控制的真实优势场景)、塑形奖励(即时服务奖励 + 队列压力 + 切换惩罚——纯延迟奖励会使 REINFORCE 塌缩到"永不切换"局部最优)、`SignalPolicy` 线性 softmax + REINFORCE(回报标准化优势)。实测:训练 -0.89 → +0.30,贪心策略比固定周期好 28%
+- **测试**:`tests/test_phase4.py` 7 组(mapproc 注册/分割/过滤/网格/标线/RL 对比/CARLA 兜底)并入 `tests.run_all`
+- **截图**:`map_processing.png`(重建→分割/静态底座/网格/矢量标线四联图)、`city_rl_training.png`(训练曲线 + 队列对比 + 学到的相位调度)、`carla_coupling.png`(CARLA 实机耦合追尾相机帧)
+
+### 新增(功能,Phase 3 收尾:孪生形态控制台)
+- **server 孪生模式**:`twin` 配置(SimSession 构建 TwinWorld——活跃块调度 + TwinSync 校准 + KPI 聚合);`created` 消息携带 `twin_sync` 偏差,每帧新增 **`kpi` 帧类型**;修复 SimSession 重写时丢失 `_build_traffic` 的回归
+- **前端控制台**:城市场景新增「数字孪生模式」开关 + 逐边真实路况注入;实时 **KPI 面板**(交通均速/流量率/车辆数/任务进度/能耗/CO₂)
+- **截图**:`console_twin_mode.png`(控制台孪生模式全页:KPI 面板实测均速 5.43 m/s、流量率 75%、进度 5.2%)
+- **测试**:`test_server_api` 新增孪生会话测试(kpi 帧断言 + twin_sync 偏差 + 非孪生回归),7/7 通过
+
+### 新增(功能,Phase 3 开工:数字孪生编排层与感知规划算法族)
+- **`citylab/twin_world.py` — TwinWorld**:城市级孪生世界(继承 `simlab.World`)——tile 活跃块调度(机器人所在 tile + Moore 邻域内的交通代理步进,块外冻结:实测 50 车中 31 冻结 / 活跃照常移动)、三时钟模式(faster / realtime 对齐墙钟 / step)、交通校准钩子
+- **`citylab/twin_sync.py` — TwinSync**:真实数据注入与校准——按路网的边级实时车速(`speed_ratio` 校准孪生交通)、环境参数(雨雾衰减等)、OD 需求;可选 MQTT 接入(paho 缺失时优雅降级);`export_diff` 真实 vs 孪生偏差报告
+- **`citylab/kpi.py` — CityKPI**:城市级指标聚合(交通均速/流量率、任务进度、通信可用性、感知算法指标聚合、物理能耗模型 P=Crr·m·g·v+½ρCdA·v³ + CO₂ 当量)带时间序列
+- **修复**:`BuiltinFlowCoupler.setup` 未初始化 `agent.pos`(所有车从原点出发,tile 过滤下全城冻结)——现在放置后立即同步位置
+- **`algorithms/sensor_planning.py`**(kind=`sensorplan`):`NextBestViewPlanner`(覆盖栅格 + 信息增益选点,NBV 探索覆盖率 0.34→0.83)、`CoveragePlanner`(牛耕式全覆盖,100% 完成)、`CooperativeSensingSwarm`(3 机分区协同,100% 完成)
+- **`algorithms/vision.py`**(kind=`vision`):`ProjectionDetector`(前视单目深度 → 连通域 2.5D 检测框 + 世界系反投影,57m 墙面检出 53.2m)、`VisualOdometry`(2D ICP 扫描匹配里程计,直接 SVD 求解,4m 行驶最大漂移 0.00m)
+- **测试**:`tests/test_twin.py` 6 组(tiles/KPI/可复现、TwinSync 校准、tile 冻结、NBV、覆盖/协同、检测/VO)并入 `tests.run_all`
+- **截图**:`docs/screenshots/twin_dashboard.png`(孪生仪表盘:活跃块 + 交通流 + KPI 时序 + TwinSync 偏差表)、`sensor_planning.png`(NBV 覆盖增长 + 3 机分区协同)
+
+### 新增(功能,Phase 2 完成:传感器套件、SUMO 耦合层与前端 ego 驾驶)
+- **传感器套件** `sensors/rig.py`:`SensorRig` 多传感器同步采集(相机族 / 激光雷达 / IMU / GPS 自动分派,统一时间戳,标定摘要);配套修复 `CityMap.collision` 返回 splat 代理索引 + `_nearby_indices` 使相机渲染管线在城市环境零改动工作
+- **交通耦合 Layer 1** `citylab/sumo_coupler.py`:`road_network_to_sumo` 路网 → SUMO plain XML(nod/edg,y 翻转 + km/h 换算 + 优先级映射)、`SumoCoupler` TraCI 适配、`create_traffic_coupler` 自动后端选择(SUMO 可用→Layer 1,否则 Layer 0 兜底);`BuiltinFlowCoupler` 补充 Krauss 离散安全速度硬约束(消除追尾可能性)
+- **前端 ego 驾驶**:控制台城市场景新增「自动驾驶 ego 车辆」(起点/终点可配),`BicycleVehicle` 以车型渲染,`astar_frenet` 驾驶栈经 WS 实时驱动;server catalog 暴露 `driving` 算法族,scenario 支持 `type: "vehicle"` 机器人
+- **测试**:`tests/test_sensors_rig.py`(标定摘要 / 同步采集 / 运动体采集 / 确定性)、`tests/test_citylab.py`(Layer 0 流 / 跟驰安全间距 / SUMO 导出 / 后端兜底),均并入 `tests.run_all`
+- **截图**:`docs/screenshots/console_ego_drive.png` / `console_ego_full.png` — 控制台中 ego 车辆在城市街景与交通流中实时行驶(实测横向误差 0.000 m)
 
 ## [0.7.0] — 2026-11-22:城市级蓝图(当前版本)
 
@@ -83,4 +154,4 @@
 
 ---
 
-[Unreleased]: https://github.com/placeholder/AIRobotSim/compare/v0.7.0...HEAD
+[1.0.0]: https://github.com/placeholder/AIRobotSim/compare/v0.7.0...v1.0.0

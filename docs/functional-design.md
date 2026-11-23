@@ -364,8 +364,10 @@ WebSocket 帧 `type` 扩展:`city`(一次性)、`traffic`(每步)、`kpi`(每 N 
 | v0.4.0 | 构型设计 | design/ 元器件级构型 + 步态 FK | ✅ 已发布 |
 | v0.5.0 | 算法平台 | algorithms/ 四族 + simlab/ 编排 | ✅ 已发布 |
 | v0.6.0 | 统一控制台 | server/ + app/ Web 控制台 + 虚拟实验室脚手架 | ✅ 已发布 |
-| **v0.7.0** | **城市级蓝图** | 总体设计 + 功能设计 + 开源调研 + 版本体系(本文档系列) | 🚧 当前 |
-| v0.8.0 | Phase 1 城市地图底座 | citymap/(osm/白模/路网/gs_city)+ sensors/lidar + 前端城市模式 | 📋 规划 |
-| v0.9.0 | Phase 2 行驶智能体与交通 | vehicle + traffic 算法 + TrafficCoupler L0/L1 + imu/gps | 📋 规划 |
-| v0.10.0 | Phase 3 数字孪生形态 | TwinWorld/TwinSync/CityKPI + sensorplan/vision | 📋 规划 |
-| v1.0.0 | Phase 4 智能与生态深化 | mapproc + CARLA L2 + 城市级 RL | 📋 规划 |
+| v0.7.0 | 城市级蓝图 | 总体设计 + 功能设计 + 开源调研 + 版本体系(本文档系列) | ✅ 已发布 |
+| **v0.8.0** | **Phase 1 城市地图底座** | citymap/ 全模块(§1)+ 城市传感器(§2)+ 前端城市模式与交通流(§6/§7.2 Layer 0)已实现;LoD 流式渲染待做 | 🚧 **当前** |
+| v0.9.0 | Phase 2 行驶智能体与交通 | vehicle + driving 栈 + traffic 算法族 + TrafficCoupler L0/L1 + sensors rig + 前端 ego 驾驶 | ✅ 当前 |
+| v0.10.0 | Phase 3 数字孪生形态 | TwinWorld/TwinSync/CityKPI + sensorplan/vision + 控制台孪生模式 | ✅ |
+| v1.0.0 | Phase 4 智能与生态深化 | mapproc 四算法 + CARLA L2(实机验证)+ 城市级信号 RL | ✅ 当前 |
+
+> v0.8.0 已实现部分的实现证据:`tests/test_citymap.py`、`tests/test_sensors_lidar_imu_gps.py` 与 [docs/screenshots/](screenshots/README.md) 功能截图;与本设计的偏差:激光雷达采用机体坐标系约定(X 前向 / Z 天顶,区别于相机光学系),`CityMap.ray_cast_batch` 默认注入地面回波(白模城市中街道级扫描必需,对 GNSS 天空射线与水平 LOS 射线无副作用)。

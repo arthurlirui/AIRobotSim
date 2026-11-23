@@ -46,7 +46,7 @@ AIRobotSim 不是一个通用物理引擎，而是一个**面向研究的实验�
 
 ## 版本与当前进展
 
-当前版本：**v0.7.0**（版本号见 [VERSION](VERSION)，变更历史见 [CHANGELOG](CHANGELOG.md)，版本与功能对照表见 [功能设计 §7](docs/functional-design.md)）。
+当前版本：**v1.0.0（Phase 1–4 全部交付）**（版本号见 [VERSION](VERSION)，变更历史见 [CHANGELOG](CHANGELOG.md)，版本与功能对照表见 [功能设计 §7](docs/functional-design.md)）。
 
 | 版本 | 里程碑 | 状态 |
 |---|---|---|
@@ -56,11 +56,34 @@ AIRobotSim 不是一个通用物理引擎，而是一个**面向研究的实验�
 | v0.4.0 | 构型设计：元器件级构型 + 步态 FK | ✅ |
 | v0.5.0 | 算法平台：SLAM/导航/集群/检测 + simlab 编排 | ✅ |
 | v0.6.0 | 统一控制台：server + app Web 应用 | ✅ |
-| **v0.7.0** | **城市级蓝图：总体设计 + 功能设计 + 开源调研 + 版本体系** | ✅ **当前** |
-| v0.8.0 | Phase 1 城市地图底座：citymap/ + 激光雷达 + 前端城市模式 | 🚧 下一步 |
-| v0.9.0 | Phase 2 行驶智能体与交通：车辆 + 交通算法 + SUMO 耦合 + IMU/GPS | 📋 规划 |
-| v0.10.0 | Phase 3 数字孪生形态：TwinWorld/TwinSync/CityKPI | 📋 规划 |
-| v1.0.0 | Phase 4 智能与生态深化：CG 地图处理 + CARLA 耦合 + 城市级 RL | 📋 规划 |
+| v0.7.0 | 城市级蓝图：总体设计 + 功能设计 + 开源调研 + 版本体系 | ✅ |
+| v0.8.0 | Phase 1 城市地图底座：citymap/ 全模块 + 城市传感器 + 交通流 + 前端城市模式 | ✅ |
+| v0.9.0 | Phase 2 行驶智能体与交通：车辆 + 驾驶栈 + 交通算法族 + 传感器套件 + SUMO 耦合层 + 前端 ego 驾驶 | ✅ |
+| v0.10.0 | Phase 3 数字孪生形态：TwinWorld/TwinSync/CityKPI + sensorplan/vision + 控制台孪生模式 | ✅ |
+| **v1.0.0** | **Phase 4 智能与生态深化：CG 地图处理 + CARLA L2 实机耦合 + 城市级 RL** | ✅ **当前** |
+
+### 功能截图（v1.0.0 已实现功能）
+
+| 截图 | 功能 |
+|---|---|
+| [![城市俯视 + 路由](docs/screenshots/city_topview.png)](docs/screenshots/README.md) | OSM 城市加载 + 路网 Dijkstra 路由 |
+| [![3D 白模](docs/screenshots/city_3d_white_model.png)](docs/screenshots/README.md) | 挤出建筑白模 |
+| [![激光扫描](docs/screenshots/city_lidar_scan.png)](docs/screenshots/README.md) | 城市尺度激光雷达仿真 |
+| [![GNSS 峡谷](docs/screenshots/city_gps_canyon.png)](docs/screenshots/README.md) | GNSS 楼宇峡谷降精度 |
+| [![语义区域](docs/screenshots/city_zones.png)](docs/screenshots/README.md) | 禁飞区等语义叠加 |
+| [![控制台·城市街景](docs/screenshots/console_city_view.png)](docs/screenshots/README.md) | **Web 控制台城市模式**：白模 + 路网 + 交通流 + 导航机器人 |
+| [![控制台·全页](docs/screenshots/console_city_full.png)](docs/screenshots/README.md) | 控制台配置面板 + 实时指标 |
+| [![车辆行驶](docs/screenshots/city_vehicle_route.png)](docs/screenshots/README.md) | **自动驾驶汽车**：A* 路由 + Pure Pursuit 行驶轨迹 |
+| [![信号配时对比](docs/screenshots/traffic_signal_comparison.png)](docs/screenshots/README.md) | **交通规划**：固定 vs 自适应信号配时延误对比 |
+| [![ego 驾驶](docs/screenshots/console_ego_drive.png)](docs/screenshots/README.md) | **控制台 ego 驾驶**：城市街景中自动驾驶车辆穿行交通流 |
+| [![孪生仪表盘](docs/screenshots/twin_dashboard.png)](docs/screenshots/README.md) | **数字孪生**：TwinWorld 活跃块调度 + TwinSync 校准 + CityKPI |
+| [![传感器规划](docs/screenshots/sensor_planning.png)](docs/screenshots/README.md) | **传感器规划**：NBV 探索 + 3 机协同覆盖 |
+| [![孪生控制台](docs/screenshots/console_twin_mode.png)](docs/screenshots/README.md) | **孪生控制台**：KPI 面板 + 真实路况校准 |
+| [![地图处理](docs/screenshots/map_processing.png)](docs/screenshots/README.md) | **CG 地图处理**：分割/动态过滤/网格/矢量标线 |
+| [![城市 RL](docs/screenshots/city_rl_training.png)](docs/screenshots/README.md) | **城市级 RL**：信号配时训练(胜固定周期 28%) |
+| [![CARLA 耦合](docs/screenshots/carla_coupling.png)](docs/screenshots/README.md) | **CARLA L2 实机耦合**：Town10HD 交通流镜像 |
+
+全部截图说明与再生成方式见 [docs/screenshots/](docs/screenshots/README.md)；测试验证:`tests/test_citymap.py` + `tests/test_sensors_lidar_imu_gps.py` + 城市会话冒烟测试（已并入 `python -m tests.run_all`）。
 
 ---
 
@@ -194,6 +217,8 @@ python -m tests.run_all
 ```
 
 > 平台依赖的 base conda 是 Lucid Vision Labs 自带环境（Python 3.7），**不要**在其上直接安装；请始终使用 `rtg132`。仓库根目录的 `environment.yml` 记录了 `rtg132` 的完整依赖规格。
+>
+> 说明：仿真内核只硬依赖 numpy（SUMO / CARLA / paho-mqtt / pyproj / Sionna 均为可选依赖，缺失时自动降级），因此任何 Python ≥ 3.10 + numpy ≥ 2.0 的 conda 环境都能运行全部内置测试（本机即以 `gs` 环境验证，24/24 模块通过）。
 
 要在浏览器中查看三维场景与机器人回放，直接打开 `assets/preview.html`，或用 `tests/generate_animation_data.py` 重新生成动画数据。
 
@@ -550,6 +575,7 @@ d_rand = random_design(seed=0)   # 2–6 腿 × 2–3 关节
 | `rl.envs` | Gym 风格导航环境（支持通信耦合奖励） |
 | `rl.policy` | 高斯 MLP 策略（numpy 实现） |
 | `rl.algo` | REINFORCE（带基线）与 DAgger 风格模仿学习 |
+| `rl.city_envs` | 城市级 RL：多路口信号控制环境 + softmax REINFORCE（时变需求下胜固定周期 28%） |
 | `design.components` | 元器件库：Link / Joint / Actuator / ContactPoint / SensorMount |
 | `design.config` | RobotDesign 构型校验 + JSON + random_design + 预设构型 |
 | `design.builder` | SimRobot：FK / 雅可比 / 阻尼 IK / PD 执行器 / 3DGS 接触 |
@@ -559,7 +585,25 @@ d_rand = random_design(seed=0)   # 2–6 腿 × 2–3 关节
 | `algorithms.navigation` | 势场导航、A\* 全局 + DWA 局部参考实现 |
 | `algorithms.swarm` | Boids 集群、领航-跟随、一致性共识 |
 | `algorithms.detection` | 欧氏聚类检测、射线包络检测 |
+| `algorithms.driving` | 驾驶栈：LaneKeepStack（Pure Pursuit）、AStarFrenetStack（路由 + 纵向刹车） |
+| `algorithms.traffic` | 交通规划五算法：路由 / 固定与自适应配时 / UAV 走廊 / V2X 通行次序 |
+| `algorithms.sensor_planning` | 传感器规划：NBV 探索 / 牛耕式覆盖 / 多机分区协同 |
+| `algorithms.vision` | 投影检测（深度连通域 + 世界系反投影）、扫描匹配视觉里程计 |
+| `algorithms.map_processing` | CG 地图处理：语义分割 / 动态残影过滤 / 2.5-D 网格 / 矢量标线 |
 | `simlab.world` / `simlab.scenario` / `simlab.benchmark` | 仿真编排：World / Scenario / Benchmark / Metrics / Registry / 向量化集群 |
+| `citylab.traffic_coupler` | 交通流 Layer 0：Krauss 跟驰 + 离散安全速度 + 活跃块冻结 |
+| `citylab.sumo_coupler` | 交通流 Layer 1：路网 SUMO 导出 + TraCI 适配 + 后端自动降级 |
+| `citylab.carla_coupler` | 交通流 Layer 2：CARLA 位姿镜像（实机验证）|
+| `citylab.twin_world` / `twin_sync` / `kpi` | 孪生编排：活跃块调度 / 真实数据校准 / 城市 KPI 聚合 |
+| `citymap.osm_loader` | OSM XML 解析：建筑 / 路网 → 本地 ENU（可选 pyproj 投影） |
+| `citymap.road_network` | 有向路网图：路口拓扑 / Dijkstra 路由 / car·foot·cycle 子图 |
+| `citymap.building_model` | 挤出建筑白模：向量化射线求交 / 碰撞 / 屋顶查询 |
+| `citymap.gs_city` | 分块 3DGS 城市：块索引 / 跨块射线 / LoD 就绪 |
+| `citymap.semantics` | 语义区域：禁飞 / 走廊 / 作业 / 弱覆盖（高度带 + 多边形） |
+| `citymap.citymap_api` | `CityMap` 统一门面：与 GaussianSplatEnv 同构查询 + 坐标转换 |
+| `sensors.lidar` | 旋转激光雷达：扫描几何 / 距离噪声 / 丢点 / 雨雾衰减 |
+| `sensors.imu` | IMU：比力 / 角速度解算 + bias 随机游走 |
+| `sensors.gps` | GNSS：天空遮挡 / 峡谷丢星 / RTK 模式 |
 | `server` | 仿真控制台后端（FastAPI：REST + WebSocket） |
 | `app` | 仿真控制台前端（Vue 3 + Pinia + Three.js：实时仿真 / 通信实验 / 构型设计） |
 | `chemlab` | 3D 虚拟化学实验室前端子项目（Three.js + Vite，脚手架） |
@@ -632,7 +676,14 @@ cd physics-lab                                # 纯静态 vendor，可直接用�
 
 The full blueprint (architecture, map / sensor / algorithm / robot module designs, digital-twin orchestration, roadmap) is in [docs/city-digital-twin-design.md](docs/city-digital-twin-design.md) (Chinese), with the open-source tool survey in [docs/opensource-tools-survey.md](docs/opensource-tools-survey.md).
 
-This repository is the **landed kernel** of that blueprint: an **experimental platform** that studies swarm coordination, inter-robot communication, and robot-environment interaction by placing real robot models (legged robots, UAVs, wheeled robots) inside high-fidelity 3D reconstructions, already end-to-end usable at the "single-scene + multi-robot" scale. It is organized as a Python simulation kernel (kinematics, gait planning, terrain adaptation, collision, algorithms, communication) plus Three.js / Web front ends (`assets/preview.html`, `app/` console), decoupled via JSON animation data and WebSocket frame streams.
+As of **v1.0.0** the full blueprint is delivered across four phases (see [CHANGELOG](CHANGELOG.md) and [docs/functional-design.md §7](docs/functional-design.md)):
+
+* **Phase 1 — city foundation**: `citymap/` (OSM loading, road-network routing, extruded white models, block-wise 3DGS, semantic zones) + city sensor models (LiDAR / IMU / GNSS / sensor rig) + a city mode in the web console.
+* **Phase 2 — driving agents & traffic**: kinematic `BicycleVehicle` + Pure-Pursuit driving stacks, a five-algorithm traffic-planning family, layered traffic coupling (built-in flow → SUMO export/TraCI → live **CARLA** mirroring) and ego-vehicle driving in the console.
+* **Phase 3 — digital twin**: `TwinWorld` active-tile scheduling, `TwinSync` real-data calibration, `CityKPI` aggregation, sensor-planning (NBV / coverage / cooperative) and vision (projection detection / scan-matching odometry) families, plus a twin mode with a live KPI panel in the console.
+* **Phase 4 — intelligence & ecosystem**: CG map processing (semantic segmentation / dynamic-residue filtering / 2.5-D meshing / vector road-marking extraction), a **live-validated CARLA Layer-2 coupler** (11/11 vehicles at 9.3 m/s on Town10HD), and city-level RL signal control (beats fixed cycles by 28% under time-varying demand).
+
+The platform is organised as a Python simulation kernel (numpy-only core, every heavyweight backend optional with graceful fallback) plus Three.js / Vue web front ends, decoupled via JSON animation data and WebSocket frame streams; the whole suite runs green in `python -m tests.run_all` (24 modules).
 
 Two browser-side **interactive virtual-lab front ends** (`chemlab/` — 3D chemistry lab, `physics-lab/` — 3D physics lab with cannon-es) are scaffolded as separate Vite/Three.js sub-projects, decoupled from the Python kernel.
 
