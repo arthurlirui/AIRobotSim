@@ -36,9 +36,17 @@ from sensors.stereo import StereoCamera
 from sensors.itof import ITofCamera
 from sensors.thermal import ThermalCamera
 from sensors.nir import NearInfraredCamera
+from sensors.lidar import LidarSensor, LidarSpec, LidarFrame
+from sensors.imu import ImuSensor, ImuSpec, ImuSample
+from sensors.gps import GpsSensor, GpsSpec, GpsFix
+from sensors.rig import SensorRig, RigFrame
 
 __all__ = [
     "CameraIntrinsics", "CameraExtrinsics", "CameraModel", "CameraFrame",
     "MonocularCamera", "StereoCamera", "ITofCamera",
     "ThermalCamera", "NearInfraredCamera",
+    "LidarSensor", "LidarSpec", "LidarFrame",
+    "ImuSensor", "ImuSpec", "ImuSample",
+    "GpsSensor", "GpsSpec", "GpsFix",
+    "SensorRig", "RigFrame",
 ]
