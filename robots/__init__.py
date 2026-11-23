@@ -4,6 +4,7 @@ from .biped import Biped
 from .quadruped import Quadruped
 from .hexapod import Hexapod
 from .mobile_base import MobileRobot, WheeledRobot, UAV
+from .vehicle import BicycleVehicle
 
 # URDF-based robot factory (optional — requires downloaded URDFs)
 try:

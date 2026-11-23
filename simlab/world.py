@@ -136,6 +136,10 @@ class World:
                 v = float(act[0]) if act.size > 0 else 0.0
                 w = float(act[1]) if act.size > 1 else 0.0
                 robot.step(self.cfg.dt, v=v, omega=w, env=self.env)
+            elif hasattr(robot, "wheelbase"):   # BicycleVehicle driving stack
+                v = float(act[0]) if act.size > 0 else 0.0
+                d = float(act[1]) if act.size > 1 else 0.0
+                robot.step(self.cfg.dt, speed=v, steer_deg=d, env=self.env)
             elif isinstance(robot, UAV):
                 vx = float(act[0]) if act.size > 0 else 0.0
                 vy = float(act[1]) if act.size > 1 else 0.0

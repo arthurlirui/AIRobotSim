@@ -58,6 +58,8 @@ class Scenario:
     # -- builders -------------------------------------------------------
     def _build_env(self) -> GaussianSplatEnv:
         ec = self.config.get("env", {})
+        if ec.get("city"):
+            return self._city_env(ec["city"])
         if ec.get("terrain"):
             gen = TerrainGenerator()
             env = gen.generate_single(ec["terrain"],
@@ -68,6 +70,27 @@ class Scenario:
             return self._procedural_env(ec["procedural"])
         # default: a small synthetic scene with a few obstacle splats
         return self._procedural_env({"n_obstacles": 6, "size": 10.0})
+
+    @staticmethod
+    def _city_env(cfg: dict):
+        """
+        City-scale env: a :class:`citymap.citymap_api.CityMap` whose query
+        surface mirrors GaussianSplatEnv, so World / robots / comm /
+        algorithms keep working unchanged.
+        """
+        import os
+        from citymap import CityMap
+
+        source = cfg.get("source", "mini")
+        if source == "mini" or source == "mini_city":
+            path = os.path.join(os.path.dirname(__file__), "..", "assets",
+                                "city", "mini_city.osm")
+            cm = CityMap.from_osm(path)
+        elif isinstance(source, str) and os.path.exists(source):
+            cm = CityMap.from_osm(source)
+        else:
+            cm = CityMap.from_flat(size=float(cfg.get("size", 100.0)))
+        return cm
 
     @staticmethod
     def _procedural_env(cfg: dict) -> GaussianSplatEnv:
@@ -105,6 +128,11 @@ class Scenario:
             if rtype == "uav":
                 out[name] = UAV(name=name, base_position=pos,
                                 max_speed=rc.get("max_speed", 5.0))
+            elif rtype == "vehicle":
+                from robots.vehicle import BicycleVehicle
+                out[name] = BicycleVehicle(
+                    name=name, base_position=pos,
+                    max_speed=rc.get("max_speed", 30.0))
             else:
                 out[name] = WheeledRobot(name=name, base_position=pos,
                                          max_speed=rc.get("max_speed", 2.0))
