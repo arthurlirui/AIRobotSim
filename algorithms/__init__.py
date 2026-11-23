@@ -28,6 +28,15 @@ from algorithms.slam import OccupancyGridSLAM, PoseGraphSLAM
 from algorithms.navigation import PotentialFieldNav, AStarDwaNav
 from algorithms.swarm import BoidsSwarm, LeaderFollowerSwarm, ConsensusSwarm
 from algorithms.detection import EuclideanClusterDetector, RayEnvelopeDetector
+from algorithms.driving import DrivingStackBase, LaneKeepStack, AStarFrenetStack
+from algorithms.traffic import (
+    IntersectionState, DijkstraRouter, FixedCycleSignal, AdaptiveSignal,
+    CorridorAllocator, V2XCoordinator,
+)
+from algorithms.sensor_planning import (
+    NextBestViewPlanner, CoveragePlanner, CooperativeSensingSwarm,
+)
+from algorithms.vision import ProjectionDetector, VisualOdometry
 
 # Importing the modules above has the side effect of registering every
 # implementation; expose the registry afterwards so callers can query it.
@@ -37,6 +46,11 @@ __all__ = [
     "AlgorithmBase", "SLAMBase", "NavigationBase", "SwarmControlBase",
     "DetectionBase", "AlgorithmOutput",
     "OccupancyGridSLAM", "PoseGraphSLAM",
+    "DrivingStackBase", "LaneKeepStack", "AStarFrenetStack",
+    "IntersectionState", "DijkstraRouter", "FixedCycleSignal",
+    "AdaptiveSignal", "CorridorAllocator", "V2XCoordinator",
+    "NextBestViewPlanner", "CoveragePlanner", "CooperativeSensingSwarm",
+    "ProjectionDetector", "VisualOdometry",
     "PotentialFieldNav", "AStarDwaNav",
     "BoidsSwarm", "LeaderFollowerSwarm", "ConsensusSwarm",
     "EuclideanClusterDetector", "RayEnvelopeDetector",

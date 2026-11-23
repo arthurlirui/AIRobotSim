@@ -19,6 +19,14 @@ def main():
     from tests import test_design
     from tests import test_algorithm_platform
     from tests import test_server_api
+    from tests import test_citymap
+    from tests import test_sensors_lidar_imu_gps
+    from tests import test_vehicle
+    from tests import test_algorithms_traffic
+    from tests import test_sensors_rig
+    from tests import test_citylab
+    from tests import test_twin
+    from tests import test_phase4
 
     print("=" * 60)
     print("  AIRobotSim — 3D Gaussian Splatting Robot Simulation")
@@ -48,6 +56,17 @@ def main():
         ("Morphology Design Module", test_design.run),
         ("Algorithm Platform (SLAM/Nav/Swarm/Det)", test_algorithm_platform.run),
         ("Server API (REST + WebSocket)", test_server_api.run),
+        ("City Map (OSM/Roads/Buildings/Zones)", test_citymap.run),
+        ("City Sensors (LiDAR/IMU/GNSS)", test_sensors_lidar_imu_gps.run),
+        ("Vehicle (Bicycle Model + Driving Stack)", test_vehicle.run),
+        ("Traffic Algorithms (Router/Signal/Corridor/V2X)",
+         test_algorithms_traffic.run),
+        ("Sensor Rig (Sync Capture)", test_sensors_rig.run),
+        ("Citylab Traffic (Layer 0 + SUMO Export)", test_citylab.run),
+        ("Digital Twin (TwinWorld/Sync/KPI + Sensorplan/Vision)",
+         test_twin.run),
+        ("Phase 4 (Map Processing + City RL + CARLA Fallback)",
+         test_phase4.run),
     ]
     failed = []
     for label, fn in modules:
