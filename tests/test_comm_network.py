@@ -222,6 +222,66 @@ def test_simulator_mobility_changes_topology():
     print(f"  [PASS] simulator mobility: link dropped at step {down_step} (x={5 + down_step*5}m)")
 
 
+def test_differential_update_control_group():
+    """Differential update must not change physics.
+
+    Control group: two simulators driven through the same motion sequence,
+    one with dirty_threshold_m=None (full recompute), one with a 0.05 m
+    threshold.  Every step in the sequence moves nodes either not at all
+    or by 10 m (> threshold), so both simulators must recompute at
+    exactly the same steps and produce identical snapshots.
+    """
+    def build(threshold):
+        sim = CommNetworkSimulator(
+            FreeSpaceChannel(carrier_hz=2.4e9), dirty_threshold_m=threshold)
+        sim.add_node("a", _pose(0))
+        sim.add_node("b", _pose(30))
+        sim.add_node("c", _pose(60))
+        return sim
+
+    full, diff = build(None), build(0.05)
+    motion = [None, {"a": _pose(10)}, None, {"c": _pose(50)},
+              {"a": _pose(0), "b": _pose(40)}]
+    for i, poses in enumerate(motion):
+        s_full = full.step(poses=poses, t=float(i) * 0.1)
+        s_diff = diff.step(poses=poses, t=float(i) * 0.1)
+        gains_f = {(l.tx_id, l.rx_id): l.path_gain_db for l in s_full.links}
+        gains_d = {(l.tx_id, l.rx_id): l.path_gain_db for l in s_diff.links}
+        assert gains_f == gains_d, \
+            f"step {i}: differential gains diverged from full recompute"
+        assert s_full.adjacency.tolist() == s_diff.adjacency.tolist()
+    print("  [PASS] differential control group: snapshots identical "
+          "to full recompute over 5-step motion sequence")
+
+
+def test_differential_update_skips_static_pairs():
+    """Quasi-static pairs must be served from cache (zero evaluations)."""
+    sim = CommNetworkSimulator(
+        FreeSpaceChannel(carrier_hz=2.4e9), dirty_threshold_m=0.05)
+    sim.add_node("a", _pose(0))
+    sim.add_node("b", _pose(30))
+    sim.step(t=0.0)
+    assert sim.n_channel_evals == 2, \
+        "first step must compute both directional pairs"
+
+    # Second step, nothing moved → no channel evaluations at all.
+    snap = sim.step(t=0.1)
+    assert sim.n_channel_evals == 2, \
+        "static step must reuse cached states (0 new evaluations)"
+    assert all(l.up for l in snap.links)
+
+    # 1 cm jitter is below the 5 cm threshold → still cached.
+    sim.step(poses={"b": _pose(30.01)}, t=0.2)
+    assert sim.n_channel_evals == 2, "sub-threshold jitter must not recompute"
+
+    # Crossing the threshold invalidates every pair touching the node.
+    sim.step(poses={"b": _pose(35)}, t=0.3)
+    assert sim.n_channel_evals == 4, \
+        "5 m move must recompute both pairs touching 'b'"
+    print("  [PASS] differential update: static/jitter steps cost 0 "
+          "evaluations, 5 m move recomputes affected pairs only")
+
+
 # ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
@@ -240,6 +300,8 @@ def run():
     test_simulator_mixed_channels()
     test_simulator_snapshot_summary()
     test_simulator_mobility_changes_topology()
+    test_differential_update_control_group()
+    test_differential_update_skips_static_pairs()
     print()
 
 

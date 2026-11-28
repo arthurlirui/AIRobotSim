@@ -1,6 +1,6 @@
 # AIRobotSim 通信模拟模块设计方案
 
-> 状态：P0–P2 已实现（2026-10-22）；P3–P4 规划中
+> 状态：P0–P3 已实现（P0–P2: 2026-10-22；P3: 2026-11-24）；P4 规划中
 > 范围：在 AIRobotSim 实验平台中新增 `comm/` 模块，支持传统 3G/4G/5G 与先进 mmWave/THz/FSO/光纤制式，在高保真三维重建场景中模拟无线电波传播与移动机器人集群通信。
 
 ---
@@ -337,7 +337,7 @@ Layer 0 + Layer 1 只用 numpy + 现有 `GaussianSplatEnv`，在 `rtg132` 环境
 | **P0** | `comm/channel/base.py` 接口 + `statistical.py` (Layer 0) + `fiber.py` + `network_simulator.py` 基础拓扑 | 无新依赖 | ✅ 已完成 (2026-10-22) |
 | **P1** | `geometric_los.py` (Layer 1，复用 `ray_cast`) + `network_simulator` 遮挡感知 | 无新依赖 | ✅ 已完成 (2026-10-22) |
 | **P2** | `thz.py` + `fso.py` + 预置场景 1-4 | hapi 可选 | ✅ 已完成 (2026-10-22) |
-| **P3** | `sionna_rt.py` (Layer 2) + 3DGS→Sionna 场景转换器 + 差分更新 | sionna, mitsuba3 | ⬜ 规划中 |
+| **P3** | `sionna_rt.py` (Layer 2) + 3DGS→Sionna 场景转换器 + 批量求解 + 差分更新 + 材质库/校正 | sionna, mitsuba3 | ✅ 已完成 (2026-11-24) |
 | **P4** | `protocol_bridge.py` (Layer 3, ns-3/CORE ZMQ) + 预置场景 5 | ns-3 或 coreemu | ⬜ 规划中 |
 
 ### P0–P2 实现清单
@@ -371,6 +371,32 @@ Layer 0 + Layer 1 只用 numpy + 现有 `GaussianSplatEnv`，在 `rtg132` 环境
 **关键回归断言**：`test_control_group_regression` 验证几何遮挡层的断链数严格大于纯统计层（stat_down=0, geo_down=4），确保 3D 场景几何耦合生效。
 
 **附带的 Bug 修复**：`robot_base.py:322` 的 `np.cross` 在 numpy 2.x 下对 2D 向量报错，已改为标量叉积，修复了 3 个预先阻塞的测试模块。
+
+### P3 实现清单（2026-11-24）
+
+Layer 2 从"能跑"升级到"可用于集群仿真"，围绕 2026-11 调研结论落地三项性能/精度增强：
+
+**1. 批量求解（`SionnaRTChannel.solve_network`）**
+N 个节点全部有序对在**一次** `PathSolver` 调用内完成（N 发射机 × N 接收机，单次场景遍历），替代逐对 `generate()`。300 网格场景实测 **4–20× 加速**（N=8: 0.64s → 0.03s）。多源时每源随机射线流与单源不同，弱径发现略有差异（中位偏差 0.000 dB，最差 ~0.6 dB）——`generate()` 为精确参考，`solve_network()` 为快速近似。`CommNetworkSimulator.step()` 检测到所有节点共享同一支持批量的信道时自动走此路径。
+
+**2. 差分更新（`CommNetworkSimulator(dirty_threshold_m=...)`）**
+按位姿位移阈值缓存链路状态：准静态场景中未移动的节点对零重算（含跳过整个射线追踪调用）；端点移动超阈值的节点对才刷新。`n_channel_evals` 计数器可观测重算量。对照组测试保证差分模式与全量重算在"每步要么不动、要么大动"的运动序列下逐字节一致。
+
+**3. 材质库与校正（`comm/channel/material_db.py`）**
+- splat 颜色 → ITU-R P.2040 材质类的启发式映射（metal/concrete/brick/wood/glass，可注入自定义分类器），替代原先"全场 brick"的粗近似；地面默认 `medium_dry_ground`。
+- `calibrate_thickness()`：确定性网格+二分细化的材质厚度校正，对参考路径增益测量拟合 RMSE（采样式近似可微射线追踪校正，参考 NVIDIA "Learning Radio Environments"）。校正只重组 XML、复用磁盘网格，单次评估 ~0.8s；对照组测试从自洽测量精确恢复真值厚度（RMSE 0.0000 dB）。
+- 场景 XML 组装抽成纯函数 `assemble_scene_xml()`，无 sionna 依赖、可独立单测。
+
+**附带修复（`sionna_rt.py` 两处潜在 bug）**：
+- `paths.cir()` 返回 (实部, 虚部) 元组，旧代码只取实部算功率——靠 `normalize_delays` 把首径相位归零的巧合掩盖；现按复功率聚合，平地 100 m 处正确呈现 +2.4 dB 双径贡献。
+- 旧代码 `normalize_delays=True` 使时延恒从 0 开始，LOS 判定恒真；现用绝对时延对照 d/c 判定。
+
+**新增测试**（`tests/test_comm_material.py` 5 用例 + `test_comm_network.py` 差分 2 用例 + `test_comm_sionna.py` 批量/差分扩展）：
+| 文件 | 覆盖 |
+|---|---|
+| `test_comm_material.py` | 颜色分类 7 例+越界钳制 / 材质参数覆盖与校验 / XML 组装引用完整性 / 确定性搜索恢复已知极值 / **校正对照组：自洽测量恢复 0.30 m 真值** |
+| `test_comm_network.py` | **差分对照组：5 步运动序列与全量重算逐字节一致** / 静止+微抖动 0 重算、越阈值仅重算受影响节点对 |
+| `test_comm_sionna.py` | 批量 fast-path（6 对 1 次求解）/ **批量对照组：6 对与逐对最大偏差 0.0000 dB（平地）** / 差分跳过射线追踪 |
 
 ---
 

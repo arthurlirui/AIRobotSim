@@ -9,11 +9,16 @@ swarm.  It also implements :meth:`send` which, given a source/destination
 pair and a payload, finds a multi-hop route and reports delivery
 outcome (delay, packet-error probability, drop reason).
 
-This is the Layer-0 / P0 implementation: it uses whatever
-:class:`~comm.channel.base.ChannelModel` each node is configured with,
-but does not yet call into geometric occlusion or ray tracing — those
-higher-fidelity layers will subclass or wrap this simulator in later
-phases.
+This is the Layer-0..2 implementation: it uses whatever
+:class:`~comm.channel.base.ChannelModel` each node is configured with.
+Two performance paths sit on top of the naive per-pair loop:
+
+- **Batch fast-path**: when every node shares one channel model exposing
+  ``solve_network`` (e.g. :class:`~comm.channel.sionna_rt.SionnaRTChannel`),
+  all pairs are solved with a single ray-tracing call.
+- **Differential update**: with ``dirty_threshold_m`` set, pairs whose
+  endpoints barely moved reuse their cached state instead of being
+  recomputed each step.
 """
 
 from __future__ import annotations
@@ -101,7 +106,8 @@ class CommNetworkSimulator:
 
     def __init__(self, channel_model: Optional[ChannelModel] = None,
                  env: Optional["GaussianSplatEnv"] = None,
-                 link_up_gain_db: Optional[float] = None):
+                 link_up_gain_db: Optional[float] = None,
+                 dirty_threshold_m: Optional[float] = None):
         """
         Args:
             channel_model: default channel model used when a node has none
@@ -110,6 +116,16 @@ class CommNetworkSimulator:
             env: optional 3DGS environment; passed to channel models that
                 support geometric queries (Layer 1+).  Layer 0 ignores it.
             link_up_gain_db: override the topology's link-up threshold.
+            dirty_threshold_m: differential-update displacement threshold.
+                When set, a pair's channel state is only recomputed once
+                either endpoint has moved more than this many metres
+                since the pair was last computed; otherwise the cached
+                state is reused (with an updated timestamp).  Quasi-static
+                links are therefore *frozen* — fading and Doppler are not
+                refreshed while nodes sit still, which is the intended
+                speed/accuracy trade for ray-traced channels.  ``None``
+                (default) recomputes every pair every step, exactly
+                matching the pre-cache behaviour.
         """
         from comm.channel.statistical import FreeSpaceChannel
         if channel_model is None:
@@ -121,6 +137,14 @@ class CommNetworkSimulator:
         self._link_up_gain_db = link_up_gain_db
         self._prev_link_state: dict[tuple[str, str], bool] = {}
         self.last_snapshot: Optional[CommSnapshot] = None
+        self.dirty_threshold_m = dirty_threshold_m
+        #: Number of channel evaluations performed since construction
+        #: (per-pair generate() calls, or batch states returned).  Doubles
+        #: as the differential-update observability counter in tests.
+        self.n_channel_evals = 0
+        self._state_cache: dict[tuple[str, str], ChannelState] = {}
+        self._pair_anchor: dict[tuple[str, str], tuple[np.ndarray,
+                                                       np.ndarray]] = {}
 
     # ------------------------------------------------------------------
     # Node management
@@ -138,11 +162,13 @@ class CommNetworkSimulator:
             label=label or node_id,
         )
         self.nodes[node_id] = node
+        self._invalidate_cache()
         self._rebuild_topology()
         return node
 
     def remove_node(self, node_id: str) -> None:
         self.nodes.pop(node_id, None)
+        self._invalidate_cache()
         self._rebuild_topology()
 
     def _rebuild_topology(self) -> None:
@@ -172,18 +198,10 @@ class CommNetworkSimulator:
             if self.topology is None:
                 raise RuntimeError("Topology not initialised")
 
-        states: list[ChannelState] = []
         ids = list(self.nodes.keys())
-        for tx_id in ids:
-            for rx_id in ids:
-                if tx_id == rx_id:
-                    continue
-                tx = self.nodes[tx_id]
-                rx = self.nodes[rx_id]
-                st = tx.channel.generate(
-                    tx.pose, rx.pose, t=t, env=self.env,
-                    tx_id=tx_id, rx_id=rx_id)
-                states.append(st)
+        pair_keys = [(tx_id, rx_id) for tx_id in ids for rx_id in ids
+                     if tx_id != rx_id]
+        states = self._compute_states(ids, pair_keys, t)
 
         # Update topology.
         self.topology.update(states)
@@ -230,6 +248,117 @@ class CommNetworkSimulator:
             components=self.topology.connected_components(),
         )
         return self.last_snapshot
+
+    # ------------------------------------------------------------------
+    # Channel-state computation — batch fast-path + differential updates
+    # ------------------------------------------------------------------
+
+    def _invalidate_cache(self) -> None:
+        self._state_cache.clear()
+        self._pair_anchor.clear()
+
+    def _moved(self, pose: Pose, anchor: np.ndarray) -> bool:
+        return bool(np.linalg.norm(pose.position - anchor)
+                    > self.dirty_threshold_m)
+
+    def _remember(self, key: tuple[str, str], state: ChannelState,
+                  tx_pose: Pose, rx_pose: Pose) -> ChannelState:
+        """Store a freshly computed state and its position anchor."""
+        self._state_cache[key] = state
+        self._pair_anchor[key] = (tx_pose.position.copy(),
+                                  rx_pose.position.copy())
+        return state
+
+    def _reuse(self, key: tuple[str, str], t: float) -> ChannelState:
+        """Return the cached state for a quasi-static pair (new timestamp)."""
+        state = self._state_cache[key]
+        if state.timestamp != t:
+            state = ChannelState(
+                tx_id=state.tx_id, rx_id=state.rx_id, timestamp=t,
+                path_gain_db=state.path_gain_db, los=state.los,
+                distance_m=state.distance_m, delay_ms=state.delay_ms,
+                doppler_hz=state.doppler_hz,
+                bandwidth_hz=state.bandwidth_hz, snr_db=state.snr_db,
+                capacity_bps=state.capacity_bps, ber=state.ber,
+                cir=state.cir, metadata=state.metadata)
+            self._state_cache[key] = state
+        return state
+
+    def _dirty_pairs(self, pair_keys: list[tuple[str, str]]
+                     ) -> set[tuple[str, str]]:
+        """Pairs whose endpoints moved beyond ``dirty_threshold_m``."""
+        dirty: set[tuple[str, str]] = set()
+        for key in pair_keys:
+            anchor = self._pair_anchor.get(key)
+            if anchor is None:
+                dirty.add(key)
+                continue
+            tx_pose = self.nodes[key[0]].pose
+            rx_pose = self.nodes[key[1]].pose
+            if self._moved(tx_pose, anchor[0]) or \
+                    self._moved(rx_pose, anchor[1]):
+                dirty.add(key)
+        return dirty
+
+    def _compute_states(self, ids: list[str],
+                        pair_keys: list[tuple[str, str]],
+                        t: float) -> list[ChannelState]:
+        """
+        Channel states for every ordered pair, via the cheapest route:
+
+        1. **Batch fast-path** — when all nodes share one channel model
+           that exposes ``solve_network`` (e.g. SionnaRTChannel), all
+           pairs are ray-traced with a *single* solver call.
+        2. **Differential update** — when ``dirty_threshold_m`` is set,
+           quasi-static pairs reuse their cached state instead of being
+           recomputed (or batch-solved at all, if nothing moved).
+        3. **Per-pair fallback** — the original behaviour: one
+           ``generate()`` per ordered pair.
+        """
+        # Batch fast-path applicability: a single shared channel instance
+        # with a batch solver (mixed per-node channels fall back to 3).
+        batch_channel = None
+        if ids:
+            first = self.nodes[ids[0]].channel
+            if all(self.nodes[i].channel is first for i in ids) and \
+                    hasattr(first, "solve_network"):
+                batch_channel = first
+
+        dirty = self._dirty_pairs(pair_keys) \
+            if self.dirty_threshold_m is not None else None
+
+        if batch_channel is not None:
+            poses = {i: self.nodes[i].pose for i in ids}
+            if dirty is None:
+                states = batch_channel.solve_network(poses, t=t)
+                self.n_channel_evals += len(states)
+                return states
+            if not dirty:
+                return [self._reuse(k, t) for k in pair_keys]
+            states = batch_channel.solve_network(poses, t=t,
+                                                 pair_filter=dirty)
+            self.n_channel_evals += len(states)
+            fresh = {(s.tx_id, s.rx_id): s for s in states}
+            return [self._remember(k, fresh[k],
+                                   self.nodes[k[0]].pose,
+                                   self.nodes[k[1]].pose)
+                    if k in fresh else self._reuse(k, t)
+                    for k in pair_keys]
+
+        # Per-pair fallback (with optional differential filtering).
+        out: list[ChannelState] = []
+        for key in pair_keys:
+            if dirty is not None and key not in dirty:
+                out.append(self._reuse(key, t))
+                continue
+            tx = self.nodes[key[0]]
+            rx = self.nodes[key[1]]
+            st = tx.channel.generate(
+                tx.pose, rx.pose, t=t, env=self.env,
+                tx_id=key[0], rx_id=key[1])
+            self.n_channel_evals += 1
+            out.append(self._remember(key, st, tx.pose, rx.pose))
+        return out
 
     # ------------------------------------------------------------------
     # Send — multi-hop delivery

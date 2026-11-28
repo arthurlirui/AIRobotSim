@@ -22,6 +22,10 @@ from comm.channel.geometric_los import GeometricLOSChannel
 from comm.channel.thz import THzChannel
 from comm.channel.fso import FSOChannel
 from comm.channel.fiber import FiberChannel
+from comm.channel.material_db import (
+    MaterialDB, classify_splat, assemble_scene_xml, calibrate_thickness,
+    calibrate_param,
+)
 
 # Layer 2 — Sionna RT ray tracing (optional heavy dependency)
 try:
@@ -93,5 +97,7 @@ __all__ = [
     "FreeSpaceChannel", "LogDistanceChannel",
     "CellularChannel", "NRChannel", "MmWaveChannel",
     "FiberChannel", "SIONNA_AVAILABLE",
+    "MaterialDB", "classify_splat", "assemble_scene_xml",
+    "calibrate_thickness", "calibrate_param",
     "create_channel", "list_channels",
 ]

@@ -13,7 +13,7 @@ def main():
     from tests import test_math_utils, test_env, test_robots, test_gait, test_simulation
     from tests import test_terrain_urdf
     from tests import test_comm_channel, test_comm_network
-    from tests import test_comm_geometric
+    from tests import test_comm_geometric, test_comm_material
     from tests import test_mobile_robots, test_sensors, test_rl
     from tests import test_comm_sionna
     from tests import test_design
@@ -49,6 +49,7 @@ def main():
         ("Comm Channel (Layer 0+)", test_comm_channel.run),
         ("Comm Network Simulator", test_comm_network.run),
         ("Comm Geometric LOS (Layer 1)", test_comm_geometric.run),
+        ("Comm Materials (DB/Calibration)", test_comm_material.run),
         ("Mobile Robots (Wheeled + UAV)", test_mobile_robots.run),
         ("Camera Optical Models", test_sensors.run),
         ("RL / Imitation Learning", test_rl.run),
