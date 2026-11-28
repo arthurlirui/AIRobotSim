@@ -116,8 +116,21 @@ meta.txt        npc_vehicles=28, walkers=25
 - **异步模式录制**：相机 `listen` 回调持续更新最新帧，主循环按目标帧率取
   当前帧写 `cv2.VideoWriter`，无需同步模式 tick，行人/交通管理器均正常工作
 
+## 工具链备选与网络限制
+
+- **SUMO netconvert 1.28**（已装入 conda `carla` 环境）：
+  `netconvert --osm-files x.osm --opendrive-output x.xodr`，标准
+  OSM XML/PBF → OpenDRIVE 的转换通道（其他城市扩展用）
+- **本机出口为白名单代理**：GitHub / AWS S3 / gitee / hf-mirror 可达；
+  OSM 主 API、Overpass 全部镜像、geofabrik、huggingface 主站被拦
+  （统一 156 字节 nginx 406）。OSM 数据需从 GitHub 开源衍生数据集等
+  可达渠道获取（深圳案例见 [shenzhen-road-network.md](shenzhen-road-network.md)）
+
 ## 与 AIRobotSim 的联动状态
 
 - CARLA 环境安装、验证、两类实验管线已跑通，可作为"主要运行测试环境"使用
+- 已完成：真实 3DGS 重建原生接入验证（[real-gs-integration.md](real-gs-integration.md)）；
+  深圳路网运行时加载（[shenzhen-road-network.md](shenzhen-road-network.md)）；
+  七个 demo 视频（[demo-videos.md](demo-videos.md)）
 - 待做：把 `sensors/` 相机模型接入 CARLA 图像做对照验证；
   用 CARLA 传感器数据评测 `algorithms/` 导航/SLAM 算法
