@@ -19,6 +19,7 @@ def main():
     from tests import test_design
     from tests import test_algorithm_platform
     from tests import test_server_api
+    from tests import test_gs_ply
     from tests import test_citymap
     from tests import test_sensors_lidar_imu_gps
     from tests import test_vehicle
@@ -42,6 +43,7 @@ def main():
     modules = [
         ("Math Utilities", test_math_utils.run),
         ("3DGS Environment", test_env.run),
+        ("3DGS PLY Loader (real reconstructions)", test_gs_ply.run),
         ("Robot Kinematics", test_robots.run),
         ("Gait Planning", test_gait.run),
         ("Full Simulation", test_simulation.run),
