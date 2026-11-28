@@ -123,6 +123,7 @@ AIRobotSim 不是一个通用物理引擎，而是一个**面向研究的实验�
 core/               数学工具 · 3DGS 环境 · 碰撞查询
   math_utils.py             向量、旋转、变换
   gaussian_splat_env.py     3DGS 环境表示，提供空间查询（高度 / 碰撞 / 法向）
+  gs_ply.py                 标准 3DGS PLY 加载器：真实重建 → 可仿真环境
   terrain.py                从 3DGS 提取的地形高度场
   terrain_generator.py      高级程序化地形生成器（9 种地形类型）
   urdf_parser.py            URDF 解析，提取真实机器人运动学
@@ -262,7 +263,17 @@ cd app && npm run dev        # http://localhost:5173
 - **碰撞检测**——机器人足端 / 本体与椭球体的相交判断
 - **表面法向估计**——用于足端姿态适应
 
-没有真实 `.ply` 重建文件时，模块会生成一套合成程序化地形场景，使整条管线可以端到端跑通。接入真实 3DGS 重建只需提供符合 `GaussianSplat` 接口的点云数据即可。
+没有真实 `.ply` 重建文件时，模块会生成一套合成程序化地形场景，使整条管线可以端到端跑通。接入真实 3DGS 重建用 `core/gs_ply.py`——它解析标准 3DGS 二进制 PLY（INRIA 原版训练器及 gsplat / Nerfstudio / Postshot / Luma / Polycam 等下游工具的输出格式），把每个高斯点转成 `GaussianSplat`，自动识别 up 轴并重映射为 Z 朝上，支持按不透明度过滤与规模上限（城市级大场景）：
+
+```python
+from core.gs_ply import env_from_ply
+
+env = env_from_ply("scene.ply", opacity_min=0.3, max_splats=500_000)
+env.height_at(0.0, 0.0)          # 真实重建地形的高度查询
+env.ray_cast(origin, direction)  # 真实几何的射线查询（→ comm/sensors）
+```
+
+已用 24 万点的真实重建样例验证（归一化坐标 ×10 恢复米制尺度）：高度图、180 射线扫描、`GeometricLOSChannel` 通信 LOS/NLOS 判定均由真实重建几何驱动——遮挡链路上 NR 3.5 GHz 按 15 dB 软惩罚降级，mmWave 28 GHz 直接硬阻断断链。
 
 ---
 
@@ -541,6 +552,7 @@ d_rand = random_design(seed=0)   # 2–6 腿 × 2–3 关节
 |--------|-------------|
 | `core.math_utils` | 向量、旋转、变换 |
 | `core.gaussian_splat_env` | 3DGS 环境表示与空间查询 |
+| `core.gs_ply` | 标准 3DGS PLY 加载器：真实重建 → 可仿真环境（up 轴自适应 / 不透明度过滤 / 规模上限） |
 | `core.terrain` | 从 3DGS 提取的地形高度场 |
 | `core.terrain_generator` | 高级程序化地形生成器（9 种 + 课程） |
 | `core.urdf_parser` | URDF 解析，提取机器人运动学结构 |
@@ -617,6 +629,7 @@ d_rand = random_design(seed=0)   # 2–6 腿 × 2–3 关节
 
 - `test_math_utils` — 数学工具
 - `test_env` — 3DGS 环境与空间查询
+- `test_gs_ply` — 真实 3DGS PLY 加载器（合成对照场景 + 射线命中/空闲强制对照组 + up 轴重映射）
 - `test_robots` — 机器人运动学
 - `test_gait` — 步态规划
 - `test_simulation` — 3DGS 场景下的整机仿真集成
@@ -629,6 +642,17 @@ d_rand = random_design(seed=0)   # 2–6 腿 × 2–3 关节
 - `test_rl` — 强化学习 / 模仿学习（含"训练必须改进"的对照组断言）
 - `test_comm_sionna` — Sionna RT 射线追踪适配器（未安装 sionna 时自动跳过；含 FSPL 对照）
 - `test_design` — 元器件构型设计（雅可比/IK 数值对照 + 3DGS 接触/行走交互）
+
+---
+
+## CARLA 仿真环境（外部工具链）
+
+平台另配置了 **CARLA 1.0**（UE 5.8）作为高保真城市驾驶仿真的运行测试环境，与本仓库的 3DGS 足式机器人仿真互补：
+
+- 安装位置：`~/tools/Carla-1.0-Linux-Shipping/`；conda 环境 `carla`（Python 3.12，`carla==1.0` 从包内 wheel 安装——PyPI 上尚无 1.0）
+- 已验证管线：冒烟测试（连接/生成/传感器收帧）→ 驾驶实验（交通流 + 截图）→ 复杂实验（黄昏→降雨→雨夜天气渐变 + 行人交通 + RGB/深度/LiDAR 三面板 100 s demo 视频）
+- 实验脚本：`~/tools/carla-scripts/`（`carla_smoke_test.py` / `drive_experiment.py` / `complex_experiment.py`）
+- 安装记录、实验结果与 CARLA 1.0 API 踩坑（`set_light_state` 需 `LightState` 包装、行人生成需重试导航点查询）见 [docs/carla-setup.md](docs/carla-setup.md)
 
 ---
 
