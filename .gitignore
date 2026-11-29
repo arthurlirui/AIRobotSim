@@ -21,3 +21,9 @@ dist/
 
 # SimReady demo 输出（MJCF + 渲染帧，运行时生成）
 simready_demo_out/
+
+# examples 运行产物（视频/截图/生成数据）
+examples/**/output*/
+examples/**/*.mp4
+examples/**/*.png
+examples/demos/*.xodr
