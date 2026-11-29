@@ -34,7 +34,20 @@ class MotionController:
                  terrain_resolution: float = 0.1):
         self.robot = robot
         self.env = env
-        self.gait_planner = GaitPlanner(gait_type, stride_length, step_height, cycle_time)
+        # 静息脚高从机器人几何推导（相对髋）：髋的世界高度 =
+        # base_height + hip_offset_z，脚落地即 -(base_height + hip_offset_z)。
+        # 硬编码 -0.3 对高底盘机器人（Biped 0.62 m）会让摆动腿全程
+        # 贴地拖行（审查 H11）。
+        base_height = getattr(robot, "base_height", None)
+        if base_height is not None and robot.legs:
+            hip_z = float(np.mean(
+                [leg.hip_offset[2] for leg in robot.legs.values()]))
+            foot_rest_z = -(base_height + hip_z)
+        else:
+            foot_rest_z = None      # GaitPlanner 保持历史默认 -0.3
+        self.gait_planner = GaitPlanner(gait_type, stride_length,
+                                        step_height, cycle_time,
+                                        foot_rest_z=foot_rest_z)
 
         # Pre-compute terrain height-field for fast queries
         stats = env.stats()
@@ -87,11 +100,20 @@ class MotionController:
             world_targets[name] = target_world
 
         # 4. Solve IK for each leg
+        ik_failures = []
         for name in leg_names:
             angles = self.robot.leg_inverse_kinematics(name, world_targets[name])
             if angles is not None:
                 self.robot.set_joint_angles(name, angles)
+            else:
+                ik_failures.append(name)   # 关节保持上一时刻值（审查 H11 告警）
             self.robot.state.foot_contacts[name] = cmd.contacts[name]
+        if ik_failures:
+            import warnings
+            warnings.warn(
+                f"MotionController: 腿 {ik_failures} 的 IK 目标不可达，"
+                f"关节保持上一时刻值（连续失败通常意味着 base_height/腿长"
+                f"几何不自洽或步幅过大）", stacklevel=2)
 
         # 5. Update base position from velocity command
         self.robot.state.base_velocity = self.target_velocity

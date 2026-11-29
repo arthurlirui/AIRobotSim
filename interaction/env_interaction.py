@@ -166,7 +166,10 @@ class EnvironmentInteraction:
         if splat_idx < 0 or splat_idx >= len(self.env.splats):
             return
         splat = self.env.splats[splat_idx]
-        splat.position += force_dir * force_magnitude
+        # 经 env.move_splat 移动：直接改 position 会让空间哈希里的旧格
+        # 索引失效，后续 collision/height_at 查询按旧格子找不到它（审查 M4）
+        self.env.move_splat(splat_idx,
+                            splat.position + force_dir * force_magnitude)
         self.perturbed_splats.add(splat_idx)
         self.events.append(InteractionEvent(
             type="push",

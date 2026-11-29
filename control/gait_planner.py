@@ -47,11 +47,21 @@ class GaitPlanner:
     """
 
     def __init__(self, gait_type: GaitType, stride_length: float = 0.15,
-                 step_height: float = 0.08, cycle_time: float = 1.0):
+                 step_height: float = 0.08, cycle_time: float = 1.0,
+                 foot_rest_z: Optional[float] = None):
+        """
+        Args:
+            foot_rest_z: 静息脚相对髋（base 系）的高度。``None`` 保持
+                -0.3 的历史默认；由 :class:`MotionController` 使用时按
+                机器人几何推导为 ``-robot.base_height``（基座在标称高度
+                时脚正好落地）——硬编码 -0.3 对高底盘机器人（如 Biped
+                0.62 m）会让摆动腿全程贴地拖行（审查 H11）。
+        """
         self.gait_type = gait_type
         self.stride_length = stride_length
         self.step_height = step_height
         self.cycle_time = cycle_time
+        self.foot_rest_z = -0.3 if foot_rest_z is None else float(foot_rest_z)
         self.t = 0.0  # current phase time
 
     def advance(self, dt: float):
@@ -134,7 +144,7 @@ class GaitPlanner:
         cmd = GaitCommand(phase=self.phase)
         for name in leg_names:
             target = leg_offsets[name].copy()
-            target[2] = -sum(0.3 for _ in range(1))  # below hip
+            target[2] = self.foot_rest_z  # below hip
             cmd.foot_targets[name] = target
             cmd.contacts[name] = True
         return cmd
@@ -155,7 +165,8 @@ class GaitPlanner:
         for name in leg_names:
             hip = leg_offsets[name].copy()
             # Default foot position (below hip, on ground)
-            foot_rest = np.array([0.0, 0.0, -0.3])  # relative to hip in base frame
+            # 静息高度由构造参数注入（相对髋），不再硬编码 -0.3
+            foot_rest = np.array([0.0, 0.0, self.foot_rest_z])
 
             if name in group_a:
                 swing = ph < 0.5
@@ -190,7 +201,7 @@ class GaitPlanner:
 
         for name in leg_names:
             hip = leg_offsets[name].copy()
-            foot_rest_z = -0.3
+            foot_rest_z = self.foot_rest_z
 
             swing = (name in pair1 and ph < 0.5) or (name in pair2 and ph >= 0.5)
 
@@ -226,7 +237,7 @@ class GaitPlanner:
 
         for name in leg_names:
             hip = leg_offsets[name].copy()
-            foot_rest_z = -0.3
+            foot_rest_z = self.foot_rest_z
 
             if name in leg_order:
                 idx = leg_order.index(name)
@@ -272,7 +283,7 @@ class GaitPlanner:
 
         for name in leg_names:
             hip = leg_offsets[name].copy()
-            foot_rest_z = -0.3
+            foot_rest_z = self.foot_rest_z
 
             if name not in leg_order:
                 # Not a hexapod leg (e.g. biped/quadruped): just stand
@@ -314,7 +325,7 @@ class GaitPlanner:
 
         for name in leg_names:
             hip = leg_offsets[name].copy()
-            foot_rest_z = -0.3
+            foot_rest_z = self.foot_rest_z
 
             is_left = "L" in name
             # Left swings in first half, right in second half

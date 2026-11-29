@@ -66,7 +66,14 @@ class GaussianSplatEnv:
         self.ground_level = ground_level
         # Build a spatial hash for fast queries (grid-based)
         self._grid: dict[tuple[int, int, int], list[int]] = {}
+        # XY-column index (vertical footprints) for ground queries —
+        # height_at/normal_at must see the full vertical column, not a
+        # fixed ±2.5 m absolute window (which fails on elevated scenes).
+        self._columns: dict[tuple[int, int], list[int]] = {}
         self._grid_cell = 0.5  # meters
+        # 每轴最大索引跨度：城市级大 splat 的 2σ 范围可能覆盖数百格，
+        # 上限防止索引爆炸（被截断的极端 splat 由 Batch D 向量化覆盖）。
+        self._max_index_span = 8
         if self.splats:
             self._rebuild_grid()
 
@@ -78,28 +85,58 @@ class GaussianSplatEnv:
         self.splats.append(splat)
         self._index_splat(len(self.splats) - 1, splat)
 
+    def move_splat(self, idx: int, new_position: np.ndarray) -> None:
+        """Move a splat and keep the spatial indexes valid.
+
+        直接改 ``splat.position`` 会让哈希里的旧格索引全部失效（审查
+        M4）；本方法标记索引脏并在下次查询前整体重建。
+        """
+        self.splats[idx].position = np.asarray(new_position, dtype=float)
+        self._grid_dirty = True
+
     def _rebuild_grid(self):
         self._grid.clear()
+        self._columns.clear()
         for i, s in enumerate(self.splats):
             self._index_splat(i, s)
+        self._grid_dirty = False
+
+    def _ensure_index(self):
+        if getattr(self, "_grid_dirty", False):
+            self._rebuild_grid()
 
     def _index_splat(self, idx: int, splat: GaussianSplat):
-        # Index the splat's center cell and neighbors (simplified)
-        c = splat.position / self._grid_cell
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                for dz in (-1, 0, 1):
-                    key = (int(c[0]) + dx, int(c[1]) + dy, int(c[2]) + dz)
-                    self._grid.setdefault(key, []).append(idx)
+        # Index every cell the splat's 2σ ellipsoid touches, not just the
+        # center ±1 cell: real reconstructions carry splats with half-axes
+        # from millimetres to metres, and a fixed ±1-cell window silently
+        # missed collisions with anything larger than ~0.25 m (审查 H1).
+        span = np.minimum(
+            np.abs(splat.scale) * 2.0 / self._grid_cell,
+            self._max_index_span)
+        c = np.floor(splat.position / self._grid_cell)
+        lo = c - np.maximum(np.floor(span), 1.0)
+        hi = c + np.maximum(np.floor(span), 1.0)
+        for ix in range(int(lo[0]), int(hi[0]) + 1):
+            for iy in range(int(lo[1]), int(hi[1]) + 1):
+                for iz in range(int(lo[2]), int(hi[2]) + 1):
+                    self._grid.setdefault((ix, iy, iz), []).append(idx)
+                # XY 列索引（高度/法向查询用），水平范围与上同
+                self._columns.setdefault((ix, iy), []).append(idx)
 
     # ------------------------------------------------------------------
     # Spatial queries
     # ------------------------------------------------------------------
 
     def _nearby_indices(self, point: np.ndarray) -> list[int]:
-        c = point / self._grid_cell
-        key = (int(c[0]), int(c[1]), int(c[2]))
-        return self._grid.get(key, [])
+        self._ensure_index()
+        c = np.floor(np.asarray(point, dtype=float) / self._grid_cell)
+        return self._grid.get((int(c[0]), int(c[1]), int(c[2])), [])
+
+    def _column_indices(self, x: float, y: float) -> list[int]:
+        self._ensure_index()
+        cx = int(np.floor(x / self._grid_cell))
+        cy = int(np.floor(y / self._grid_cell))
+        return self._columns.get((cx, cy), [])
 
     def height_at(self, x: float, y: float) -> float:
         """
@@ -107,19 +144,15 @@ class GaussianSplatEnv:
         whose horizontal projection covers (x, y) and whose center is
         below a reasonable height threshold.
 
-        Falls back to ground_level if no splat found.
+        Falls back to ground_level if no splat found. The vertical search
+        covers the whole column via ``_columns`` (absolute ±2.5 m windows
+        fail on elevated scenes — review H2); the "ground" ceiling is
+        relative to ``ground_level`` so scenes built at non-zero elevation
+        work (绝对 3.0 m 上限会把抬升后的地面全部排除).
         """
         best_z = self.ground_level
-        point_xy = np.array([x, y, 0.0])
-        # Search in a vertical column — check all splats near (x, y)
-        cx, cy = int(x / self._grid_cell), int(y / self._grid_cell)
-        candidates: set[int] = set()
-        for dz in range(-5, 6):
-            key = (cx, cy, dz)
-            if key in self._grid:
-                candidates.update(self._grid[key])
-
-        for idx in candidates:
+        ceiling = self.ground_level + 3.0
+        for idx in self._column_indices(x, y):
             s = self.splats[idx]
             # Project splat onto XY plane
             dx = x - s.position[0]
@@ -129,7 +162,7 @@ class GaussianSplatEnv:
             if dx * dx + dy * dy <= (horiz_scale * 2) ** 2:
                 # This splat is under (x, y); use its top as height
                 top_z = s.position[2] + s.scale[2]
-                if top_z > best_z and s.position[2] < 3.0:
+                if top_z > best_z and s.position[2] < ceiling:
                     best_z = top_z
         return best_z
 
@@ -137,12 +170,7 @@ class GaussianSplatEnv:
         """
         Estimate surface normal at (x, y) using local splat orientations.
         """
-        cx, cy = int(x / self._grid_cell), int(y / self._grid_cell)
-        candidates: set[int] = set()
-        for dz in range(-5, 6):
-            key = (cx, cy, dz)
-            if key in self._grid:
-                candidates.update(self._grid[key])
+        candidates: set[int] = set(self._column_indices(x, y))
 
         if not candidates:
             return np.array([0.0, 0.0, 1.0])
@@ -177,22 +205,24 @@ class GaussianSplatEnv:
         return avg / norm
 
     def collision(self, point: np.ndarray, radius: float = 0.1) -> list[int]:
-        """Return indices of splats that collide with a sphere at *point*."""
+        """Return indices of splats that collide with a sphere at *point*.
+
+        单遍历取两判据的并集：旋转感知的 2σ Mahalanobis 椭球，或逐轴
+        (半轴 + radius) 的各向异性距离判定（扁地面 splat 只在其真实
+        薄板附近碰撞）。旧实现第一段有命中时跳过第二段且两段阈值
+        不一致，混合命中时会漏报（审查 H6）。
+        """
         results = []
+        point = np.asarray(point, dtype=float)
         for idx in self._nearby_indices(point):
             s = self.splats[idx]
             if s.contains_point(point, n_sigma=2.0):
                 results.append(idx)
-        # Also check by anisotropic distance for safety: each axis is
-        # scaled by its own semi-axis + radius, so a flat ground splat
-        # only collides near its actual slab, not within max(scale) in 3D.
-        if not results:
-            for idx in self._nearby_indices(point):
-                s = self.splats[idx]
-                denom = np.maximum(s.scale, 1e-6) + radius
-                d = np.linalg.norm((point - s.position) / denom)
-                if d <= 1.0:
-                    results.append(idx)
+                continue
+            denom = np.maximum(s.scale, 1e-6) + radius
+            d = np.linalg.norm((point - s.position) / denom)
+            if d <= 1.0:
+                results.append(idx)
         return results
 
     def ray_cast(self, origin: np.ndarray, direction: np.ndarray,
@@ -200,13 +230,16 @@ class GaussianSplatEnv:
         """
         Simple ray cast: march along the ray and check splat containment.
         Returns the distance to the first hit, or None.
+
+        步进探测使用 radius=0 的精确判定：默认 radius=0.1 会把命中距离
+        系统性提前约 5–10 cm（审查 M1）。
         """
         direction = direction / (np.linalg.norm(direction) + 1e-12)
         step = 0.05
         t = 0.0
         while t < max_dist:
             p = origin + direction * t
-            if self.collision(p):
+            if self.collision(p, radius=0.0):
                 return t
             t += step
         return None
