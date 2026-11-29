@@ -35,7 +35,10 @@ class MobileRobot(ABC):
         self.name = name
         self.mass = mass
         self.state = RobotState(
-            base_position=base_position.copy() if base_position is not None else np.zeros(3),
+            # 强制 float：整数数组（如 np.array([-4, 0, 0])）会让运动
+            # 积分的 += 浮点增量抛 UFuncOutputCastingError
+            base_position=np.asarray(base_position, dtype=float)
+            if base_position is not None else np.zeros(3),
         )
 
     # ------------------------------------------------------------------

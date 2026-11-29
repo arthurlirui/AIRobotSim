@@ -103,7 +103,9 @@ def test_gs_city_blocks():
     env = GaussianSplatEnv.create_flat_ground(size=20.0)
     city = GaussianCity.from_env(env, size=20.0)
     assert city.blocks["b0"].contains(0.0, 0.0)
-    assert city.height_at(0.0, 0.0) == 0.0
+    # 地面 splat 顶面 = 0 + scale_z(0.02)。旧断言 ==0.0 恰好编码了尺度
+    # 索引 bug（修复前 (0,0) 列查不到任何地面 splat，落回 ground_level）
+    assert abs(city.height_at(0.0, 0.0)) < 0.1
     # cross-block ray: single block here, but the routing must not crash
     assert city.ray_cast(np.array([-5.0, 0.0, 0.5]),
                          np.array([1.0, 0.0, 0.0]), 15.0) is None

@@ -27,11 +27,15 @@ if TYPE_CHECKING:
 
 
 def _hits_from_lidar(pos: np.ndarray, lidar: np.ndarray,
-                     max_range: float) -> np.ndarray:
-    """Return (k,2) world-frame hit points that are actual hits (rng<max)."""
+                     max_range: float, yaw: float = 0.0) -> np.ndarray:
+    """Return (k,2) world-frame hit points that are actual hits (rng<max).
+
+    ``yaw`` 是机体世界航向（LiDAR 方位角为机体系量测）——旧实现把
+    pose 的 z 当 yaw 消费，对离地机器人（UAV z≥1 m）航向完全错误
+    （审查 H12）。
+    """
     if lidar is None or len(lidar) == 0:
         return np.zeros((0, 2))
-    yaw = pos[2] if pos.size == 3 else 0.0
     mask = lidar[:, 1] < max_range
     if not mask.any():
         return np.zeros((0, 2))
@@ -93,7 +97,8 @@ class EuclideanClusterDetector(DetectionBase):
         pos = np.asarray(obs.get("pose_truth", [0, 0, 0]), float)
         lidar = obs.get("lidar")
         max_range = float(obs.get("lidar_max_range", 5.0))
-        hits = _hits_from_lidar(pos, lidar, max_range)
+        yaw = float(obs.get("yaw", 0.0))
+        hits = _hits_from_lidar(pos, lidar, max_range, yaw=yaw)
         clusters = self._cluster(hits)
 
         dets = []
@@ -165,7 +170,8 @@ class RayEnvelopeDetector(DetectionBase):
         pos = np.asarray(obs.get("pose_truth", [0, 0, 0]), float)
         lidar = obs.get("lidar")
         max_range = float(obs.get("lidar_max_range", 5.0))
-        hits = _hits_from_lidar(pos, lidar, max_range)
+        yaw = float(obs.get("yaw", 0.0))
+        hits = _hits_from_lidar(pos, lidar, max_range, yaw=yaw)
         dets = []
         if len(hits) > 0:
             # contiguous runs by hit index (hits are ordered by ray angle)

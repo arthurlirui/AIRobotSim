@@ -80,25 +80,41 @@ class World:
     # Observation
     # ------------------------------------------------------------------
     def _lidar(self, robot: MobileRobot) -> np.ndarray:
+        """Body-fixed lidar: rays are rotated by the robot's yaw and the
+        reported bearing is **relative to the body** (机体系)，符合真实
+        机体固连雷达的输出约定。旧实现射线固定在世界系且不随机头旋转，
+        纯旋转对扫描不可观测（审查 H12）。"""
         n, rng = self.cfg.lidar_rays, self.cfg.lidar_range
         origin = robot.position + np.array([0, 0, self.cfg.lidar_height_offset])
         yaw = robot.yaw
+        c, s = np.cos(yaw), np.sin(yaw)
         out = np.zeros((n, 2))
         for i in range(n):
             ang = 2 * np.pi * i / n
-            d = np.array([np.cos(ang), np.sin(ang), 0.0])
+            d = np.array([c * np.cos(ang) - s * np.sin(ang),
+                          s * np.cos(ang) + c * np.sin(ang), 0.0])
             hit = self.env.ray_cast(origin, d, max_dist=rng)
             out[i] = [ang, hit if hit is not None else rng]
         return out
 
     def _obstacle_centers(self) -> np.ndarray:
-        """Ground-truth obstacle centers (splats near ground) for detection."""
+        """Ground-truth obstacle centers for detection.
+
+        过滤"地面样"的 splat（薄且宽、贴地——程序化地面的分块板）：
+        旧实现只按高度筛选，把 16 块地面板全部算进 GT，而水平扫描面
+        永远打不到它们 → recall 被系统性稀释（审查 H5 之 3）。
+        """
         if not self.env.splats:
             return np.zeros((0, 2))
-        pts = np.array([s.position for s in self.env.splats])
-        # only consider splats that sit roughly at ground level as obstacles
-        near = pts[pts[:, 2] < self.env.ground_level + 1.0]
-        return near[:, :2] if len(near) else pts[:, :2]
+        pts = []
+        for s in self.env.splats:
+            if s.position[2] >= self.env.ground_level + 1.0:
+                continue
+            horiz = max(s.scale[0], s.scale[1])
+            if horiz > 4.0 * max(s.scale[2], 1e-6):
+                continue        # 薄而宽 → 地面板，非障碍物
+            pts.append(s.position[:2])
+        return np.array(pts) if pts else np.zeros((0, 2))
 
     def _collect_observations(self) -> dict:
         obs: dict = {}
@@ -106,6 +122,7 @@ class World:
         for rid, robot in self.robots.items():
             obs[rid] = {
                 "pose_truth": robot.position.copy(),
+                "yaw": float(robot.yaw),   # 显式偏航（z 不再被当 yaw 用）
                 "velocity": robot.state.base_velocity.copy(),
                 "lidar": self._lidar(robot),
                 "lidar_max_range": self.cfg.lidar_range,

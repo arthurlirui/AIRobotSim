@@ -49,6 +49,7 @@ class PotentialFieldNav(NavigationBase):
         self.steps += 1
         obs = observations.get(self.robot_id, {})
         pos = np.asarray(obs.get("pose_truth", [0, 0, 0]), float)
+        yaw = float(obs.get("yaw", 0.0))   # 机体系 LiDAR 的世界航向（H12）
         lidar = obs.get("lidar")
         robot = world.robots[self.robot_id]
 
@@ -64,7 +65,6 @@ class PotentialFieldNav(NavigationBase):
         # repulsive force from lidar hits
         f_rep = np.zeros(2)
         if lidar is not None and len(lidar):
-            yaw = pos[2] if pos.size == 3 else 0.0
             for ang, rng in lidar:
                 if rng >= self.rep_range:
                     continue
@@ -87,7 +87,7 @@ class PotentialFieldNav(NavigationBase):
 
         if isinstance(robot, WheeledRobot):
             v = min(fnorm, robot.max_speed)
-            heading = np.array([np.cos(pos[2]), np.sin(pos[2])])
+            heading = np.array([np.cos(yaw), np.sin(yaw)])
             cross = heading[0] * desired[1] - heading[1] * desired[0]
             omega = np.clip(2.0 * cross, -robot.max_omega, robot.max_omega)
             action = np.array([v, omega])
@@ -150,10 +150,10 @@ class AStarDwaNav(NavigationBase):
         iy = int(np.clip((y - self.y_min) / self.res, 0, self.ny - 1))
         return ix, iy
 
-    def _update_grid(self, pos: np.ndarray, lidar: np.ndarray, max_range: float):
+    def _update_grid(self, pos: np.ndarray, lidar: np.ndarray,
+                     max_range: float, yaw: float = 0.0):
         if lidar is None or len(lidar) == 0:
             return
-        yaw = pos[2] if pos.size == 3 else 0.0
         ox, oy = self._to_cell(pos[0], pos[1])
         for ang, rng in lidar:
             r = float(min(rng, max_range))
@@ -162,13 +162,14 @@ class AStarDwaNav(NavigationBase):
             ex, ey = self._to_cell(hx, hy)
             if rng < max_range:
                 self.grid[ex, ey] = 1
-            # mark along-ray cells free (simple line)
+            # mark along-ray cells free（命中点之前的射线穿过区域）——
+            # 旧实现 `if grid==0: grid=0` 是无操作，占据栅格永远不会
+            # 释放单元格，与注释意图相反（审查 M5）
             n = max(abs(ex - ox), abs(ey - oy), 1)
             for k in range(1, n):
                 cx = int(ox + (ex - ox) * k / n)
                 cy = int(oy + (ey - oy) * k / n)
-                if self.grid[cx, cy] == 0:
-                    self.grid[cx, cy] = 0
+                self.grid[cx, cy] = 0
 
     def _astar(self, start, goal) -> list[tuple[int, int]]:
         if self.grid[goal] == 1:
@@ -207,9 +208,10 @@ class AStarDwaNav(NavigationBase):
         self.steps += 1
         obs = observations.get(self.robot_id, {})
         pos = np.asarray(obs.get("pose_truth", [0, 0, 0]), float)
+        yaw = float(obs.get("yaw", 0.0))   # 世界航向（H12：不再用 z）
         lidar = obs.get("lidar")
         max_range = float(obs.get("lidar_max_range", 5.0))
-        self._update_grid(pos, lidar, max_range)
+        self._update_grid(pos, lidar, max_range, yaw=yaw)
         robot = world.robots[self.robot_id]
 
         if _goal_reached(pos, self.goal, self.reach_radius):
@@ -232,14 +234,14 @@ class AStarDwaNav(NavigationBase):
                         nx, ny = self._path[1]
                         tx = self.x_min + (nx + 0.5) * self.res
                         ty = self.y_min + (ny + 0.5) * self.res
-                        heading = np.array([np.cos(pos[2] + w * world.cfg.dt),
-                                            np.sin(pos[2] + w * world.cfg.dt)])
+                        heading = np.array([np.cos(yaw + w * world.cfg.dt),
+                                            np.sin(yaw + w * world.cfg.dt)])
                         to_next = np.array([tx - pos[0], ty - pos[1]])
                         to_next /= max(np.linalg.norm(to_next), 1e-6)
                         score += 2.0 * float(heading @ to_next)
                     # clearance: penalize heading into occupied cell
-                    hx = pos[0] + 0.5 * np.cos(pos[2] + w * world.cfg.dt)
-                    hy = pos[1] + 0.5 * np.sin(pos[2] + w * world.cfg.dt)
+                    hx = pos[0] + 0.5 * np.cos(yaw + w * world.cfg.dt)
+                    hy = pos[1] + 0.5 * np.sin(yaw + w * world.cfg.dt)
                     cx, cy = self._to_cell(hx, hy)
                     if self.grid[cx, cy] == 1:
                         score -= 5.0
