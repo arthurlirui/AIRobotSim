@@ -134,7 +134,8 @@ def test_citymap_facade():
     stats = cm.stats()
     assert stats["buildings"] == 16 and stats["road_nodes"] == 21
     flat = CityMap.from_flat(size=50.0)
-    assert flat.height_at(0, 0) == 0.0
+    # 地面 splat 顶面（0 + scale_z）——同 test_gs_city_blocks 的容差说明
+    assert abs(flat.height_at(0, 0)) < 0.1
     assert flat.check_point_collision(np.array([0, 0, 1.0])) is False
 
     # facade is GaussianSplatEnv-compatible for comm LOS usage
