@@ -70,8 +70,21 @@ class CitySignalEnv:
 
     # -- gym-style API ----------------------------------------------------
 
+    def set_episode_counter(self, count: int) -> None:
+        """Force the episode counter used for per-episode seed derivation.
+
+        用于共同随机数（CRN）配对比较：把计数器回拨后，两条策略会在
+        **完全相同的噪声实现序列**上评估（``fixed_cycle_reward`` 的
+        "same demand" 语义），消除跨实现的方差对对照结论的污染。
+        """
+        self._episode_count = int(count)
+
     def reset(self) -> np.ndarray:
-        self.rng = np.random.default_rng(self._seed)
+        # 每次 reset 派生新种子（episode 计数混入），否则所有 episode 的
+        # 泊松到达噪声逐位相同——RL 会过拟合单一噪声实现，"平均"对照
+        # 也是假方差缩减（审查 M4）。
+        self._episode_count = getattr(self, "_episode_count", 0) + 1
+        self.rng = np.random.default_rng(self._seed + self._episode_count)
         self.queues = np.zeros((self.n, 4))
         self.phase = np.zeros(self.n, dtype=int)
         self.elapsed = np.zeros(self.n)

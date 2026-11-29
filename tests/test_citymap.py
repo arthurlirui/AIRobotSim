@@ -140,6 +140,28 @@ def test_citymap_facade():
     assert cm.collision(np.array([-110.0, -110.0, 5.0])) != []
 
 
+def test_maxspeed_units():
+    """maxspeed 单位对照组：OSM 裸数值是 km/h，字段语义是 m/s。
+
+    旧代码把 "80" 直接当 m/s（≈288 km/h）；"50 mph" 走 float() 抛异常
+    落入死分支。此处用 TR/OSM 语义真值做强制断言（审查 H14 回归）。
+    """
+    osm = """<osm>
+<node id="1" lat="22.5" lon="114.0"/><node id="2" lat="22.5" lon="114.001"/>
+<node id="3" lat="22.5001" lon="114.0"/><node id="4" lat="22.5001" lon="114.001"/>
+<way id="10"><nd ref="1"/><nd ref="2"/><tag k="highway" v="trunk"/><tag k="maxspeed" v="80"/></way>
+<way id="11"><nd ref="3"/><nd ref="4"/><tag k="highway" v="primary"/><tag k="maxspeed" v="50 mph"/></way>
+</osm>"""
+    city = OsmLoader().loads(osm)
+    speeds = {r.id: r.speed_limit for r in city.roads}
+    assert abs(speeds[10] - 80.0 / 3.6) < 0.01, \
+        f'"80" (km/h) 应解析为 22.2 m/s，得到 {speeds[10]}'
+    assert abs(speeds[11] - 50.0 * 0.44704) < 0.01, \
+        f'"50 mph" 应解析为 22.4 m/s，得到 {speeds[11]}'
+    print(f"  [PASS] maxspeed 单位对照组: \"80\"→{speeds[10]:.1f} m/s, "
+          f"\"50 mph\"→{speeds[11]:.1f} m/s")
+
+
 def run():
     test_osm_loading()
     test_road_network()
@@ -147,6 +169,7 @@ def run():
     test_gs_city_blocks()
     test_zones()
     test_citymap_facade()
+    test_maxspeed_units()
     print("[OK] citymap: OSM loading / road routing / building white model / "
           "blocks / zones / facade")
 

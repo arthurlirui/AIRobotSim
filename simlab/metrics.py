@@ -31,7 +31,12 @@ def aggregate(episodes: Iterable[dict[str, float]]) -> dict[str, dict[str, float
     """
     Aggregate a sequence of per-episode metric dicts.
 
-    Returns ``{metric: {mean, std, min, max, n}}``.
+    Returns ``{metric: {mean, std, min, max, n, n_valid}}``.
+
+    缺失指标记 NaN 而不是 0.0：对"越低越好"的误差指标（如
+    ``slam.ate_mean``），中途崩溃的 episode 若以 0 计入均值，会在
+    对比表里伪装成"最优变体"（审查 H4）——NaN 会让该 episode 在该
+    指标上被自然排除，``n_valid`` 报告实际样本数。
     """
     eps = list(episodes)
     if not eps:
@@ -41,13 +46,16 @@ def aggregate(episodes: Iterable[dict[str, float]]) -> dict[str, dict[str, float
         keys.update(e.keys())
     summary: dict[str, dict[str, float]] = {}
     for k in sorted(keys):
-        vals = np.array([float(e.get(k, 0.0)) for e in eps], dtype=float)
+        vals = np.array([float(e.get(k, float("nan"))) for e in eps],
+                        dtype=float)
+        valid = vals[np.isfinite(vals)]
         summary[k] = {
-            "mean": float(vals.mean()),
-            "std": float(vals.std()),
-            "min": float(vals.min()),
-            "max": float(vals.max()),
+            "mean": float(valid.mean()) if len(valid) else float("nan"),
+            "std": float(valid.std()) if len(valid) else float("nan"),
+            "min": float(valid.min()) if len(valid) else float("nan"),
+            "max": float(valid.max()) if len(valid) else float("nan"),
             "n": int(len(vals)),
+            "n_valid": int(len(valid)),
         }
     return summary
 

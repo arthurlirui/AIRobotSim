@@ -24,7 +24,7 @@ class Biped(LeggedRobot):
 
     def __init__(self, name: str = "UnitreeG1", mass: float = 35.0,
                  hip_width: float = 0.24, thigh_length: float = 0.30,
-                 shank_length: float = 0.30, base_height: float = 0.72,
+                 shank_length: float = 0.30, base_height: float = 0.62,
                  base_position=None):
         """
         Args:
@@ -32,13 +32,23 @@ class Biped(LeggedRobot):
             hip_width: distance between left/right hip joints (m)
             thigh_length: thigh link length (m), G1 total leg = 0.60 m
             shank_length: shank link length (m)
-            base_height: nominal hip height above ground (m)
-                         G1 standing height 1.32 m, hip ~0.72 m
+            base_height: nominal hip height above ground (m).
+                G1 直立髋高约 0.72 m，但髋关节相对基座还有 -0.08 m 偏置，
+                直立高度下髋离地 0.64 m > 腿长 0.60 m，站立 IK 不可达。
+                默认 0.62 m（髋离地 0.54 m）对应轻微屈膝的可行走姿态。
         """
         self.hip_width = hip_width
         self.thigh_length = thigh_length
         self.shank_length = shank_length
         self.base_height = base_height
+        # 几何自洽校验：髋离地高度必须小于腿长（IK 可达的必要条件）
+        hip_z = base_height - 0.08          # hip_offset z = -0.08
+        leg_len = thigh_length + shank_length
+        if hip_z > 0.98 * leg_len:
+            raise ValueError(
+                f"几何参数不可达：髋离地 {hip_z:.3f} m > 腿长 {leg_len:.3f} m"
+                f"（base_height={base_height} 使站立 IK 必然失败，"
+                f"请降到 ≤ {leg_len * 0.98 + 0.08:.3f}）")
         if base_position is None:
             base_position = np.array([0.0, 0.0, base_height])
         super().__init__(name, mass, base_position)
@@ -83,6 +93,14 @@ class Biped(LeggedRobot):
             angles = self.leg_inverse_kinematics(name, foot_target)
             if angles:
                 self.set_joint_angles(name, angles)
+            else:
+                # IK 失败不再静默：这是几何参数自相矛盾的明确信号
+                import warnings
+                warnings.warn(
+                    f"Biped._set_standing_pose: 腿 {name} 的站立目标不可达"
+                    f"（foot_target={foot_target}），关节保持默认值——"
+                    f"请检查 base_height 与腿长的自洽性",
+                    stacklevel=2)
         self.update_foot_positions()
         for name in self.legs:
             self.state.foot_contacts[name] = True

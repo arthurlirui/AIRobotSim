@@ -160,11 +160,15 @@ def test_nr_channel():
     tx, rx = _pose_at(0), _pose_at(100.0)
     st = ch.generate(tx, rx)
     _assert_state_well_formed(st)
-    # CI model: PL = 32.4 + 20*n*log10(d) + 20*log10(f_GHz)
-    expected_pl = 32.4 + 20.0 * 2.0 * math.log10(100.0) + 20.0 * math.log10(3.5)
+    # CI model (3GPP TR 38.901): PL = FSPL(1m) + 10*n*log10(d)
+    #   = 32.4 + 20*log10(f_GHz) + 10*n*log10(d)
+    # 3.5 GHz / 100 m / n=2 → PL = 83.31 dB（对照真值，非代码自身公式）
+    expected_pl = 32.4 + 20.0 * math.log10(3.5) + 10.0 * 2.0 * math.log10(100.0)
+    assert abs(expected_pl - 83.31) < 0.1, "TR 38.901 参考值漂移，请复核"
     assert abs(st.path_gain_db - (-expected_pl)) < 0.5, (
         f"Expected PG={-expected_pl:.2f} dB, got {st.path_gain_db:.2f}")
-    print(f"  [PASS] NR CI model @100m 3.5GHz: PG={st.path_gain_db:.2f} dB")
+    print(f"  [PASS] NR CI model @100m 3.5GHz: PG={st.path_gain_db:.2f} dB "
+          f"(TR 38.901 真值 83.3 dB)")
 
 
 # ---------------------------------------------------------------------------

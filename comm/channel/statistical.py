@@ -209,7 +209,8 @@ class NRChannel(FreeSpaceChannel):
         if distance_m <= 0.0:
             return 0.0
         f_ghz = self.carrier_hz / 1e9
-        pl_db = 32.4 + 20.0 * self.exponent * math.log10(distance_m) \
+        # 3GPP TR 38.901 close-in (CI) model: PL = FSPL(1 m) + 10·n·log10(d).
+        pl_db = 32.4 + 10.0 * self.exponent * math.log10(distance_m) \
             + 20.0 * math.log10(f_ghz)
         if self.shadowing_std > 0.0:
             pl_db += np.random.normal(0.0, self.shadowing_std)
@@ -251,17 +252,23 @@ class MmWaveChannel(FreeSpaceChannel):
         self.exponent = exponent
         self.shadowing_std = shadowing_std
         self.nlos_penalty_db = nlos_penalty_db
-        # Oxygen absorption (dB/km); look up closest band, default small.
-        self.o2_absorption_db_per_km = min(
+        # Oxygen absorption (dB/km): nearest tabulated band, but only when the
+        # carrier is within ±20 % of it — otherwise the lookup would map an
+        # arbitrary mid-band frequency onto the 60 GHz O2 peak.
+        band_hz, absorption = min(
             _MMWAVE_O2_ABSORPTION.items(),
             key=lambda kv: abs(kv[0] - carrier_hz),
-        )[1]
+        )
+        self.o2_absorption_db_per_km = (
+            absorption if abs(carrier_hz - band_hz) < 0.2 * band_hz
+            else 0.1)
 
     def _path_gain_db(self, distance_m: float) -> float:
         if distance_m <= 0.0:
             return 0.0
         f_ghz = self.carrier_hz / 1e9
-        pl_db = 32.4 + 20.0 * self.exponent * math.log10(distance_m) \
+        # 3GPP TR 38.901 CI model: PL = FSPL(1 m) + 10·n·log10(d).
+        pl_db = 32.4 + 10.0 * self.exponent * math.log10(distance_m) \
             + 20.0 * math.log10(f_ghz)
         # Oxygen absorption over this distance.
         pl_db += self.o2_absorption_db_per_km * (distance_m / 1000.0)

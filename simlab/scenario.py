@@ -177,12 +177,16 @@ class Scenario:
         steps = int(self.config.get("steps", 100))
         history = world.run(steps)
         final = collect_episode_metrics(world)
-        # teardown
+        # teardown — 异常不再静默吞掉（静默失败会掩盖清理路径的真实 bug）
         for alg in world.algorithms:
             try:
                 alg.teardown(world)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001
+                import warnings
+                warnings.warn(
+                    f"teardown 失败（scenario={self.name}, "
+                    f"alg={alg!r}）: {type(exc).__name__}: {exc}",
+                    stacklevel=2)
         return EpisodeResult(
             scenario_name=self.name,
             steps=steps,

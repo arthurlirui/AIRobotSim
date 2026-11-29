@@ -67,5 +67,9 @@ def fill_link_metrics(state: ChannelState, radio: RadioParameters) -> ChannelSta
 
     state.snr_db = snr_db(state.path_gain_db, radio)
     state.capacity_bps = shannon_capacity_bps(state.snr_db, radio.bandwidth_hz)
-    state.ber = ber_for(radio.modulation, state.snr_db)
+    # BER formulas take Eb/N0, but snr_db is the wideband SNR (kTB-referred).
+    # For Nyquist signalling (Rb = B·log2 M): Eb/N0 = SNR − 10·log10(log2 M).
+    bits_per_symbol = get_modulation(radio.modulation).bits_per_symbol
+    eb_n0_db = state.snr_db - 10.0 * math.log10(bits_per_symbol)
+    state.ber = ber_for(radio.modulation, eb_n0_db)
     return state

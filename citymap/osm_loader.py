@@ -183,14 +183,24 @@ class OsmLoader:
               tags: dict) -> OsmRoad:
         rtype = tags["highway"]
         oneway = tags.get("oneway") in ("yes", "true", "1")
-        try:
-            speed = float(tags.get("maxspeed", 0) or 0)
-            # ``maxspeed`` may carry units ("50 mph") — parse the number only.
-            if speed <= 0 and tags.get("maxspeed"):
-                digits = "".join(c for c in tags["maxspeed"] if c.isdigit())
-                speed = float(digits) / 3.6 if digits else 0.0
-        except ValueError:
-            speed = 0.0
+        # ``maxspeed`` 的 OSM 默认单位是 km/h；字段语义是 m/s（见
+        # DEFAULT_SPEED），所以数值必须除以 3.6。"50 mph" 等带单位的
+        # 值解析出数字后按 mph→m/s 换算。
+        speed = 0.0
+        raw = tags.get("maxspeed", "")
+        if raw:
+            text = raw.lower().strip()
+            try:
+                if text.endswith("mph"):
+                    speed = float(text[:-3].strip()) * 0.44704
+                elif text.endswith("knots"):
+                    speed = float(text[:-5].strip()) * 0.51444
+                elif text[0].isdigit() or text[0] in "+-.":
+                    # 裸数值（可能带 "km/h"/"kmh" 后缀）：km/h → m/s
+                    digits = text.split()[0]
+                    speed = float(digits) / 3.6
+            except ValueError:
+                speed = 0.0
         if speed <= 0:
             speed = DEFAULT_SPEED.get(rtype, 8.3)
         lanes = int(tags.get("lanes", 1) or 1)

@@ -128,7 +128,9 @@ class LidarSensor:
         # unknown in the generic path — use hit elevation as a proxy)
         inten = np.clip(1.0 - 0.5 * np.abs(dirs_v[:, 2]), 0.05, 1.0)
 
-        ring = np.tile(np.arange(s.channels), s.points_per_rev)[valid]
+        # ring channel: directions are laid out (C, P) → reshape(-1, 3), so
+        # point i belongs to channel i // P — np.repeat, not np.tile.
+        ring = np.repeat(np.arange(s.channels), s.points_per_rev)[valid]
         return LidarFrame(
             t=t,
             points=pts[keep],
