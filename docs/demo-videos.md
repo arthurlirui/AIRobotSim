@@ -15,7 +15,7 @@
 | HUD | Noto Sans CJK 中文渲染（PIL 叠加），顶部标题栏 + 底部状态行 + 右下品牌水印 `AIRobotSim v1.0.0` |
 | 共用模块 | `demo_kit.py`：品牌常量、中文文字渲染、标题栏、录像封装、编队生成 |
 
-## 七个 Demo
+## 八个 Demo
 
 ### Demo 1 · 城市街道多机器人编队运动
 
@@ -101,6 +101,23 @@
   （TM + 每秒重生看门狗）；HUD 实时显示经纬度（原点 N22.5431° E114.0579°）
 - **副面板**：车端追尾视角 + 路网统计（道路/建筑/在线车辆/重生次数/经纬度）
 - **成片**：60 s / 900 帧；11 次 NPC 越界重生（看门狗正常工作）
+
+### Demo 8 · 十类机器人任务全景（城市 / 社区 / 家庭）
+
+- **展示能力**：10 种不同运动形态的机器人完成各自任务——乘用 / 重货 /
+  轻货 / 应急 / 消防 / 警务 / 微型四轮 / 两轮 / 双足人形 / 四旋翼，
+  横跨城市、社区、家庭三类空间尺度
+- **脚本**：`examples/demos/demo8_city_segments.py`（1–8 段）+
+  `demo8_home_robots.py`（9–10 段）+ `demo8_merge.py` →
+  `output_demos/demo8_robot_missions.mp4`
+- **城市/社区段（1–8）**：真实深圳福田路网，每段 ~20 s（段落卡 → 前往 →
+  作业停靠 → 完成返程），按形态匹配道路等级，pursuit 追踪驾驶
+- **家庭段（9–10）**：**AIRobotSim 原生内核驱动**（不依赖外部引擎）——
+  G1 人形由 biped IK 步态驱动（审查修复后 base_height=0.58 保证 IK 可达），
+  室内巡检无人机由 UAV 速度模型驱动；逐连杆三维线框渲染 + 俯瞰路径小图
+- **设计详情**：见 [robot-mission-demos.md](robot-mission-demos.md)
+  （10 机器人 × 环境 × 任务矩阵）与 [code-review.md](code-review.md)
+  （审查发现如何影响实现）
 
 ## English Demo Descriptions
 

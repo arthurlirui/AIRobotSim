@@ -35,7 +35,9 @@ AIRobotSim 不是一个通用物理引擎，而是一个**面向研究的实验�
 | [开源工具调研](docs/opensource-tools-survey.md) | 城市地图 / 交通 / 自动驾驶仿真 / 三维渲染 / 3DGS 重建 / 机器人 / 感知算法选型（2026-11） |
 | [CARLA 环境运维手册](docs/carla-environment.md) | **本机 CARLA 0.9.16 测试环境**：安装记录 · 配置 · 使用指南 · 已知问题 · 维护清单 |
 | [CARLA 1.0 测试环境](docs/carla-setup.md) | **CARLA 1.0（UE 5.8）环境**：安装 · 实验验证 · API 踩坑 · 工具链备选（SUMO） |
-| [Demo 视频设计](docs/demo-videos.md) | **七个能力演示视频**：设计 · 制作要点 · 踩坑 · 重制方法 |
+| [Demo 视频设计](docs/demo-videos.md) | **八个能力演示视频**：设计 · 制作要点 · 踩坑 · 重制方法 |
+| [十类机器人任务 Demo](docs/robot-mission-demos.md) | **10 种机器人形态 × 城市/社区/家庭任务矩阵**：阵容 · 视频结构 · 技术要点 |
+| [完整代码审查](docs/code-review.md) | **v1.0.0 全仓库审查**：17 项高严重度发现（全部数值复现）· 测试覆盖缺口 · 优先改进路线 |
 | [深圳路网接入](docs/shenzhen-road-network.md) | **真实城市路网运行时加载**：OSM 数据 → OpenDRIVE → 零构建驾驶仿真 · 其他城市扩展 |
 | [真实 3DGS 重建接入](docs/real-gs-integration.md) | 标准 3DGS PLY → 仿真内核：高度/射线/通信 LOS 全由真实重建几何驱动 |
 | [CHANGELOG](CHANGELOG.md) | **版本信息与变更日志**（0.1.0 仿真内核 → 0.7.0 城市级蓝图） |
@@ -654,7 +656,7 @@ d_rand = random_design(seed=0)   # 2–6 腿 × 2–3 关节
 平台另配置了 **CARLA 1.0**（UE 5.8）作为高保真城市驾驶仿真的运行测试环境，与本仓库的 3DGS 足式机器人仿真互补：
 
 - 安装位置：`~/tools/Carla-1.0-Linux-Shipping/`；conda 环境 `carla`（Python 3.12，`carla==1.0` 从包内 wheel 安装——PyPI 上尚无 1.0）
-- **七个 demo 视频**（统一 AIRobotSim v1.0.0 品牌 HUD，画面不出现第三方引擎名）：城市街道多机器人编队 / 无线通信系统部署（comm 模块实时算链路）/ 社区服务机器人任务执行 / 多场景自动驾驶（晴→暴雨→夜间）/ 多传感器融合感知（LiDAR+语义）/ 城市昼夜循环 / **深圳路网数字孪生驾驶**——设计与重制方法见 [docs/demo-videos.md](docs/demo-videos.md)
+- **八个 demo 视频**（统一 AIRobotSim v1.0.0 品牌 HUD，画面不出现第三方引擎名）：城市街道多机器人编队 / 无线通信系统部署（comm 模块实时算链路）/ 社区服务机器人任务执行 / 多场景自动驾驶（晴→暴雨→夜间）/ 多传感器融合感知（LiDAR+语义）/ 城市昼夜循环 / 深圳路网数字孪生驾驶 / **十类机器人任务全景**（10 种形态 × 城市/社区/家庭，含原生 FK 双足与无人机段）——设计与重制方法见 [docs/demo-videos.md](docs/demo-videos.md)
 - **真实城市路网接入**：OSM 衍生的深圳福田路网（392 条道路 / 97.3 km）经 OpenDRIVE **运行时加载**（零源码构建），1,080 栋真实建筑线框体量，车辆沿真实道路拓扑行驶——数据链路与扩展到其他城市的方法见 [docs/shenzhen-road-network.md](docs/shenzhen-road-network.md)
 - **真实 3DGS 重建原生接入**：标准 3DGS PLY 直接进仿真内核，高度/射线/通信 LOS 均由真实重建几何驱动（遮挡链路 NR 软惩罚降级、mmWave 硬阻断）——见 [docs/real-gs-integration.md](docs/real-gs-integration.md) 与 `core/gs_ply` 模块
 - 安装记录、实验结果与 CARLA 1.0 API 踩坑（`set_light_state` 需 `LightState` 包装、行人生成需重试导航点查询）见 [docs/carla-setup.md](docs/carla-setup.md)
