@@ -4,6 +4,19 @@
 > 方法：5 路并行深度审查（core+interaction / robots+control+design / comm /
 > sensors+rl+algorithms+simlab / citymap+citylab+server+app），**全部高严重度
 > 发现均经实机数值复现**（不是纸面推断），测试套件实际运行核对。
+>
+> **修复状态（2026-11-29，四批次已落地）**：批次 A（efc3b20）致命小修复
+> 8 项——CI 路损斜率 +40dB、LiDAR ring 混线、BER Eb/N0、Biped 站立 IK、
+> OSM maxspeed 单位、RL 种子、teardown/metrics 静默失败；批次 B
+> （37e5479）核心环境 6 项——尺度感知索引、列索引全高程、collision
+> 单遍历、ray_cast 精度、move_splat、foot_rest_z 推导；批次 C
+> （d08e507+076dd7f）观测契约 + 测试牙齿——World yaw、机体系 LiDAR、
+> GT 地面过滤、reach==1.0/f1 下限/收敛强制对照；批次 D（a99111e）
+> 向量化——SoA + 解析射线求交，**实测 444×（36 射线 1777ms→4ms）**，
+> 全量回归 1053s→32s。尚待修复的高优先项：H3/H4（terrain_generator
+> 崩溃与坡度单位）、H8（calibrate_param 精化）、H9（FSO 预算）、
+> H15/H16/H17（citylab 数值三连与 WS reset 协议）、SLAM 真值透传
+> （需给 World 观测加 odometry）、REINFORCE 坍缩根因（见补充发现）。
 
 ---
 
