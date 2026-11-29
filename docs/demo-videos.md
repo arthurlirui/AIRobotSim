@@ -102,6 +102,85 @@
 - **副面板**：车端追尾视角 + 路网统计（道路/建筑/在线车辆/重生次数/经纬度）
 - **成片**：60 s / 900 帧；11 次 NPC 越界重生（看门狗正常工作）
 
+## English Demo Descriptions
+
+> Introductory copy for the AIRobotSim v1.0.0 demo series — suitable for the
+> project page, release notes, or video descriptions.
+
+**Series intro.** *The AIRobotSim demo series showcases an experimental platform
+where real-world fidelity — reconstructed scenes, real city road networks,
+physical-layer communication models — meets reproducible, observable
+simulation. Each demo is a self-contained experiment: every metric on screen
+is computed live by the platform's simulation kernels, not pre-baked.*
+
+**Demo 1 · Urban Multi-Robot Fleet Motion.**
+Four autonomous robots operate as a coordinated fleet on a shared urban road
+network, mixed with twenty human-driven vehicles under full traffic conditions.
+A 35-meter overhead vantage reveals the fleet's formation geometry, while a
+live telemetry panel tracks per-robot speed and inter-robot spacing in real
+time. The demo exercises the platform's multi-agent orchestration layer — the
+baseline infrastructure for studying formation control, traffic integration,
+and fleet-level decision-making before any physical deployment.
+
+**Demo 2 · Wireless Communication Deployment: Urban Networking and
+Inter-City Relaying.**
+Three base stations and five mobile robotic nodes form a self-organizing
+hybrid network whose link quality is computed frame-by-frame by the platform's
+physical-layer channel models (3.5 GHz NR) — every colored link, SNR value,
+and relay path on screen is live simulation output, not scripted visuals.
+Inter-city packets traverse multi-hop relay paths that appear, carry traffic,
+and break as nodes move: six of ten end-to-end deliveries succeed, and the
+four failures are genuine link outages. This is a first step toward treating
+communication constraints as a first-class dimension of swarm coordination
+research — where message delivery, not idealized information sharing, shapes
+collective behavior.
+
+**Demo 3 · Community Service Robot: Task Execution.**
+A delivery-class service robot executes a queue of real-world tasks — pickup
+station, community mart, residential drop-off — on pedestrian-shared roads:
+continuous navigation, curb-side docking, on-site task execution, and
+resumption, amid AI-driven pedestrian flows. The task panel tracks the queue
+from pending to served. The demo distills task-level autonomy into its
+essential loop (navigate → dock → serve → proceed), the architectural pattern
+for last-mile logistics, community services, and human-shared-space robotics.
+
+**Demo 4 · Multi-Scenario Autonomous Driving.**
+One driving task runs continuously across three environmental regimes — clear
+noon, heavy rain with dense fog and saturated surface wetness, and night with
+automatic low-beam activation. Synchronized depth and semantic-segmentation
+panels expose how each sensing modality degrades and recovers across
+conditions. Reproducible environmental stress is the premise of all-weather
+autonomy evaluation: the same trajectory, the same actors, only the world
+changes.
+
+**Demo 5 · Multi-Sensor Fusion Perception.**
+Three synchronized sensing modalities — RGB vision, a 32-beam LiDAR point
+cloud rendered as a height-coded bird's-eye scan (±25 m), and semantic
+segmentation — are aligned frame-by-frame over a single ego trajectory in
+dense urban traffic with pedestrians. The demo mirrors the platform's
+extensible sensor-model family and anticipates multi-modal fusion research in
+which complementary modalities must be registered, cross-validated, and fused
+under real scene complexity.
+
+**Demo 6 · Urban Digital Twin: Day-Night Cycle.**
+A fixed aerial vantage compresses a full diurnal cycle into fifty seconds:
+solar elevation sweeps from noon down to −35°, five lighting regimes evolve
+continuously — and the entire vehicle fleet switches on headlights
+automatically as the sun crosses the horizon. Fully programmable environment
+state (solar geometry, atmosphere, weather) is the building block for
+long-horizon, time-varying scenario simulation and closed-loop policy
+training under non-stationary lighting.
+
+**Demo 7 · Shenzhen Road Network: Real-City Digital Twin Driving.**
+A drivable digital twin of Shenzhen's Futian CBD is assembled entirely from
+open real-world data: 392 roads spanning 97.3 km and 1,080 building massing
+volumes with true footprints and heights are runtime-loaded from OSM-derived
+geometry via OpenDRIVE — no engine rebuild required. Vehicles follow real
+road topology (the HUD reports live WGS84 coordinates), with building-scale
+urban context rendered from real outlines. This establishes the data pipeline
+that scales simulation from synthetic towns to arbitrary real cities: any
+city with open map data becomes a candidate testbed.
+
 ## 制作要点与踩坑
 
 - **中文 HUD**：OpenCV 自带字体不支持中文，用 PIL + Noto Sans CJK 渲染后
