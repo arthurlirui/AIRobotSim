@@ -23,6 +23,7 @@ from core.terrain_generator import TerrainGenerator
 from robots.mobile_base import WheeledRobot, UAV
 from comm.network.network_simulator import CommNetworkSimulator
 from comm.channel.statistical import FreeSpaceChannel
+from comm import create_channel
 from simlab.world import World, WorldConfig
 from simlab.registry import registry
 from simlab.metrics import collect_episode_metrics
@@ -142,9 +143,16 @@ class Scenario:
         cc = self.config.get("comm")
         if cc is None:
             return None
+        name = cc.get("channel")
         ch = None
-        if cc.get("channel") == "free_space":
+        if name == "free_space":
             ch = FreeSpaceChannel(carrier_hz=cc.get("carrier_hz", 2.4e9))
+        elif name:
+            # 统一走 comm 工厂：nr/mmwave/thz/fso/fiber 等全制式可用
+            # （agent 编排层的 spec.comm 直接透传到这里）
+            kwargs = {k: v for k, v in cc.items()
+                      if k not in ("channel",)}
+            ch = create_channel(name, **kwargs)
         return CommNetworkSimulator(channel_model=ch, env=env)
 
     def _build_algorithms(self):

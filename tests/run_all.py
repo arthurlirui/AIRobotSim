@@ -20,6 +20,7 @@ def main():
     from tests import test_algorithm_platform
     from tests import test_server_api
     from tests import test_gs_ply
+    from tests import test_agent
     from tests import test_citymap
     from tests import test_sensors_lidar_imu_gps
     from tests import test_vehicle
@@ -59,6 +60,7 @@ def main():
         ("Morphology Design Module", test_design.run),
         ("Algorithm Platform (SLAM/Nav/Swarm/Det)", test_algorithm_platform.run),
         ("Server API (REST + WebSocket)", test_server_api.run),
+        ("Agent Orchestration (dialog/spec/run)", test_agent.run),
         ("City Map (OSM/Roads/Buildings/Zones)", test_citymap.run),
         ("City Sensors (LiDAR/IMU/GNSS)", test_sensors_lidar_imu_gps.run),
         ("Vehicle (Bicycle Model + Driving Stack)", test_vehicle.run),

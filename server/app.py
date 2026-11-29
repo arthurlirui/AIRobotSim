@@ -67,6 +67,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# ---------------------------------------------------------------------------
+# Agent 对话式编排（docs/ai-agent-interaction-design.md）
+# ---------------------------------------------------------------------------
+from server.agent.router import router as _agent_api_router  # noqa: E402
+
+app.include_router(_agent_api_router)
+
 
 # ---------------------------------------------------------------------------
 # Catalog endpoint — everything the frontend needs to build forms/menus.
