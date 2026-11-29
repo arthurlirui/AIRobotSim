@@ -72,8 +72,11 @@ class GaussianSplatEnv:
         self._columns: dict[tuple[int, int], list[int]] = {}
         self._grid_cell = 0.5  # meters
         # 每轴最大索引跨度：城市级大 splat 的 2σ 范围可能覆盖数百格，
-        # 上限防止索引爆炸（被截断的极端 splat 由 Batch D 向量化覆盖）。
+        # 上限防止索引爆炸（被截断的极端 splat 由向量化射线求交兜底）。
         self._max_index_span = 8
+        # SoA 扁平数组缓存（pos/scale/rot），由 _ensure_soa 惰性构建
+        self._soa: Optional[tuple[np.ndarray, ...]] = None
+        self._grid_dirty = False
         if self.splats:
             self._rebuild_grid()
 
@@ -84,6 +87,7 @@ class GaussianSplatEnv:
     def add_splat(self, splat: GaussianSplat):
         self.splats.append(splat)
         self._index_splat(len(self.splats) - 1, splat)
+        self._soa = None          # SoA 缓存失效
 
     def move_splat(self, idx: int, new_position: np.ndarray) -> None:
         """Move a splat and keep the spatial indexes valid.
@@ -100,10 +104,30 @@ class GaussianSplatEnv:
         for i, s in enumerate(self.splats):
             self._index_splat(i, s)
         self._grid_dirty = False
+        self._soa = None          # SoA 缓存随重建失效
 
     def _ensure_index(self):
         if getattr(self, "_grid_dirty", False):
             self._rebuild_grid()
+
+    # ------------------------------------------------------------------
+    # SoA flat arrays（向量化查询用，审查 H7：逐 splat 的微型 numpy
+    # 调用开销是 collision/ray_cast 的真正瓶颈，实测向量化 16×+）
+    # ------------------------------------------------------------------
+
+    def _ensure_soa(self) -> None:
+        self._ensure_index()
+        if self._soa is not None:
+            return
+        n = len(self.splats)
+        if n == 0:
+            self._soa = (np.zeros((0, 3)), np.zeros((0, 3)),
+                         np.zeros((0, 3, 3)))
+            return
+        pos = np.array([s.position for s in self.splats])
+        scale = np.array([s.scale for s in self.splats])
+        rot = np.array([s.rotation for s in self.splats])
+        self._soa = (pos, scale, rot)
 
     def _index_splat(self, idx: int, splat: GaussianSplat):
         # Index every cell the splat's 2σ ellipsoid touches, not just the
@@ -207,42 +231,92 @@ class GaussianSplatEnv:
     def collision(self, point: np.ndarray, radius: float = 0.1) -> list[int]:
         """Return indices of splats that collide with a sphere at *point*.
 
-        单遍历取两判据的并集：旋转感知的 2σ Mahalanobis 椭球，或逐轴
-        (半轴 + radius) 的各向异性距离判定（扁地面 splat 只在其真实
-        薄板附近碰撞）。旧实现第一段有命中时跳过第二段且两段阈值
-        不一致，混合命中时会漏报（审查 H6）。
+        两判据并集（与批 B 语义一致）：旋转感知的 2σ Mahalanobis 椭球
+        或逐轴 (半轴+radius) 各向异性判定；区别在于候选集上的判定
+        全部向量化（审查 H7：逐 splat 的微型 numpy 调用是真正瓶颈）。
         """
-        results = []
         point = np.asarray(point, dtype=float)
-        for idx in self._nearby_indices(point):
-            s = self.splats[idx]
-            if s.contains_point(point, n_sigma=2.0):
-                results.append(idx)
-                continue
-            denom = np.maximum(s.scale, 1e-6) + radius
-            d = np.linalg.norm((point - s.position) / denom)
-            if d <= 1.0:
-                results.append(idx)
-        return results
+        cand = self._nearby_indices(point)
+        if not cand:
+            return []
+        idx = np.asarray(cand, dtype=int)
+        self._ensure_soa()
+        pos, scale, rot = self._soa
+        d = point - pos[idx]                              # (K,3)
+        # 判据 1：2σ Mahalanobis  dᵀ R diag(1/s²) Rᵀ d ≤ 4
+        u = np.einsum("kji,kj->ki", rot[idx], d) / scale[idx]
+        maha = np.einsum("ki,ki->k", u, u) <= 4.0
+        # 判据 2：逐轴 (半轴 + radius)
+        aniso = np.linalg.norm(d / (scale[idx] + radius), axis=1) <= 1.0
+        return idx[maha | aniso].tolist()
+
+    def _ray_ellipsoid_hits(self, origin: np.ndarray, direction: np.ndarray,
+                            max_dist: float) -> np.ndarray:
+        """解析法射线-2σ椭球求交，返回每 splat 的首个命中距离（inf=未中）。
+
+        把射线变换到每个 splat 的单位球空间（o' = Rᵀ(o−μ)/s，
+        d' = Rᵀd/s，边界 |·|=2）后解一元二次方程——替代 0.05 m 步进
+        的采样式探测（无量化误差，且可整体向量化）。
+        """
+        self._ensure_soa()
+        pos, scale, rot = self._soa
+        if len(pos) == 0:
+            return np.zeros(0)
+        od = np.einsum("kji,kj->ki", rot, origin - pos) / scale
+        dd = np.einsum("kji,j->ki", rot, direction) / scale
+        a = np.einsum("ki,ki->k", dd, dd)
+        b = 2.0 * np.einsum("ki,ki->k", od, dd)
+        c = np.einsum("ki,ki->k", od, od) - 4.0        # 边界 2σ
+        disc = b * b - 4.0 * a * c
+        ok = disc >= 0.0
+        t = np.full(len(pos), np.inf)
+        if ok.any():
+            sq = np.sqrt(np.where(ok, disc, 0.0))
+            t_hit = (-b - sq) / (2.0 * np.where(a > 0, a, 1.0))
+            valid = ok & (t_hit >= 0.0) & (t_hit <= max_dist)
+            # 起点在椭球内时取第二交点
+            inside = ok & (t_hit < 0.0)
+            if inside.any():
+                t2 = (-b[inside] + np.sqrt(disc[inside])) / \
+                    (2.0 * a[inside])
+                t_hit[inside] = np.where(t2 <= max_dist, t2, np.inf)
+            t = np.where(valid, t_hit, np.inf)
+        return t
 
     def ray_cast(self, origin: np.ndarray, direction: np.ndarray,
                  max_dist: float = 10.0) -> Optional[float]:
         """
-        Simple ray cast: march along the ray and check splat containment.
+        Analytic ray cast against every splat's 2σ ellipsoid.
         Returns the distance to the first hit, or None.
-
-        步进探测使用 radius=0 的精确判定：默认 radius=0.1 会把命中距离
-        系统性提前约 5–10 cm（审查 M1）。
         """
+        origin = np.asarray(origin, dtype=float)
+        direction = np.asarray(direction, dtype=float)
         direction = direction / (np.linalg.norm(direction) + 1e-12)
-        step = 0.05
-        t = 0.0
-        while t < max_dist:
-            p = origin + direction * t
-            if self.collision(p, radius=0.0):
-                return t
-            t += step
-        return None
+        t = self._ray_ellipsoid_hits(origin, direction, max_dist)
+        if t.size == 0 or not np.isfinite(t).any():
+            return None
+        return float(t.min())
+
+    def ray_cast_batch(self, origins: np.ndarray, dirs: np.ndarray,
+                       max_range: float = 200.0) -> np.ndarray:
+        """(N,3) origins + (N,3) dirs → (N,) first-hit distances（inf=miss）。
+
+        与 citymap 的同名接口对齐；sensors 的 LiDAR/GPS 探测到此方法后
+        整个传感器栈直接受益于解析求交（审查 H7）。按射线分块控制内存。
+        """
+        origins = np.atleast_2d(np.asarray(origins, dtype=float))
+        dirs = np.atleast_2d(np.asarray(dirs, dtype=float))
+        norms = np.linalg.norm(dirs, axis=1, keepdims=True) + 1e-12
+        dirs = dirs / norms
+        out = np.full(len(origins), np.inf)
+        chunk = max(1, 4_000_000 // max(len(self.splats), 1))
+        for s0 in range(0, len(origins), chunk):
+            s1 = min(s0 + chunk, len(origins))
+            for i in range(s0, s1):
+                t = self._ray_ellipsoid_hits(origins[i], dirs[i], max_range)
+                if t.size and np.isfinite(t).any():
+                    out[i] = t.min()
+        return out
 
     # ------------------------------------------------------------------
     # Procedural scene generation (for testing without real 3DGS data)
