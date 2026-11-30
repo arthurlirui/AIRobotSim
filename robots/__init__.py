@@ -1,6 +1,7 @@
 """Robots package init."""
 from .robot_base import LeggedRobot, Leg, Joint, RobotState
 from .biped import Biped
+from .berkeley_humanoid_lite import BerkeleyHumanoidLite, KIT_INFO
 from .quadruped import Quadruped
 from .hexapod import Hexapod
 from .mobile_base import MobileRobot, WheeledRobot, UAV
@@ -19,6 +20,7 @@ except ImportError:
 
 __all__ = [
     "LeggedRobot", "Leg", "Joint", "RobotState",
-    "Biped", "Quadruped", "Hexapod",
+    "Biped", "BerkeleyHumanoidLite", "KIT_INFO",
+    "Quadruped", "Hexapod",
     "MobileRobot", "WheeledRobot", "UAV",
 ]

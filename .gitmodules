@@ -4,3 +4,6 @@
 [submodule "external/splatshop"]
 	path = external/splatshop
 	url = https://github.com/m-schuetz/Splatshop.git
+[submodule "external/berkeley-humanoid-lite"]
+	path = external/berkeley-humanoid-lite
+	url = https://github.com/HybridRobotics/berkeley-humanoid-lite.git

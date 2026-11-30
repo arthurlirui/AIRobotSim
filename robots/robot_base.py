@@ -139,6 +139,28 @@ class LeggedRobot(ABC):
             pos = self.leg_forward_kinematics(name)
             self.state.foot_positions[name] = pos
 
+    def leg_link_positions(self, leg_name: str) -> list[np.ndarray]:
+        """
+        World positions along a leg's kinematic chain (for rendering):
+        [hip, joint-after-link-1 (knee for a 3-DOF leg), ..., foot].
+        Mirrors leg_forward_kinematics but records every link traversal.
+        """
+        leg = self.legs[leg_name]
+        Tb = self.base_transform()
+        current_pos = Tb.apply(leg.hip_offset.reshape(1, 3))[0]
+        current_R = Tb.R.copy()
+        points = [current_pos.copy()]
+        for i, joint in enumerate(leg.joints):
+            current_pos = current_pos + current_R @ joint.offset
+            axis_world = current_R @ joint.axis
+            from core.math_utils import rot_axis_angle
+            current_R = rot_axis_angle(axis_world, joint.angle) @ current_R
+            if i >= 1 and (i - 1) < len(leg.link_lengths):
+                link_dir = current_R @ np.array([0, 0, -1])
+                current_pos = current_pos + link_dir * leg.link_lengths[i - 1]
+                points.append(current_pos.copy())
+        return points
+
     # ------------------------------------------------------------------
     # Inverse kinematics (analytic, 3-DOF leg: yaw hip + pitch hip + pitch knee)
     # ------------------------------------------------------------------

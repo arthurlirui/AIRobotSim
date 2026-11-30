@@ -19,7 +19,7 @@ AIRobotSim 面向的核心问题是：当多台异构智能体（足式机器人
 AIRobotSim 不是一个通用物理引擎，而是一个**面向研究的实验平台**，目标集中在三件事：
 
 1. **高保真场景**——以 3DGS 等高保真三维重建结果作为机器人所处的虚拟环境，保留真实世界的几何与外观复杂度，而非使用人造简化地形。
-2. **真实机器人模型**——直接解析厂商 URDF（Unitree Go2 / Go1 / A1 / B1 / H1 / Laikago、ANYmal B/C 等），使用真实的运动学参数；同时接入 `external/jumper` 这类 22-DoF 多足机器人 AI 工具链作为扩展形态。
+2. **真实机器人模型**——直接解析厂商 URDF（Unitree Go2 / Go1 / A1 / B1 / H1 / Laikago、ANYmal B/C 等），使用真实的运动学参数；接入 **Berkeley Humanoid Lite** 开源低成本人形套件（真实 URDF 运动学 + 官方仓库 submodule）与 `external/jumper` 这类 22-DoF 多足机器人 AI 工具链作为扩展形态。
 3. **集群 / 通信 / 交互问题**——在上述场景与模型之上，研究多机器人集群行为、机间通信约束对协同的影响，以及单机与复杂重建地形之间的交互（足端落点、碰撞响应、感知）。
 
 这三点共同构成了平台区别于传统仿真器的定位：**用真实重建的场景 + 真实机器人模型，去研究物理世界难以低成本复现的集群与交互问题**。
@@ -136,6 +136,7 @@ core/               数学工具 · 3DGS 环境 · 碰撞查询
 robots/             机器人基类 + 双足 / 四足 / 六足 + URDF 工厂
   robot_base.py             抽象足式机器人，URDF 式运动链
   biped.py                  双足人形（Unitree G1）
+  berkeley_humanoid_lite.py 开源低成本人形（Berkeley Humanoid Lite）
   quadruped.py              四足（Unitree Go2）
   hexapod.py                六足（DOBOT Hexplorer）
   urdf_robot.py             从真实 URDF 构建机器人的工厂
@@ -181,6 +182,7 @@ assets/             3DGS 样例数据 · 配置 · Three.js 前端
     legged_gym/             Legged Gym 地形生成参考（ETH Zurich）
 external/jumper/    22-DoF crab 机器人 AI 工具链（git submodule）
 external/splatshop/ 3DGS 场景编辑器（git submodule，m-schuetz/Splatshop）
+external/berkeley-humanoid-lite/ 开源低成本人形机器人官方仓库（git submodule，HybridRobotics）
 
 # —— 统一仿真控制台（前后端 Web 应用）——
 server/             仿真控制台后端（FastAPI：REST + WebSocket）
@@ -340,6 +342,26 @@ robot = create_robot_from_urdf("go2")   # 真实 Go2：15 kg，0.213m 连杆，1
 ```bash
 git submodule update --init --recursive
 ```
+
+### Berkeley Humanoid Lite 模块
+
+**Berkeley Humanoid Lite**（[HybridRobotics/berkeley-humanoid-lite](https://github.com/HybridRobotics/berkeley-humanoid-lite)，arXiv:2504.17249）是 UC Berkeley 开源的 **sub-$5k、3D 打印**人形机器人套件：22 自由度（腿 12 + 臂 10）、0.8 m / 16.33 kg、自研 3D 打印摆线减速器执行器、Intel N95 机载计算、Isaac Lab RL 行走策略。官方仓库以 git submodule 引入（`external/berkeley-humanoid-lite`）。
+
+`robots/berkeley_humanoid_lite.py` 按官方 URDF 真实运动学建模（髋宽 0.16 m、大腿 0.15 m、小腿 0.16 m + 踝段、URDF 关节限位），12-DoF 双足运动构型 11.34 kg，简化为 3-DoF 腿（hip yaw/pitch + knee）接入解析 IK，站立为 ~47° 屈膝 ready 姿态：
+
+```python
+from robots import BerkeleyHumanoidLite
+robot = BerkeleyHumanoidLite()           # 真实规格：11.34 kg 双足构型
+print(robot.kit_info())                  # 套件规格（DoF/成本/执行器/计算平台）
+```
+
+**Demo**（静态步态行走 + 3DGS 地形自适应足端落点）：
+
+```bash
+python tests/generate_bhl_demo.py        # 仿真 → preview.html 动画数据 → 720p 演示视频
+```
+
+产物：`assets/preview.html` 新增「人形 BHL」标签页（10 fps 交互回放）、`assets/demo_berkeley_humanoid_lite.mp4`（10 s / 30 fps / H.264 演示视频，含规格 HUD 与支撑足/摆动足高亮）。设计细节见 [docs/berkeley-humanoid-lite-module.md](docs/berkeley-humanoid-lite-module.md)。
 
 ---
 
@@ -564,6 +586,7 @@ d_rand = random_design(seed=0)   # 2–6 腿 × 2–3 关节
 | `core.urdf_parser` | URDF 解析，提取机器人运动学结构 |
 | `robots.robot_base` | 抽象足式机器人，URDF 式运动链 |
 | `robots.biped` | 双足人形机器人 |
+| `robots.berkeley_humanoid_lite` | Berkeley Humanoid Lite 开源低成本人形（真实 URDF 运动学） |
 | `robots.quadruped` | 四足机器人 |
 | `robots.hexapod` | 六足机器人 |
 | `robots.urdf_robot` | 从真实 URDF 构建机器人的工厂 |
@@ -670,6 +693,7 @@ d_rand = random_design(seed=0)   # 2–6 腿 × 2–3 关节
 - [unitree_ros](https://github.com/unitreerobotics/unitree_ros) — Unitree 机器人 URDF
 - [Three.js](https://threejs.org/) — 浏览器端三维渲染
 - [Jumper](https://github.com/KingKongRobotics/jumper-design) — 22-DoF crab 机器人 AI 工具链
+- [Berkeley Humanoid Lite](https://github.com/HybridRobotics/berkeley-humanoid-lite) — UC Berkeley 开源 sub-$5k 3D 打印人形机器人套件（MIT / CC BY-SA 4.0）
 - [Splatshop](https://github.com/m-schuetz/Splatshop) — 3DGS 场景编辑器
 - [Sionna](https://nvlabs.github.io/sionna/) — NVIDIA 可微分射线追踪无线仿真
 - [cannon-es](https://github.com/pmndrs/cannon-es) — `physics-lab/` 使用的轻量物理引擎
