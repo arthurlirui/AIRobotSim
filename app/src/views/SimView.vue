@@ -83,10 +83,17 @@ function buildConfig() {
 }
 
 function start() {
-  store.connect(buildConfig())
+  // 重建场景必须先停掉旧 interval，否则旧定时器继续对新会话发 step，
+  // 再点"播放"会叠加第二个 interval（双倍速、且无法停止）
+  if (timer) { clearInterval(timer); timer = null }
   running.value = false
+  store.connect(buildConfig())
 }
-function stop() { store.disconnect() }
+function stop() {
+  if (timer) { clearInterval(timer); timer = null }
+  running.value = false
+  store.disconnect()
+}
 function playPause() {
   if (running.value) {
     clearInterval(timer); timer = null; running.value = false

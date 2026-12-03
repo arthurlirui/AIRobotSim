@@ -33,7 +33,14 @@ export const useSimStore = defineStore('sim', {
       }
     },
     disconnect() {
-      if (this.ws) { this.ws.close(); this.ws = null }
+      if (this.ws) {
+        // 摘掉旧 socket 的回调：close 事件是异步触发的，留着会把新
+        // 连接的 'connecting' 状态错误地改回 'idle'
+        this.ws.onclose = null
+        this.ws.onerror = null
+        this.ws.close()
+        this.ws = null
+      }
       this.status = 'idle'
     },
     stepOnce(n = 1) {

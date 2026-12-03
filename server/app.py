@@ -331,6 +331,10 @@ async def ws_sim(ws: WebSocket) -> None:
                         "type": "created",
                         **session.describe(),
                         "terrain": terrain_payload(session.env),
+                        # reset 重建了 env，城市几何必须一并重发，
+                        # 否则前端会把 city 置空、建筑道路消失
+                        "city": city_payload(session.env),
+                        "twin_sync": session.twin_sync_payload(),
                     })
 
             else:
