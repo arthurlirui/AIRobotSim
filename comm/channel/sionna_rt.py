@@ -169,8 +169,10 @@ class SionnaRTChannel(ChannelModel):
 
         if env is not None and len(env.splats) > 0:
             for i, s in enumerate(env.splats):
-                # 1σ half-extents (rotation ignored — axis-aligned approx)
-                half = np.maximum(np.abs(s.scale) * 0.5, 1e-3)
+                # GaussianSplat.scale 本身就是 1σ 半轴（core 契约），
+                # 直接用作盒子半边长——旧实现再乘 0.5 让每个遮挡体
+                # 缩到真实几何的 1/4，NLOS 判定系统性偏乐观
+                half = np.maximum(np.abs(s.scale), 1e-3)
                 mesh = os.path.join(tmpdir, f"splat_{i:05d}.ply")
                 self._write_box_ply(mesh, s.position, half)
                 self._mesh_records.append(

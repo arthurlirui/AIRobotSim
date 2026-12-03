@@ -113,8 +113,13 @@ class NextBestViewPlanner(AlgorithmBase):
 
         # 1) absorb the current scan into the coverage grid
         pos = robot.position[:2]
+        yaw = float(getattr(robot, "yaw", 0.0))
+        # lidar bearings are body-frame (World._lidar contract) — rotate
+        # into the world frame or the coverage grid shears by yaw
+        cy, sy = np.cos(yaw), np.sin(yaw)
         for ang, rng in obs["lidar"]:
-            d = np.array([np.cos(ang), np.sin(ang)])
+            bx, by = np.cos(ang), np.sin(ang)
+            d = np.array([cy * bx - sy * by, sy * bx + cy * by])
             hit = pos + d * float(rng)
             self.grid.mark_ray(pos, hit)
         self._steps += 1

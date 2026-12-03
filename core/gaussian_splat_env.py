@@ -173,8 +173,13 @@ class GaussianSplatEnv:
         fail on elevated scenes — review H2); the "ground" ceiling is
         relative to ``ground_level`` so scenes built at non-zero elevation
         work (绝对 3.0 m 上限会把抬升后的地面全部排除).
+
+        Splats *below* ground_level (pits, negative roughness) are honoured:
+        the fallback fires only when the column has no splat at all —
+        clamping every hit to ground_level made pits invisible to height
+        queries (审查回归).
         """
-        best_z = self.ground_level
+        best_z = None
         ceiling = self.ground_level + 3.0
         for idx in self._column_indices(x, y):
             s = self.splats[idx]
@@ -186,9 +191,10 @@ class GaussianSplatEnv:
             if dx * dx + dy * dy <= (horiz_scale * 2) ** 2:
                 # This splat is under (x, y); use its top as height
                 top_z = s.position[2] + s.scale[2]
-                if top_z > best_z and s.position[2] < ceiling:
-                    best_z = top_z
-        return best_z
+                if best_z is None or top_z > best_z:
+                    if s.position[2] < ceiling:
+                        best_z = top_z
+        return self.ground_level if best_z is None else best_z
 
     def normal_at(self, x: float, y: float) -> np.ndarray:
         """
@@ -274,13 +280,15 @@ class GaussianSplatEnv:
             sq = np.sqrt(np.where(ok, disc, 0.0))
             t_hit = (-b - sq) / (2.0 * np.where(a > 0, a, 1.0))
             valid = ok & (t_hit >= 0.0) & (t_hit <= max_dist)
-            # 起点在椭球内时取第二交点
+            t = np.where(valid, t_hit, np.inf)
+            # 起点在椭球内：第一交点为负，取射出椭球的第二交点。
+            # 必须在 valid 收合成 t 之后写回，否则会被 np.where 覆盖
+            # （旧实现把修复结果整个丢掉，内部起点恒 miss）。
             inside = ok & (t_hit < 0.0)
             if inside.any():
                 t2 = (-b[inside] + np.sqrt(disc[inside])) / \
                     (2.0 * a[inside])
-                t_hit[inside] = np.where(t2 <= max_dist, t2, np.inf)
-            t = np.where(valid, t_hit, np.inf)
+                t[inside] = np.where(t2 <= max_dist, t2, np.inf)
         return t
 
     def ray_cast(self, origin: np.ndarray, direction: np.ndarray,

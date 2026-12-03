@@ -67,8 +67,13 @@ class LeggedRobot(ABC):
                  base_position: Optional[np.ndarray] = None):
         self.name = name
         self.mass = mass
+        # dtype=float 强转：整数数组（config 反序列化常见）会让
+        # apply_velocity 的 += 浮点积分抛 UFuncOutputCastingError
+        # （同 robots/mobile_base.py 的修复）
         self.state = RobotState(
-            base_position=base_position.copy() if base_position is not None else np.zeros(3),
+            base_position=(np.asarray(base_position, dtype=float)
+                           if base_position is not None
+                           else np.zeros(3)),
         )
         self.legs: dict[str, Leg] = {}
         self._build_legs()

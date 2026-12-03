@@ -286,11 +286,14 @@ class V2XCoordinator(AlgorithmBase):
                     up.add(link.tx_id)
                     up.add(link.rx_id)
 
-        # order: online vehicles by distance, offline vehicles last
+        # order: online vehicles by distance to the junction, offline last
+        junction = np.asarray(
+            vehicles[0].get("intersection", [0.0, 0.0]), dtype=float) \
+            if vehicles else np.zeros(2)
         online = sorted(
             [v for v in vehicles if str(v.get("id")) in up],
             key=lambda v: float(np.linalg.norm(
-                np.asarray(v["pos"], dtype=float))))
+                np.asarray(v["pos"], dtype=float)[:2] - junction)))
         offline = [v for v in vehicles if str(v.get("id")) not in up]
         actions: dict[str, dict] = {}
         for order, v in enumerate(online + offline):

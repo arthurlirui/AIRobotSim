@@ -16,6 +16,8 @@ feet are in contact.
 
 from __future__ import annotations
 
+from typing import Optional
+
 import numpy as np
 from dataclasses import dataclass, field
 from enum import Enum

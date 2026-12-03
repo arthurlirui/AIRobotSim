@@ -80,8 +80,14 @@ def random_uniform_terrain(terrain: SubTerrain, min_height: float = -0.05,
 
 def pyramid_sloped_terrain(terrain: SubTerrain, slope: float = 0.3,
                            platform_size: float = 3.0):
-    """A pyramid-shaped slope: four ramps meeting at a central platform."""
-    slope = int(slope / terrain.vertical_scale)
+    """A pyramid-shaped slope: four ramps meeting at a central platform.
+
+    ``slope`` is a dimensionless gradient (rise / run), matching legged_gym
+    ``terrain_utils``: raw increment per pixel = slope · horizontal_scale /
+    vertical_scale（漏乘 horizontal_scale 会让坡度陡 h_scale 倍——10 cm
+    网格上即 10×）。
+    """
+    slope = int(slope * terrain.horizontal_scale / terrain.vertical_scale)
     platform_size = int(platform_size / terrain.horizontal_scale)
     center_x = terrain.length // 2
     center_y = terrain.width // 2

@@ -211,8 +211,19 @@ class VisualOdometry(AlgorithmBase):
 
         if self._last_scan is not None:
             dtheta, dt = self._icp(self._last_scan, pts)
-            self.pose_est[2] += dtheta
-            self.pose_est[:2] += dt
+            # ICP 求解的是 dst ≈ R(dtheta)·src + t，而 src/dst 是**各自
+            # 机体系**下的两帧扫描。代入 p_k = R(θ_k)ᵀ(w−x_k) 可得
+            # R_icp = R(Δθ)ᵀ、t_icp = −R_{k+1}ᵀ·Δx_world——即机器人运动
+            # 是该刚体变换的**逆**：Δyaw = −dtheta，机体系位移 =
+            # −R(dtheta)ᵀ·dt。直接积分 dtheta/dt 会让直行估计成倒退、
+            # 右转估计成左转（符号全反）。
+            d_yaw = -dtheta
+            c, s = np.cos(dtheta), np.sin(dtheta)
+            t_body = -np.array([[c, s], [-s, c]]) @ dt   # −R(dtheta)ᵀ·dt
+            cy, sy = np.cos(self.pose_est[2]), np.sin(self.pose_est[2])
+            R_yaw = np.array([[cy, -sy], [sy, cy]])
+            self.pose_est[:2] += R_yaw @ t_body
+            self.pose_est[2] += d_yaw
         self._last_scan = pts
 
         drift = float(np.linalg.norm(self.pose_est[:2]
