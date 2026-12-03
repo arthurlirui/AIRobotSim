@@ -69,7 +69,10 @@ def road_network_to_sumo(net: RoadNetwork, out_dir: str,
         k = 0
         for edges in net._adj.values():
             for e in edges:
-                if (e.u, e.v) in seen or (e.v, e.u) in seen:
+                # SUMO <edge> is *directed*: a two-way street must export
+                # both (u,v) and (v,u) — only exact (u, v) duplicates are
+                # skipped, never the reverse direction.
+                if (e.u, e.v) in seen:
                     continue
                 seen.add((e.u, e.v))
                 # SUMO speed is km/h; ENU y is flipped on export so the
@@ -199,7 +202,10 @@ class SumoCoupler(TrafficCoupler):
                 pos = self._traci.vehicle.getPosition(a.id)
                 a.pos = np.array([pos[0], -pos[1]])   # undo the y-flip
                 a.speed = self._traci.vehicle.getSpeed(a.id)
-                a.heading = -self._traci.vehicle.getAngle(a.id)
+                # SUMO angle: degrees clockwise from north (SUMO y = -ENU y).
+                # Platform heading: radians, atan2(dy, dx) from ENU +x.
+                angle = float(self._traci.vehicle.getAngle(a.id))
+                a.heading = float(np.deg2rad(angle) - np.pi / 2.0)
         return self.agents
 
     def close(self) -> None:

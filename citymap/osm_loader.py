@@ -74,6 +74,9 @@ class OsmCity:
     origin_wgs84: tuple[float, float]        # (lat0, lon0)
     buildings: list[OsmBuilding] = field(default_factory=list)
     roads: list[OsmRoad] = field(default_factory=list)
+    #: projection used for WGS84 → ENU ("utm" with pyproj, else
+    #: "equirect"); consumers must convert with the same one
+    proj: str = "equirect"
 
     @property
     def bounds(self) -> tuple[float, float, float, float]:
@@ -141,7 +144,8 @@ class OsmLoader:
         xs, ys = _latlon_to_enu(lats, lons, lat0, lon0)
         enu = {i: (float(x), float(y)) for i, x, y in zip(ids, xs, ys)}
 
-        city = OsmCity(origin_wgs84=(lat0, lon0))
+        city = OsmCity(origin_wgs84=(lat0, lon0),
+                       proj="utm" if _HAS_PYPROJ else "equirect")
         for way in root.findall("way"):
             tags = {t.get("k"): t.get("v") for t in way.findall("tag")}
             refs = [int(nd.get("ref")) for nd in way.findall("nd")]
@@ -162,7 +166,11 @@ class OsmLoader:
 
     def _building(self, way: ET.Element, poly: np.ndarray,
                   tags: dict) -> OsmBuilding:
-        levels = int(tags.get("building:levels", 0) or 0)
+        # "3.5" / "2;3" both occur in the wild — parse defensively
+        try:
+            levels = int(float(tags.get("building:levels", 0) or 0))
+        except (TypeError, ValueError):
+            levels = 0
         try:
             height = float(tags.get("height", 0) or 0)
         except ValueError:

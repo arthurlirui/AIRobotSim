@@ -96,7 +96,13 @@ class TwinWorld(World):
         return outputs
 
     def _apply_traffic_calibration(self) -> None:
-        """Scale agent speeds by the real-vs-twin edge speed ratio."""
+        """Scale agent speeds by the real-vs-twin edge speed ratio.
+
+        Idempotent per tick: the ratio multiplies the agent's **cruise**
+        speed (its uncalibrated desired speed recorded at setup), never the
+        already-calibrated value — otherwise the ratio compounds
+        exponentially and the flow collapses to the clip floor.
+        """
         net = self.citymap.roads
         for edge_id, state in self.sync.traffic_state.items():
             try:
@@ -106,8 +112,9 @@ class TwinWorld(World):
             for a in getattr(self.traffic, "agents", []):
                 e = net.nearest_edge(a.pos)
                 if e is not None and f"{e.u}-{e.v}" == edge_id:
+                    base = getattr(a, "cruise_speed", a.desired_speed)
                     a.desired_speed = float(
-                        np.clip(a.desired_speed * speed_ratio, 0.5, 20.0))
+                        np.clip(base * speed_ratio, 0.5, 20.0))
 
     def _pace(self, t0: float) -> None:
         if self.clock_mode != "realtime":

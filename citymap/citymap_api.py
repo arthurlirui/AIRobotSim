@@ -49,8 +49,13 @@ class CityMap:
     """Unified city model over buildings + roads + 3DGS blocks + zones."""
 
     def __init__(self, *, origin_wgs84: tuple[float, float] = (0.0, 0.0),
-                 tile_size: float = 200.0):
+                 tile_size: float = 200.0, proj: str = "equirect"):
         self.origin_wgs84 = origin_wgs84
+        #: projection the geometry was built with ("utm" when pyproj was
+        #: available at load time, else the equirectangular approximation).
+        #: ``to_enu`` / ``to_wgs84`` must use the same one or converted
+        #: coordinates land metres away from the geometry.
+        self.proj = proj
         self.buildings = BuildingModel()
         self.roads = RoadNetwork()
         self.gs_city: Optional[GaussianCity] = None
@@ -66,7 +71,8 @@ class CityMap:
         World._obstacle_centers`: building-footprint corners at ground
         level.  Empty list when the city has no buildings.
         """
-        if self._splats_cache is None:
+        expected = sum(fp.shape[0] for fp in self.buildings.footprints)
+        if self._splats_cache is None or len(self._splats_cache) != expected:
             pts, ranges = [], []
             for fp in self.buildings.footprints:
                 start = len(pts)
@@ -97,7 +103,8 @@ class CityMap:
 
     @classmethod
     def _from_osm_city(cls, city: OsmCity, tile_size: float) -> "CityMap":
-        cm = cls(origin_wgs84=city.origin_wgs84, tile_size=tile_size)
+        cm = cls(origin_wgs84=city.origin_wgs84, tile_size=tile_size,
+                 proj=city.proj)
         cm.buildings = BuildingModel.from_osm(city)
         cm.roads = RoadNetwork.from_osm(city)
         return cm
@@ -136,8 +143,23 @@ class CityMap:
     # Coordinate conversion
     # ------------------------------------------------------------------
 
+    def _utm_proj(self):
+        """The pyproj UTM projection the loader used, if any."""
+        if self.proj != "utm":
+            return None
+        import pyproj  # optional; only reachable when the loader had it
+        lat0, lon0 = self.origin_wgs84
+        return pyproj.Proj(proj="utm",
+                           zone=int((lon0 + 180) // 6) + 1,
+                           ellps="WGS84", datum="WGS84")
+
     def to_enu(self, lat: float, lon: float, alt: float = 0.0) -> np.ndarray:
         lat0, lon0 = self.origin_wgs84
+        proj = self._utm_proj()
+        if proj is not None:
+            e, n = proj(lon, lat)
+            e0, n0 = proj(lon0, lat0)
+            return np.array([e - e0, n - n0, alt])
         x = (lon - lon0) * 111320.0 * np.cos(np.deg2rad(lat0))
         y = (lat - lat0) * 110540.0
         return np.array([x, y, alt])
@@ -145,6 +167,11 @@ class CityMap:
     def to_wgs84(self, p_enu: np.ndarray) -> tuple[float, float, float]:
         lat0, lon0 = self.origin_wgs84
         p = np.asarray(p_enu, dtype=float)
+        proj = self._utm_proj()
+        if proj is not None:
+            e0, n0 = proj(lon0, lat0)
+            lon, lat = proj(p[0] + e0, p[1] + n0, inverse=True)
+            return (float(lat), float(lon), float(p[2]))
         lon = p[0] / (111320.0 * np.cos(np.deg2rad(lat0))) + lon0
         lat = p[1] / 110540.0 + lat0
         return (float(lat), float(lon), float(p[2]))

@@ -31,6 +31,9 @@ class TrafficAgent:
     s: float = 0.0                        # metres along the segment
     speed: float = 5.0
     desired_speed: float = 8.0
+    # uncalibrated cruise speed — the base TwinSync ratios multiply, so
+    # calibration stays idempotent instead of compounding per tick
+    cruise_speed: float = 8.0
     length: float = 4.5
     pos: np.ndarray = field(default_factory=lambda: np.zeros(2))
     heading: float = 0.0
@@ -95,6 +98,7 @@ class BuiltinFlowCoupler(TrafficCoupler):
                 id=f"car{i}", route=route,
                 desired_speed=self.desired_speed
                 * float(self._rng.uniform(0.7, 1.1)))
+            a.cruise_speed = a.desired_speed
             # spread agents along the route so the flow starts mid-motion
             total = road_network.path_length(route)
             target = float(self._rng.uniform(0.0, 0.9)) * total
@@ -205,10 +209,16 @@ class BuiltinFlowCoupler(TrafficCoupler):
 
     def _leader(self, a: TrafficAgent):
         """(gap, leader_speed) to the closest agent ahead on the same
-        segment, or None when the road ahead is clear."""
+        segment, or None when the road ahead is clear.
+
+        The segment is identified by its node pair, not the route-local
+        index: agents on different routes (or opposite directions of the
+        same street) must never see each other as leaders.
+        """
         best = None
+        my_seg = self._seg_key(a)
         for other in self.agents:
-            if other is a or other.seg != a.seg:
+            if other is a or self._seg_key(other) != my_seg:
                 continue
             if other.s <= a.s:
                 continue
@@ -216,6 +226,13 @@ class BuiltinFlowCoupler(TrafficCoupler):
             if best is None or gap < best[0]:
                 best = (gap, other.speed)
         return best
+
+    @staticmethod
+    def _seg_key(a: TrafficAgent) -> Optional[tuple[int, int]]:
+        """(u, v) node ids of the agent's current segment (directed)."""
+        if a.seg >= len(a.route) - 1:
+            return None
+        return (a.route[a.seg], a.route[a.seg + 1])
 
     def _respawn(self, a: TrafficAgent) -> None:
         nodes = sorted(self.net.node_pos)
@@ -226,6 +243,7 @@ class BuiltinFlowCoupler(TrafficCoupler):
         a.seg = 0
         a.s = 0.0
         a.speed = 0.0
+        self._sync_pos(a)     # pos/heading must be valid pre-next-step
 
     # ------------------------------------------------------------------
 

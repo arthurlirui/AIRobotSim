@@ -39,6 +39,7 @@ class RoadEdge:
     road_type: str
     speed_limit: float     # m/s
     lane_count: int
+    oneway: bool = False   # True → the reverse (v, u) edge does not exist
 
 
 class RoadNetwork:
@@ -63,10 +64,12 @@ class RoadNetwork:
                  speed_limit: float = 8.3, lane_count: int = 1,
                  oneway: bool = False) -> None:
         self._adj.setdefault(u, []).append(
-            RoadEdge(u, v, length, road_type, speed_limit, lane_count))
+            RoadEdge(u, v, length, road_type, speed_limit, lane_count,
+                     oneway=oneway))
         if not oneway:
             self._adj.setdefault(v, []).append(
-                RoadEdge(v, u, length, road_type, speed_limit, lane_count))
+                RoadEdge(v, u, length, road_type, speed_limit, lane_count,
+                         oneway=oneway))
         self._edge_types.add(road_type)
 
     @classmethod
@@ -147,7 +150,11 @@ class RoadNetwork:
         return best
 
     def drivable_subgraph(self, mode: str = "car") -> "RoadNetwork":
-        """Copy of the network restricted to edges the mode may use."""
+        """Copy of the network restricted to edges the mode may use.
+
+        One-way restrictions survive the copy: a directed edge is re-added
+        as directed, so routes never drive against traffic.
+        """
         allowed = _MODE_TYPES.get(mode)
         if allowed is None:
             raise ValueError(f"unknown mode {mode!r}")
@@ -158,7 +165,8 @@ class RoadNetwork:
             for e in edges:
                 if e.road_type in allowed and e.v not in sub.neighbors(e.u):
                     sub.add_edge(e.u, e.v, e.length, e.road_type,
-                                 e.speed_limit, e.lane_count)
+                                 e.speed_limit, e.lane_count,
+                                 oneway=e.oneway)
         sub._build_index()
         return sub
 

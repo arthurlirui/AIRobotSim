@@ -15,6 +15,11 @@ import numpy as np
 
 ZONE_KINDS = ("nofly", "corridor", "work", "comm_weak")
 
+#: Zone resolution priority when a point falls in several zones:
+#: nofly > work > corridor > comm_weak.  (Explicit list — do not rely on
+#: ZONE_KINDS' declaration order, which historically disagreed with this.)
+ZONE_PRIORITY = ("nofly", "work", "corridor", "comm_weak")
+
 
 @dataclass
 class Zone:
@@ -68,7 +73,7 @@ class ZoneSet:
         if not hits:
             return default
         # priority: nofly > work > corridor > comm_weak
-        order = {k: i for i, k in enumerate(ZONE_KINDS)}
+        order = {k: i for i, k in enumerate(ZONE_PRIORITY)}
         hits.sort(key=lambda z: order[z.kind])
         return hits[0].kind
 

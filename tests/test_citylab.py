@@ -96,7 +96,14 @@ def test_sumo_export():
         edges = ET.parse(os.path.join(d, "mini.edg.xml")).getroot() \
             .findall("edge")
         assert len(nodes) == cm.roads.n_nodes
-        assert len(edges) == cm.roads.n_edges // 2   # undirected on export
+        # SUMO <edge> 是有向边：双向路必须导出 (u,v) 和 (v,u) 两条
+        # （旧实现按无向去重，整个 SUMO 网络被压成单行道）
+        assert len(edges) == cm.roads.n_edges
+        pairs = {(e.attrib["from"], e.attrib["to"]) for e in edges}
+        assert len(pairs) == cm.roads.n_edges
+        for u, v in list(pairs)[:20]:
+            assert (v, u) in pairs, \
+                f"双向路 ({u},{v}) 缺反向边——SUMO 网络会变单行道"
 
         # ENU y is flipped into SUMO's frame; speed converted to km/h
         n0 = nodes[0].attrib
@@ -105,7 +112,7 @@ def test_sumo_export():
         assert float(e0["speed"]) > 5.0      # m/s → km/h
         assert int(e0["numLanes"]) >= 1
     print(f"  [3] SUMO export: {cm.roads.n_nodes} nodes, "
-          f"{cm.roads.n_edges // 2} undirected edges")
+          f"{cm.roads.n_edges} directed edges (双向路保留两方向)")
 
 
 def test_fallback_factory():
