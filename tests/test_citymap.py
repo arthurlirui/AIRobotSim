@@ -165,6 +165,69 @@ def test_maxspeed_units():
           f"\"50 mph\"→{speeds[11]:.1f} m/s")
 
 
+def test_city_detail():
+    """程序化细节层：风格 / 树木 / 行人 / 路灯（确定性 + 契约）。"""
+    from citymap import city_detail
+
+    cm = _load_city()
+    d1 = city_detail(cm, n_peds=24, n_cars=18)
+    d2 = city_detail(cm, n_peds=24, n_cars=18)
+    import json
+    assert json.dumps(d1, sort_keys=True) == json.dumps(d2, sort_keys=True), \
+        "city_detail 必须种子确定（同一城市重生成结果一致）"
+
+    # 建筑风格：每栋都有，样式受高度分档
+    assert len(d1["styles"]) == cm.buildings.n_buildings
+    for s, h in zip(d1["styles"], cm.buildings.heights):
+        assert s["style"] in ("office", "residential", "commercial",
+                              "landmark")
+        assert len(s["color"]) == 3 and all(0 < c <= 1 for c in s["color"])
+        if h >= 55:
+            assert s["style"] == "landmark"
+
+    # 树木：三种物种都在，且不落在建筑内
+    species = {t["species"] for t in d1["trees"]}
+    assert species == {"deciduous", "conifer", "palm"}, species
+    assert all(0.5 <= t["scale"] <= 1.5 for t in d1["trees"])
+    for t in d1["trees"]:
+        inside = cm.buildings.intersects_point(
+            np.array([t["pos"][0], t["pos"][1], 0.0]), radius=1.0)
+        assert not inside, f"tree {t['pos']} 落在建筑内"
+
+    # 行人：路径至少 2 点、带速度与相位，路径点必须有限
+    assert d1["peds"], "mini city 应生成行人路径"
+    for p in d1["peds"]:
+        assert len(p["path"]) >= 2
+        assert 0.5 <= p["speed"] <= 2.0 and 0.0 <= p["phase"] < 1.0
+        assert np.isfinite(np.asarray(p["path"])).all()
+
+    # 路灯：在道路附近（距最近路段中线 < 12 m，即路缘之外一点）
+    assert d1["lamps"]
+    segs = []
+    for edges in cm.roads._adj.values():
+        for e in edges:
+            segs.append((cm.roads.node_pos[e.u], cm.roads.node_pos[e.v]))
+    def seg_dist(p):
+        p = np.asarray(p)
+        best = np.inf
+        for a, b in segs:
+            ab = b - a
+            s = float(np.clip((p - a) @ ab / (ab @ ab + 1e-12), 0, 1))
+            best = min(best, float(np.linalg.norm(a + s * ab - p)))
+        return best
+    for l in d1["lamps"][:20]:
+        dmin = seg_dist(l["pos"])
+        assert dmin < 12.0, f"lamp {l['pos']} 离路网太远 ({dmin:.1f} m)"
+
+    # demo 车路线：n_cars=0 时省略（在线模式由交通流耦合器供帧）
+    assert "cars" not in d1 or len(d1["cars"]) <= 18
+    d0 = city_detail(cm)
+    assert "cars" not in d0
+    print(f"  [PASS] 城市细节层: {len(d1['styles'])} 风格 / "
+          f"{len(d1['trees'])} 树 / {len(d1['peds'])} 行人 / "
+          f"{len(d1['lamps'])} 灯")
+
+
 def run():
     test_osm_loading()
     test_road_network()
@@ -173,8 +236,9 @@ def run():
     test_zones()
     test_citymap_facade()
     test_maxspeed_units()
+    test_city_detail()
     print("[OK] citymap: OSM loading / road routing / building white model / "
-          "blocks / zones / facade")
+          "blocks / zones / facade / street detail")
 
 
 if __name__ == "__main__":

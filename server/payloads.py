@@ -114,18 +114,28 @@ def is_city(env) -> bool:
 def city_payload(env) -> dict:
     """
     Static city geometry for the `created` message: extruded-building
-    footprints and road-network segments, in local ENU metres.
+    footprints (with architectural style), road-network segments (with
+    carriageway width) and the procedural street detail
+    (:mod:`citymap.city_detail` — trees / pedestrian paths / lamps), all in
+    local ENU metres.
 
     Empty dict unless the env is a :class:`citymap.citymap_api.CityMap`.
     """
     if not is_city(env):
         return {}
+    from citymap.city_detail import building_styles, road_width
+
+    styles = building_styles(env)
     buildings = []
-    for fp, h in zip(env.buildings.footprints, env.buildings.heights):
-        buildings.append({
+    for i, (fp, h) in enumerate(zip(env.buildings.footprints,
+                                    env.buildings.heights)):
+        entry = {
             "footprint": [[float(p[0]), float(p[1])] for p in fp],
             "height": float(h),
-        })
+        }
+        if i < len(styles):
+            entry.update(styles[i])
+        buildings.append(entry)
     roads = []
     seen = set()
     for edges in env.roads._adj.values():
@@ -138,8 +148,16 @@ def city_payload(env) -> dict:
                 "points": [[float(a[0]), float(a[1])],
                            [float(b[0]), float(b[1])]],
                 "road_type": e.road_type,
+                "width": road_width(e.road_type),
             })
-    return {"buildings": buildings, "roads": roads}
+    out = {"buildings": buildings, "roads": roads}
+    try:
+        from citymap.city_detail import city_detail
+        out["detail"] = city_detail(env)
+    except Exception:
+        # 细节层是纯装饰——生成失败时退回白模型而不是拖垮 create
+        out["detail"] = {}
+    return out
 
 
 def traffic_payload(coupler) -> list[dict]:

@@ -29,6 +29,7 @@ from citymap.building_model import BuildingModel
 from citymap.gs_city import Block, GaussianCity
 from citymap.semantics import Zone, ZoneSet
 from citymap.citymap_api import CityMap
+from citymap.city_detail import city_detail
 
 __all__ = [
     "OsmLoader", "OsmCity", "OsmBuilding",
@@ -37,4 +38,5 @@ __all__ = [
     "Block", "GaussianCity",
     "Zone", "ZoneSet",
     "CityMap",
+    "city_detail",
 ]
