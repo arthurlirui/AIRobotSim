@@ -1,9 +1,11 @@
 """规则式意图解析 provider（默认兜底，无网络依赖，CI 可跑）。
 
-覆盖设计文档 §4.3 的 7 类意图：create/modify/run/compare/query/
-explain/revert。约定：`system` 消息含 "当前 Spec" 上下文块（由
-prompts.py 注入），`user` 是纯自然语言。槽位抽取失败时按设计
-§4.2 的默认梯度取值，并在 note 中显式说明。
+覆盖设计文档 §4.3 的 9 类意图：create/modify/run/compare/query/
+explain/revert + invoke_skill/query_context（技能触发词与上下文问答，
+均从 system prompt 注入的清单通用解析，新技能零代码接入）。约定：
+`system` 消息含 "当前 Spec" 与 "可用技能" 上下文块（由 prompts.py
+注入），`user` 是纯自然语言。槽位抽取失败时按设计 §4.2 的默认梯度
+取值，并在 note 中显式说明。
 """
 
 from __future__ import annotations
@@ -97,6 +99,26 @@ def _spec_from_system(system: str) -> dict:
         return json.loads(json.dumps(DEFAULT_SPEC))
 
 
+def _skills_from_system(system: str) -> list[dict]:
+    """解析 system prompt 里的技能清单块（prompts.build_system_prompt 生成）。
+
+    通用触发词匹配的基石：新技能只需在 skills/ 加目录，规则式
+    provider 从这里读到清单即可路由，不改代码（设计 §6.1）。
+    """
+    skills = []
+    m = re.search(r"可用技能（name｜触发词｜状态）：\n((?:  .+\n?)+)", system)
+    if not m:
+        return skills
+    for line in m.group(1).strip().splitlines():
+        parts = [p.strip() for p in line.strip().split("｜")]
+        if len(parts) < 3:
+            continue
+        skills.append({"name": parts[0],
+                       "triggers": [t for t in parts[1].split(",") if t],
+                       "available": parts[2] == "可用"})
+    return skills
+
+
 def _reason(op: str, path: str) -> str:
     return {"replace": "参数调整", "add": "新增配置",
             "remove": "移除配置"}.get(op, "变更")
@@ -115,6 +137,16 @@ class RuleBasedProvider(LlmProvider):
     # -- 意图识别（顺序即优先级） --------------------------------------
 
     def _classify(self, text: str, system: str = "") -> Optional[dict]:
+        # 技能触发词匹配在编排意图之前：滤波/轮廓检测这类算法词不该
+        # 落进 modify/run 的通用槽位（设计 §6.3 选择步）
+        for s in _skills_from_system(system):
+            if not s["available"]:
+                continue
+            if any(t and t in text for t in s["triggers"]):
+                return {"type": "invoke_skill", "skill": s["name"]}
+        if re.search(r"后端|平台.{0,2}状态|哪些技能|什么技能|能用什么|"
+                     r"能用哪些|谁在跑|当前状态", text):
+            return {"type": "query_context"}
         if re.search(r"回到|回滚|撤销|退回|恢复到", text):
             return {"type": "revert"}
         if re.search(r"对比|比较", text) and re.search(r"上次|上次跑|再跑|换|比较", text):
@@ -136,12 +168,15 @@ class RuleBasedProvider(LlmProvider):
             return {"type": "__confirm__"}
         if re.search(r"^(?:取消|算了|不要了)$", text.strip()):
             return {"type": "__cancel__"}
-        if re.search(r"^(?:跑|运行|执行|开始仿真|仿真|来一?下?|跑一?下?)",
-                     text.strip()) and not re.search(r"改成|改为|换成", text):
-            return {"type": "run_simulation"}
-        if re.search(r"建|创建|搭一个|搭个|来一个|来场|设计一个|帮我生成",
+        # 注意顺序：create 在 run 之前。"来一个/来一场"是建场景；
+        # run 的"来一下/来一发"必须整词匹配，`来一?下?` 会把"来一个
+        # 30 米的实验"吞进 run 分支、遮蔽 create。
+        if re.search(r"建|创建|搭一个|搭个|来一个|来一场|来场|来个|设计一个|帮我生成",
                      text) and re.search(r"实验|场景|仿真|环境", text):
             return {"type": "create_scenario"}
+        if re.search(r"^(?:跑|运行|执行|开始仿真|仿真|来一下|来一发|跑一下)",
+                     text.strip()) and not re.search(r"改成|改为|换成", text):
+            return {"type": "run_simulation"}
         if re.search(r"改成|改为|调到|调成|扩大|加大|缩小|再加|增加|多加|"
                      r"去掉|删除|移除|换成|改用|加上|变大|大一点|小一点|"
                      r"提高|降低", text):
@@ -209,8 +244,11 @@ class RuleBasedProvider(LlmProvider):
                       r"(?:米|m|M)(?![a-zA-Z])", text)
         if m:
             new_size = float(m.group(1))
-        elif re.search(r"大一点|扩大|变大|加大", text) and "环境" in text or \
-                re.search(r"环境.{0,4}大一点|扩大", text):
+        elif (re.search(r"大一点|扩大|变大|加大", text) and "环境" in text) \
+                or re.search(r"(?:环境|场地|场景|地图).{0,4}"
+                             r"(?:大一点|扩大|变大|加大)", text):
+            # 括号必须显式：`A and B or C` 里裸的"扩大"单独成支，
+            # "扩大探测范围"这类与 env 无关的 modify 会误改环境尺寸
             new_size = round(size * 1.5, 1)
         elif re.search(r"小一点|缩小", text) and "环境" in text:
             new_size = round(size * 0.7, 1)
@@ -243,10 +281,10 @@ class RuleBasedProvider(LlmProvider):
                 victims = [r["id"] for r in reversed(spec["robots"])
                            if r["type"] == rtype][:count]
                 for vid in victims:
+                    rob_idx = next(i for i, r in enumerate(spec["robots"])
+                                   if r["id"] == vid)
                     patch.append({"op": "remove",
-                                  "path": f"/robots/{spec['robots'].index(
-                                      next(r for r in spec['robots']
-                                           if r['id'] == vid))}",
+                                  "path": f"/robots/{rob_idx}",
                                   "value": None,
                                   "reason": f"移除机器人 {vid}"})
         # 信道
@@ -306,6 +344,26 @@ class RuleBasedProvider(LlmProvider):
             obj = {"type": "run_simulation",
                    "run": {"steps": steps},
                    "note": f"运行 {steps or spec['run']['steps']} 步"}
+        elif intent["type"] == "invoke_skill":
+            # 通用槽位抽取：常见参数名（缺省由技能侧默认值兜底，
+            # source 由编排层解析为具体数值，设计 §6.3）
+            params: dict = {}
+            cutoff = _num(r"(?:截止频率?|截止)[^\d]{0,6}"
+                          r"(\d+(?:\.\d+)?)\s*(?:hz|赫兹|Hz)", text)
+            if cutoff is None:
+                cutoff = _num(r"(\d+(?:\.\d+)?)\s*(?:hz|赫兹|Hz)", text)
+            if cutoff:
+                params["cutoff_hz"] = cutoff
+            order = _num(r"(\d+)\s*阶", text, int)
+            if order:
+                params["order"] = order
+            n_points = _num(r"(\d+)\s*个?点", text, int)
+            if n_points:
+                params["n_points"] = n_points
+            obj = {"type": "invoke_skill", "skill": intent["skill"],
+                   "params": params,
+                   "note": f"调用技能 {intent['skill']}"
+                           + ("（参数已识别部分）" if params else "（默认参数）")}
         elif intent["type"] == "compare_runs":
             obj = {"type": "compare_runs", "compare_with": "last",
                    "note": "与上一次运行对比"}

@@ -26,7 +26,9 @@ class AgentSession:
         self.spec_chain: list[dict] = []      # [{version, spec, patch, msg}]
         self.messages: list[dict] = []
         self.pending_patch: Optional[dict] = None   # {patch_id, ops, base_version}
+        self.pending_skill: Optional[dict] = None   # {invocation_id, skill, params, summary}
         self.runs: list[dict] = []            # [{run_id, spec_version, ...}]
+        self.skill_runs: list[dict] = []      # [{invocation_id, skill, ok, ...}]
         self._load()
 
     # -- 持久化 ----------------------------------------------------------
@@ -39,6 +41,10 @@ class AgentSession:
     def _msg_path(self) -> str:
         return os.path.join(self.dir, "messages.jsonl")
 
+    @property
+    def _skills_path(self) -> str:
+        return os.path.join(self.dir, "skill_runs.jsonl")
+
     def _load(self):
         if os.path.exists(self._chain_path):
             with open(self._chain_path) as f:
@@ -46,12 +52,32 @@ class AgentSession:
         if os.path.exists(self._msg_path):
             with open(self._msg_path) as f:
                 self.messages = [json.loads(ln) for ln in f if ln.strip()]
+        if os.path.exists(self._skills_path):
+            with open(self._skills_path) as f:
+                self.skill_runs = [json.loads(ln) for ln in f if ln.strip()]
         runs_dir = os.path.join(self.dir, "runs")
         if os.path.isdir(runs_dir):
-            for fn in sorted(os.listdir(runs_dir)):
-                if fn.endswith(".json"):
-                    with open(os.path.join(runs_dir, fn)) as f:
-                        self.runs.append(json.load(f))
+            loaded = []
+            for fn in os.listdir(runs_dir):
+                if not fn.endswith(".json"):
+                    continue
+                path = os.path.join(runs_dir, fn)
+                with open(path) as f:
+                    loaded.append((fn, json.load(f)))
+
+            def _run_key(item):
+                # 文件名是随机 hex——按 ts（无 ts 的旧记录退回 mtime）
+                # 排序，否则重启后 runs[-1] 是随机一条而非最新运行
+                fn, run = item
+                ts = run.get("ts")
+                if ts is None:
+                    try:
+                        ts = os.path.getmtime(os.path.join(runs_dir, fn))
+                    except OSError:
+                        ts = 0.0
+                return ts
+
+            self.runs = [run for _, run in sorted(loaded, key=_run_key)]
 
     def _append(self, path: str, obj: dict):
         with open(path, "a") as f:
@@ -81,9 +107,15 @@ class AgentSession:
         return entry
 
     def revert_to(self, target: int) -> Optional[dict]:
-        """回滚：把目标版本作为新版本追加（版本链不删历史）。"""
+        """回滚：把目标版本作为新版本追加（版本链不删历史）。
+
+        负数语义是"相对当前版本之前"：-1 = 撤销最近一次提交、回到它
+        的上一个版本（旧实现映射到 len-1，即当前版本本身——"回到上个
+        版本"变成重新提交当前内容的空操作）。
+        """
         if target < 0:
-            target = len(self.spec_chain) + target
+            # spec_chain[-1] 是当前版本；-1 应指向它前一格
+            target = len(self.spec_chain) - 1 + target
         if not 0 <= target < len(self.spec_chain):
             return None
         old = self.spec_chain[target]["spec"]
@@ -103,6 +135,11 @@ class AgentSession:
         with open(os.path.join(self.dir, "runs",
                                f"{run['run_id']}.json"), "w") as f:
             json.dump(run, f, ensure_ascii=False, indent=1)
+
+    def save_skill_run(self, rec: dict):
+        """技能调用记录（含产物元数据，供审计与 REST 取回）。"""
+        self.skill_runs.append(rec)
+        self._append(self._skills_path, rec)
 
 
 _SESSIONS: dict[str, AgentSession] = {}

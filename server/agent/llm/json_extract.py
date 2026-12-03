@@ -73,26 +73,34 @@ def extract_json_object(text: str) -> Optional[Any]:
 def validate_schema(obj: Any, schema: dict) -> list[str]:
     """轻量 schema 校验（不引入 jsonschema 依赖）。
 
-    支持设计文档用到的子集：type/required/properties/items/enum/
-    minimum/maximum/additionalProperties(false 时仅报告未知键为警告
-    级——规则式 provider 需要携带扩展字段，不因未知键失败)。
-    返回错误列表（空 = 通过）。
+    支持设计文档用到的子集：type（含联合类型列表，如
+    ``{"type": ["number", "array"]}``，技能 schema 用到）/required/
+    properties/items/enum/minimum/maximum/additionalProperties(false 时
+    仅报告未知键为警告级——规则式 provider 需要携带扩展字段，
+    不因未知键失败)。返回错误列表（空 = 通过）。
     """
     errors: list[str] = []
 
+    def type_ok(node, t: str) -> bool:
+        return {
+            "object": isinstance(node, dict),
+            "array": isinstance(node, list),
+            "string": isinstance(node, str),
+            "number": (isinstance(node, (int, float))
+                       and not isinstance(node, bool)),
+            "integer": isinstance(node, int) and not isinstance(node, bool),
+            "boolean": isinstance(node, bool),
+        }.get(t, True)
+
     def check(node, sch, path):
         t = sch.get("type")
-        if t:
-            ok = {
-                "object": isinstance(node, dict),
-                "array": isinstance(node, list),
-                "string": isinstance(node, str),
-                "number": (isinstance(node, (int, float))
-                           and not isinstance(node, bool)),
-                "integer": isinstance(node, int) and not isinstance(node, bool),
-                "boolean": isinstance(node, bool),
-            }.get(t, True)
-            if not ok:
+        if isinstance(t, list):                    # 联合类型：任一命中即可
+            if not any(type_ok(node, tt) for tt in t):
+                errors.append(f"{path}: 期望 {t} 之一，"
+                              f"得到 {type(node).__name__}")
+                return
+        elif t:
+            if not type_ok(node, t):
                 errors.append(f"{path}: 期望 {t}，得到 {type(node).__name__}")
                 return
         if "enum" in sch and node not in sch["enum"]:

@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "required": ["filtered", "metrics", "artifacts"],
+  "properties": {
+    "filtered": {"type": "array"},
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "jitter_rms_before": {"type": "number"},
+        "jitter_rms_after": {"type": "number"},
+        "cutoff_hz": {"type": "number"},
+        "order": {"type": "integer"}
+      }
+    },
+    "artifacts": {"type": "array", "items": {"type": "string"}}
+  }
+}

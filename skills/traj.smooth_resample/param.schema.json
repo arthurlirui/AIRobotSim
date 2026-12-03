@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["values"],
+  "properties": {
+    "values": {"type": "array", "items": {"type": "array"}},
+    "n_points": {"type": "integer", "minimum": 2, "maximum": 100000},
+    "smooth_window": {"type": "integer", "minimum": 1, "maximum": 101}
+  }
+}

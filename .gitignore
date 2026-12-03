@@ -27,3 +27,6 @@ examples/**/output*/
 examples/**/*.mp4
 examples/**/*.png
 examples/demos/*.xodr
+
+# Agent 会话运行时数据（spec 版本链/消息/run 记录/技能产物）
+server/data/

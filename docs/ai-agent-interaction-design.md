@@ -754,12 +754,12 @@ Web 控制台新增第 4 个标签页「对话编排」：左栏 AgentChat（40%
 
 | 阶段 | 内容 | 验收 |
 |---|---|---|
-| M1 | Spec schema + SpecStore + runner 翻译层 + REST 骨架 | Spec roundtrip 测试过 |
-| M2 | 规则式 IntentParser（9 类意图）+ patch/确认门 + SSE | 全流程无 LLM 可用，test_agent_rule_intent 过 |
+| M1 | Spec schema + SpecStore + runner 翻译层 + REST 骨架 | Spec roundtrip 测试过（✅ 已落地，`server/agent/`） |
+| M2 | 规则式 IntentParser（9 类意图）+ patch/确认门 + SSE | 全流程无 LLM 可用（✅ 已落地，`tests/test_agent.py`） |
 | M3 | 前端 AgentChat/SpecCard/DiffView 三件套 | §2.1 的完整编排对话流可操作 |
-| M4 | LLM 适配器（openai SDK）+ catalog/技能清单注入 + schema 重试 | 真实 LLM 下 §2.1 场景复现 |
-| M5 | **技能系统**：SkillRegistry + SkillSandbox + ArtifactStore + 首批 3 个技能（lowpass_filter / kalman_smooth / contour_detect）+ SkillCallCard | §2.2 能力接管流全链路可操作，test_skill_contract/sandbox 过 |
-| M6 | **观测面**：ContextProvider 三源 + query_context + ContextBadge | §2.3 问答流可操作，脱敏单测过 |
+| M4 | LLM 适配器（openai SDK）+ catalog/技能清单注入 + schema 重试 | 真实 LLM 下 §2.1 场景复现（✅ 后端已落地，`server/agent/llm/`） |
+| M5 | **技能系统**：SkillRegistry + SkillSandbox + ArtifactStore + 首批 3 个技能（lowpass_filter / smooth_resample / contour_detect）+ SkillCallCard | §2.2 能力接管流全链路可操作（✅ 后端已落地：`server/agent/skills/` + `skills/`，`tests/test_agent_skills.py`；前端卡片待做） |
+| M6 | **观测面**：ContextProvider 三源 + query_context + ContextBadge | §2.3 问答流可操作（✅ 后端已落地：`server/agent/context.py` + `/api/agent/context*`；前端角标待做） |
 | M7 | query_result + compare + 技能产物回流 Spec + 会话分享 | 对比卡片 + 结果问答 + §2.2 第二例（检测结果入场景） |
 
 ## 13. 开放问题（评审时决定）

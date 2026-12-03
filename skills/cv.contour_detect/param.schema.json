@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["image"],
+  "properties": {
+    "image": {"type": "array", "items": {"type": "array"}},
+    "threshold": {"type": "number"},
+    "max_contours": {"type": "integer", "minimum": 1, "maximum": 500}
+  }
+}

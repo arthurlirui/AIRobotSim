@@ -1,7 +1,8 @@
-"""编排器：用户消息 → SSE 事件序列（设计 §5.2 协议 + 确认门）。
+"""编排器：用户消息 → SSE 事件序列（设计 §8.2 协议 + 确认门）。
 
-不依赖 FastAPI——产出事件字典列表，HTTP 层负责流式传输；这样
-整条编排链可以脱离网络做对照测试（test_agent 的基础）。
+三平面（设计 §3）：编排（Spec patch）+ 能力（技能调用）+ 观测
+（Context 问答）。不依赖 FastAPI——产出事件字典列表，HTTP 层负责
+流式传输；这样整条编排链可以脱离网络做对照测试（test_agent 的基础）。
 """
 
 from __future__ import annotations
@@ -10,8 +11,13 @@ import json
 import uuid
 from typing import Callable, Optional
 
+from . import context as context_mod
 from . import prompts, runner as runner_mod, spec as spec_mod
+from .llm.json_extract import validate_schema
 from .llm.router import LlmRouter
+from .skills.artifacts import ArtifactStore
+from .skills.registry import SkillRegistry, get_default_registry
+from .skills.sandbox import run_skill
 from .store import AgentSession
 
 EventCb = Callable[[str, dict], None]
@@ -19,10 +25,12 @@ EventCb = Callable[[str, dict], None]
 
 class AgentOrchestrator:
     def __init__(self, session: AgentSession, llm: LlmRouter,
-                 catalog: Optional[dict] = None):
+                 catalog: Optional[dict] = None,
+                 skills: Optional[SkillRegistry] = None):
         self.session = session
         self.llm = llm
         self.catalog = catalog or {}
+        self.skills = skills or get_default_registry()
 
     # ------------------------------------------------------------------
 
@@ -32,7 +40,8 @@ class AgentOrchestrator:
         s.add_message("user", user_text)
         base_spec = s.current_spec
         system = prompts.build_system_prompt(base_spec, self.catalog,
-                                             s.version)
+                                             s.version,
+                                             self.skills.list_summaries())
 
         result, trail = self.llm.complete_json(system, user_text,
                                                prompts.INTENT_SCHEMA)
@@ -56,7 +65,9 @@ class AgentOrchestrator:
             "modify_scenario": self._modify,
             "run_simulation": self._run,
             "compare_runs": self._compare,
+            "invoke_skill": self._invoke_skill,
             "query_result": self._query,
+            "query_context": self._query_context,
             "explain_spec": self._explain,
             "revert": self._revert,
             "__confirm__": self._confirm,
@@ -120,6 +131,11 @@ class AgentOrchestrator:
     def _confirm(self, obj, emit):
         pending = self.session.pending_patch
         if not pending:
+            # 确认门对技能同样生效（设计 §6.3）：pending_skill → 执行
+            if self.session.pending_skill:
+                inv = self.session.pending_skill
+                self._execute_skill(inv, {}, emit)
+                return
             emit("answer", {"text": "当前没有待确认的变更。"})
             return
         base = self.session.current_spec
@@ -151,19 +167,20 @@ class AgentOrchestrator:
 
     def _cancel(self, obj, emit):
         self.session.pending_patch = None
+        self.session.pending_skill = None
         emit("answer", {"text": "已取消待确认的变更。"})
 
     def _run(self, obj, emit):
-        if self.session.pending_patch:
-            emit("answer", {"text": "有未确认的场景变更，请先「确认」或"
-                                    "「取消」。"})
+        if self.session.pending_patch or self.session.pending_skill:
+            emit("answer", {"text": "有未确认的场景变更或技能调用，请先"
+                                    "「确认」或「取消」。"})
             return
         spec = self.session.current_spec
         steps = (obj.get("run") or {}).get("steps")
         if steps:
             spec = json.loads(json.dumps(spec))
             spec["run"]["steps"] = int(steps)
-        run = runner_mod.run_spec(spec, self.session.runs)
+        run = runner_mod.run_spec(spec)
         self.session.save_run(run)
         emit("run_started", {"run_id": run["run_id"],
                              "spec_version": run["spec_version"]})
@@ -214,9 +231,168 @@ class AgentOrchestrator:
 
     def _revert(self, obj, emit):
         target = obj.get("revert_to", -1)
-        entry = self.session.revert_to(int(target) if target else -1)
+        # `if target` 会把 revert_to=0（回到版本 0）当 falsy 吞掉
+        entry = self.session.revert_to(
+            int(target) if target is not None else -1)
         if entry is None:
             emit("answer", {"text": f"版本 {target} 不存在。"})
             return
         emit("applied", {"spec_version": entry["version"],
                          "spec": entry["spec"]})
+
+    # -- 技能调用（能力面，设计 §6） ------------------------------------
+
+    def _resolve_source(self, params: dict, note: str) -> tuple[dict, list]:
+        """把 params.source 解析为具体 values（技能本体只收数值）。
+
+        返回 (resolved_params, errors)。source 缺省时自动取最近一次
+        成功运行的时序（note 说明选择，用户可下一轮指定）。
+        """
+        params = dict(params or {})
+        if "values" in params or "image" in params:
+            return params, []
+        source = params.pop("source", None)
+        if source is not None and source.get("kind") != "run_series":
+            return params, [f"不支持的 source.kind={source.get('kind')!r}"]
+        runs = [r for r in self.session.runs if r.get("ok")]
+        if source:                                   # 显式引用
+            run_id = source.get("run_id")
+            run = next((r for r in runs if r["run_id"] == run_id), None)
+            if run is None:
+                return params, [f"run {run_id} 不存在或未成功"]
+            key = source.get("key")
+            if key and key not in run.get("series", {}):
+                return params, [f"run {run_id} 没有时序 {key}"]
+            key = key or _auto_series_key(run)
+        elif runs:                                   # 自动选最近成功 run
+            run = runs[-1]
+            key = _auto_series_key(run)
+        else:
+            return params, ["没有可用的运行数据——先跑一次仿真，"
+                            "或在 params 里直接提供 values/image"]
+        series = run.get("series", {})
+        if not series or key is None or key not in series:
+            return params, ["最近的运行没有可用时序数据，请先跑一次仿真"]
+        params["values"] = series[key]
+        params["_source_note"] = (f"数据取自 run {run['run_id']} 的时序 "
+                                  f"{key}（{len(series[key])} 点）")
+        return params, []
+
+    def _invoke_skill(self, obj, emit):
+        name = obj.get("skill", "")
+        skill = self.skills.get(name)
+        if skill is None:
+            emit("error", {"code": "SKILL_UNKNOWN",
+                           "detail": f"技能 {name!r} 不存在，可用："
+                                     f"{[s.name for s in self.skills.list_all()]}",
+                           "recoverable": True})
+            return
+        if not skill.available:
+            emit("error", {"code": "SKILL_UNAVAILABLE",
+                           "detail": f"技能 {name} 缺依赖 "
+                                     f"{skill.missing}；安装："
+                                     f"{skill.install_hint()}",
+                           "recoverable": False})
+            return
+        params, errors = self._resolve_source(obj.get("params"),
+                                              obj.get("note", ""))
+        if errors and "values" not in params and "image" not in params:
+            emit("error", {"code": "SKILL_BAD_SOURCE",
+                           "detail": errors[0], "recoverable": True})
+            return
+        if skill.param_schema:
+            verrs = validate_schema(params, skill.param_schema)
+            if verrs:
+                emit("error", {"code": "SKILL_BAD_PARAMS",
+                               "detail": "; ".join(verrs[:4]),
+                               "recoverable": True})
+                return
+        invocation_id = uuid.uuid4().hex[:8]
+        summary = (obj.get("note") or f"调用技能 {name}") + \
+                  ("；" + params["_source_note"] if "_source_note" in params else "")
+        self.session.pending_skill = {
+            "invocation_id": invocation_id, "skill": name,
+            "params": params, "summary": summary}
+        emit("skill_call", {"invocation_id": invocation_id, "skill": name,
+                            "params": params, "summary": summary})
+        emit("confirmation", {"kind": "skill", "id": invocation_id,
+                              "prompt": f"确认执行技能 {name}？"
+                                        f"（回复「确认」或「取消」）"})
+
+    def confirm_skill(self, invocation_id: str, overrides: dict,
+                      emit: EventCb) -> bool:
+        """REST 确认入口（设计 §8.1 apply 的 kind=skill 分支）。
+
+        支持 param_overrides：用户在确认卡片上改参数后应用。
+        返回是否成功进入执行。
+        """
+        inv = self.session.pending_skill
+        if not inv or inv["invocation_id"] != invocation_id:
+            emit("error", {"code": "NO_PENDING_SKILL",
+                           "detail": "没有匹配的待确认技能调用",
+                           "recoverable": True})
+            return False
+        self._execute_skill(inv, overrides, emit)
+        return True
+
+    def _execute_skill(self, inv: dict, overrides: dict, emit: EventCb):
+        """确认门之后真正执行：沙箱跑技能 → 产物入库 → 事件回传。"""
+        skill = self.skills.get(inv["skill"])
+        self.session.pending_skill = None
+        if skill is None or not skill.available:     # 确认间隙清单可能变化
+            emit("error", {"code": "SKILL_UNAVAILABLE",
+                           "detail": f"技能 {inv['skill']} 不可用",
+                           "recoverable": True})
+            return
+        params = {**inv["params"], **(overrides or {})}
+        params.pop("_source_note", None)
+        store = ArtifactStore(self.session.dir)
+        outdir = store.new_outdir(inv["invocation_id"])
+        workdir = store.new_workdir(inv["invocation_id"])
+        emit("skill_progress", {"invocation_id": inv["invocation_id"],
+                                "stage": "running"})
+        rec = run_skill(skill, params, outdir, workdir)
+        rec.update({"invocation_id": inv["invocation_id"],
+                    "skill": skill.name, "params": params})
+        if not rec["ok"]:
+            # 审计入消息流后按失败语义回传（设计 §6.4）
+            self.session.add_message("agent", f"技能失败: {rec['error']}",
+                                     meta={"skill": skill.name,
+                                           "code": rec["code"]})
+            emit("error", {"code": rec["code"], "detail": rec["error"],
+                           "recoverable": True})
+            self.session.save_skill_run(rec)
+            return
+        artifacts = store.register(inv["invocation_id"], outdir)
+        rec["artifacts"] = [{"artifact_id": a["artifact_id"],
+                             "name": a["name"], "kind": a["kind"]}
+                            for a in artifacts]
+        self.session.save_skill_run(rec)
+        self.session.add_message("agent", inv["summary"],
+                                 meta={"skill": skill.name,
+                                       "invocation_id": inv["invocation_id"]})
+        emit("skill_result", {"invocation_id": inv["invocation_id"],
+                              "output": rec["output"],
+                              "artifacts": rec["artifacts"],
+                              "elapsed_s": rec["elapsed_s"]})
+
+    # -- 上下文问答（观测面，设计 §5） ----------------------------------
+
+    def _query_context(self, obj, emit):
+        text = obj.get("answer") or context_mod.answer_context(
+            obj.get("note", ""), self.skills, self.session)
+        emit("answer", {"text": text})
+
+
+def _auto_series_key(run: dict) -> Optional[str]:
+    """自动选一条时序：优先导航距离类（滤波的典型对象），否则最长的一条。"""
+    series = run.get("series", {})
+    for k in sorted(series):
+        if "distance" in k and len(series[k]) >= 12:
+            return k
+    best = None
+    for k, v in sorted(series.items()):
+        if len(v) >= 12 and (best is None
+                             or len(v) > len(series[best])):
+            best = k
+    return best

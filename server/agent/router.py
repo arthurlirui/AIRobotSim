@@ -4,16 +4,21 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from typing import Optional
 
 from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from .llm.json_extract import validate_schema
 from .llm.openai_compat import build_providers, load_llm_config
 from .llm.router import LlmRouter
+from . import context as context_mod
 from .service import AgentOrchestrator
+from .skills.registry import get_default_registry
 from .store import get_session, list_sessions
+from .skills.artifacts import ArtifactStore
 
 router = APIRouter(prefix="/api/agent")
 
@@ -130,19 +135,39 @@ def patch_spec(sid: str, req: SpecEditRequest):
 
 
 class ApplyRequest(BaseModel):
-    patch_id: str
+    """确认门 HTTP 入口（设计 §8.2）。kind=skill 时可用 param_overrides。"""
+
+    patch_id: Optional[str] = None
+    kind: str = "patch"                  # patch | skill
+    invocation_id: Optional[str] = None
+    param_overrides: dict = Field(default_factory=dict)
 
 
 @router.post("/sessions/{sid}/apply")
 def apply_patch(sid: str, req: ApplyRequest):
-    """确认应用 pending patch（设计 §5.2 确认门的 HTTP 入口）。"""
     s = get_session(sid)
-    pending = s.pending_patch
-    if not pending or pending["patch_id"] != req.patch_id:
-        return {"error": "没有匹配的待确认 patch"}
     events: list[tuple[str, dict]] = []
-    orch = AgentOrchestrator(s, _get_llm_router(), {})
-    orch.handle("确认", lambda n, d: events.append((n, d)))
+    orch = AgentOrchestrator(s, _get_llm_router(), {},
+                             get_default_registry())
+
+    def emit(n, d):
+        events.append((n, d))
+
+    if req.kind == "skill" or req.invocation_id:
+        if not orch.confirm_skill(req.invocation_id or "",
+                                  req.param_overrides, emit):
+            err = next((d for n, d in events if n == "error"), {})
+            return {"error": err.get("detail", "确认失败")}
+        result = next((d for n, d in events if n == "skill_result"), None)
+        if result is None:
+            err = next((d for n, d in events if n == "error"), {})
+            return {"error": err.get("detail", "技能执行失败")}
+        return {"applied": True, **result}
+
+    pending = s.pending_patch
+    if not pending or (req.patch_id and pending["patch_id"] != req.patch_id):
+        return {"error": "没有匹配的待确认 patch"}
+    orch.handle("确认", emit)
     applied = [d for n, d in events if n == "applied"]
     if not applied:
         err = next((d for n, d in events if n == "error"), {})
@@ -169,7 +194,7 @@ def run(sid: str):
     s = get_session(sid)
     if s.pending_patch:
         return {"error": "存在未确认的场景变更，请先确认或取消"}
-    run = runner_mod.run_spec(s.current_spec, s.runs)
+    run = runner_mod.run_spec(s.current_spec)
     s.save_run(run)
     if not run["ok"]:
         return {"error": run["error"]}
@@ -203,6 +228,98 @@ def compare_run(sid: str, run_id: str, with_: str):
     if not (runs[run_id]["ok"] and runs[with_]["ok"]):
         return {"error": "参与对比的运行至少一次失败"}
     return runner_mod.compare_runs(runs[run_id], runs[with_])
+
+
+# -- 技能（能力面，设计 §8.1） --------------------------------------------------
+
+@router.get("/skills")
+def list_skills():
+    reg = get_default_registry()
+    reg.refresh()                       # mtime 热重载（设计 §6.3）
+    return {"skills": reg.list_summaries()}
+
+
+@router.get("/skills/{name}")
+def skill_detail(name: str):
+    reg = get_default_registry()
+    skill = reg.get(name)
+    if skill is None:
+        return {"error": f"技能 {name!r} 不存在",
+                "available": [s.name for s in reg.list_all()]}
+    return skill.detail()
+
+
+class DryrunRequest(BaseModel):
+    """参数试算：只解析 source + 校验 schema，不执行（设计 §8.1）。"""
+
+    params: dict = Field(default_factory=dict)
+
+
+@router.post("/sessions/{sid}/skills/{name}/dryrun")
+def skill_dryrun(sid: str, name: str, req: DryrunRequest):
+    s = get_session(sid)
+    orch = AgentOrchestrator(s, _get_llm_router(), {},
+                             get_default_registry())
+    skill = orch.skills.get(name)
+    if skill is None:
+        return {"error": f"技能 {name!r} 不存在"}
+    if not skill.available:
+        return {"error": f"技能 {name} 缺依赖 {skill.missing}",
+                "install_hint": skill.install_hint()}
+    params, errors = orch._resolve_source(req.params, "")
+    verrs = (validate_schema(params, skill.param_schema)
+             if skill.param_schema else [])
+    # 长数组只回预览（resolved values 可能是几千点）
+    preview = {k: ({"n": len(v), "head": v[:5]} if k == "values" else v)
+               for k, v in params.items()}
+    return {"skill": name, "resolved_params": preview,
+            "errors": errors + verrs,
+            "executable": not errors and not verrs}
+
+
+@router.get("/sessions/{sid}/artifacts/{artifact_id}")
+def get_artifact(sid: str, artifact_id: str):
+    s = get_session(sid)
+    art = ArtifactStore(s.dir).get(artifact_id)
+    if art is None or not os.path.exists(art["path"]):
+        return {"error": f"产物 {artifact_id} 不存在"}
+    from fastapi.responses import FileResponse
+    return FileResponse(art["path"], filename=art["name"])
+
+
+@router.get("/sessions/{sid}/skills")
+def list_session_skill_runs(sid: str):
+    s = get_session(sid)
+    return {"skill_runs": [{k: r.get(k) for k in
+                            ("invocation_id", "skill", "ok", "code",
+                             "elapsed_s", "artifacts")}
+                           for r in s.skill_runs]}
+
+
+# -- 观测面 Context（只读，设计 §5.1） -------------------------------------------
+
+@router.get("/context")
+def get_context(sid: Optional[str] = None):
+    s = get_session(sid) if sid else None
+    return context_mod.snapshot(get_default_registry(), s,
+                                lambda: _get_llm_router().status())
+
+
+@router.get("/context/{source}")
+def get_context_source(source: str, sid: Optional[str] = None):
+    reg = get_default_registry()
+    if source == "software":
+        return context_mod.software(reg)
+    if source == "user":
+        if sid:
+            return context_mod.user(get_session(sid))
+        from .store import DATA_ROOT
+        return {"user": "local-user",
+                "sessions": list_sessions()[:20],
+                "note": f"携带 ?sid= 可附当前会话详情（{DATA_ROOT}）"}
+    if source == "backend":
+        return context_mod.backend(lambda: _get_llm_router().status())
+    return {"error": f"未知源 {source!r}，可用：software/user/backend"}
 
 
 # -- LLM 运维（设计 §6.1.6） ---------------------------------------------------

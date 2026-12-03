@@ -1,0 +1,18 @@
+{
+  "type": "object",
+  "required": ["resampled", "metrics", "artifacts"],
+  "properties": {
+    "resampled": {"type": "array", "items": {"type": "array"}},
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "n_in": {"type": "integer"},
+        "n_out": {"type": "integer"},
+        "path_length": {"type": "number"},
+        "mean_curvature": {"type": "number"},
+        "max_curvature": {"type": "number"}
+      }
+    },
+    "artifacts": {"type": "array", "items": {"type": "string"}}
+  }
+}
