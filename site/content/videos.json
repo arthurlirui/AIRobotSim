@@ -1,0 +1,125 @@
+{
+  "videos": [
+    {
+      "id": "city-digital-twin",
+      "category": "数字孪生",
+      "title": "Three.js 动态城市数字孪生",
+      "subtitle": "程序化城市 × 六机位电影感编排",
+      "description": "由城市白模与程序化细节层（建筑风格、行道树、行人路径、路灯、车流）实时生成的动态城市，38 秒完成鸟瞰→俯冲→街道→行人视角→楼宇→天际线六机位编排。本站在线体验区即为此场景的可交互版本。",
+      "tags": ["Three.js", "数字孪生", "程序化生成"],
+      "src": "/videos/city-digital-twin.mp4",
+      "poster": "/posters/city-digital-twin.jpg",
+      "duration": 38.0,
+      "featured": true,
+      "engine": "Three.js"
+    },
+    {
+      "id": "urban-fleet",
+      "category": "集群协同",
+      "title": "城市街道多机器人编队运动",
+      "subtitle": "4 机编队 × 20 辆社会车辆混行",
+      "description": "多机器人共享城市路网、编队行驶、交通混行。35 m 高空俯瞰主视角跟随领航，副面板实时显示逐台速度、间距与航向遥测。",
+      "tags": ["集群编队", "交通混行"],
+      "src": "/videos/urban-fleet.mp4",
+      "poster": "/posters/urban-fleet.jpg",
+      "duration": 45.0,
+      "engine": "CARLA"
+    },
+    {
+      "id": "comm-deployment",
+      "category": "通信网络",
+      "title": "无线通信系统：城市组网与城际中继部署",
+      "subtitle": "NR 信道 × 多跳中继路由",
+      "description": "comm/ 模块的集群网络仿真：3 座基站 + 5 台移动机器人，链路质量按 SNR 逐帧计算着色，每 5 秒发起一次城际端到端投递，多跳路径实时高亮。",
+      "tags": ["通信仿真", "多跳中继", "链路可视化"],
+      "src": "/videos/comm-deployment.mp4",
+      "poster": "/posters/comm-deployment.jpg",
+      "duration": 50.0,
+      "engine": "CARLA + comm/"
+    },
+    {
+      "id": "community-tasks",
+      "category": "智能体任务",
+      "title": "社区服务机器人任务执行仿真",
+      "subtitle": "任务队列调度 × 行人混行",
+      "description": "配送机器人完成快递驿站→社区超市→居民楼下 3 个配送任务：行驶、停靠执行、继续上路的全流程 autonomy，10 名行人 AI 游走模拟人流。",
+      "tags": ["任务调度", "服务机器人"],
+      "src": "/videos/community-tasks.mp4",
+      "poster": "/posters/community-tasks.jpg",
+      "duration": 52.1,
+      "engine": "CARLA"
+    },
+    {
+      "id": "driving-scenarios",
+      "category": "自动驾驶",
+      "title": "多场景自动驾驶任务仿真",
+      "subtitle": "晴天 → 暴雨 → 夜间连续执行",
+      "description": "同一自动驾驶任务在三种环境条件下连续执行，检验传感器跨条件鲁棒性：正午强光、80% 降水 + 浓雾 + 满湿滑、夜间低照度自动开灯。副面板同步显示深度与语义分割。",
+      "tags": ["自动驾驶", "环境仿真", "传感器鲁棒性"],
+      "src": "/videos/driving-scenarios.mp4",
+      "poster": "/posters/driving-scenarios.jpg",
+      "duration": 54.0,
+      "engine": "CARLA"
+    },
+    {
+      "id": "sensor-fusion",
+      "category": "传感器感知",
+      "title": "多传感器融合感知仿真",
+      "subtitle": "RGB / LiDAR / 语义分割同帧对齐",
+      "description": "多模态传感器同步感知：32 线 LiDAR 鸟瞰点云（按高度着色、实时点数统计）与语义分割同帧对齐，对应 sensors/ 模块的多相机模型体系。",
+      "tags": ["LiDAR", "语义分割", "传感器融合"],
+      "src": "/videos/sensor-fusion.mp4",
+      "poster": "/posters/sensor-fusion.jpg",
+      "duration": 50.0,
+      "engine": "CARLA"
+    },
+    {
+      "id": "day-night-cycle",
+      "category": "数字孪生",
+      "title": "城市数字孪生昼夜循环",
+      "subtitle": "正午 → 黄昏 → 夜晚光照过渡",
+      "description": "50 秒延时完成完整昼夜过渡：太阳高度角 60°→-35° 线性下沉，五个光照阶段自动切换，入夜后全城车辆自动开灯。",
+      "tags": ["光照仿真", "数字孪生"],
+      "src": "/videos/day-night-cycle.mp4",
+      "poster": "/posters/day-night-cycle.jpg",
+      "duration": 50.0,
+      "engine": "CARLA"
+    },
+    {
+      "id": "shenzhen-roads",
+      "category": "数字孪生",
+      "title": "深圳路网城市数字孪生驾驶仿真",
+      "subtitle": "OSM 真实路网 → OpenDRIVE 运行时加载",
+      "description": "真实城市路网数据接入：深圳福田 CBD 392 条可驾驶道路 / 97.3 km，1,080 栋真实建筑体量（最高 376 m），HUD 实时显示经纬度。",
+      "tags": ["真实路网", "OpenDRIVE", "深圳"],
+      "src": "/videos/shenzhen-roads.mp4",
+      "poster": "/posters/shenzhen-roads.jpg",
+      "duration": 60.0,
+      "engine": "CARLA + OSM"
+    },
+    {
+      "id": "robot-missions",
+      "category": "智能体任务",
+      "title": "十类机器人任务全景",
+      "subtitle": "城市 / 社区 / 家庭三类空间尺度",
+      "description": "10 种运动形态机器人完成各自任务：乘用、重货、轻货、应急、消防、警务、微型四轮、两轮、双足人形、四旋翼。家庭段由 AIRobotSim 原生内核驱动——G1 人形 biped IK 步态 + 室内巡检无人机。",
+      "tags": ["人形机器人", "任务全景", "原生内核"],
+      "src": "/videos/robot-missions.mp4",
+      "poster": "/posters/robot-missions.jpg",
+      "duration": 203.5,
+      "engine": "CARLA + 原生内核"
+    },
+    {
+      "id": "humanoid-walk",
+      "category": "机器人模型",
+      "title": "Berkeley Humanoid 轻量行走",
+      "subtitle": "真实 URDF 模型步态验证",
+      "description": "基于真实 URDF 模型的人形机器人步态运动演示，体现平台对真实机器人模型的直接支持能力。",
+      "tags": ["人形机器人", "URDF"],
+      "src": "/videos/humanoid-walk.mp4",
+      "poster": "/posters/humanoid-walk.jpg",
+      "duration": 10.0,
+      "engine": "Three.js"
+    }
+  ]
+}

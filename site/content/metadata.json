@@ -1,0 +1,19 @@
+{
+  "name": "AIRobotSim",
+  "version": "v1.0.0",
+  "tagline": "城市级具身智能仿真平台",
+  "description": "以 3D Gaussian Splatting 高保真重建为空间底座、真实 URDF 机器人模型为行为主体、真实传感器物理模型为感知通道，研究多机器人集群协同、机间通信、个体-环境交互问题。",
+  "stats": [
+    { "label": "机器人运动形态", "value": "10+" },
+    { "label": "深圳真实路网", "value": "97.3 km" },
+    { "label": "能力演示视频", "value": "8 大场景" },
+    { "label": "真实道路数据", "value": "62,088 条" }
+  ],
+  "links": {
+    "github": "https://github.com/arthurlirui/AIRobotSim"
+  },
+  "announcement": {
+    "text": "v1.0.0 发布：技能系统 M5–M6 与上下文观测面",
+    "href": "https://github.com/arthurlirui/AIRobotSim/releases"
+  }
+}

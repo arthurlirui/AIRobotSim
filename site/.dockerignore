@@ -1,0 +1,3 @@
+> 说明：媒体资产（public/videos、public/demos）由脚本生成且被 .gitignore 忽略。
+> Docker 构建前先在宿主机运行 `python3 scripts/prepare_videos.py && python3 scripts/prepare_demo.py`，
+> 使 public/ 包含完整资产；或将视频上传 COS 后改用 CDN 域名。

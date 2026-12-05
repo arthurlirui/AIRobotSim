@@ -1,0 +1,11 @@
+{
+  "demos": [
+    {
+      "id": "threejs-city",
+      "title": "动态城市数字孪生（可交互）",
+      "description": "程序化生成的动态城市：建筑风格分区、行道树、行人路径、路灯与车流。拖拽旋转视角，滚轮缩放。",
+      "src": "/demos/threejs_city_demo.html",
+      "tags": ["Three.js", "实时渲染", "程序化城市"]
+    }
+  ]
+}
