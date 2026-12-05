@@ -1,0 +1,41 @@
+flowchart LR
+  Browser["Browser entry<br/>index.html + importmap"]
+  Entry["index.html<br/>ES module script"]
+  Main["src/main.js<br/>composition root / animation loop"]
+
+  Browser --> Entry
+  Entry --> Main
+
+  subgraph Runtime["Application modules (ES modules)"]
+    Render["scene.js<br/>camera.js / renderer.js"]
+    Model["robot/<br/>RobotArm / Workbench"]
+    Kinematics["kinematics/<br/>matrix / FK / IK"]
+    Controls["controller/<br/>joint / keyboard / target / pick-and-place / learning"]
+    Workspace["ui/<br/>cards / layout / workbench"]
+    Sensors["RobotSensors.js<br/>simulated sensors"]
+    Events["events.js<br/>workspace event bus"]
+    Random["random.js<br/>seeded RNG"]
+    Timeline["demo_timeline.js<br/>deterministic capture choreography"]
+  end
+
+  Main --> Render
+  Main --> Model
+  Main --> Controls
+  Main --> Workspace
+  Main --> Sensors
+  Main --> Timeline
+  Controls --> Kinematics
+  Controls --> Model
+  Sensors --> Model
+  Workspace --> Events
+  Controls --> Random
+  Model --> Random
+  Timeline --> Controls
+
+  Vendor["vendor/<br/>Three.js r186 (offline)"]
+  Entry --> Vendor
+
+  Tests["scripts/*.test.mjs<br/>Node test runner"] --> Kinematics
+  Tests --> Controls
+  Capture["scripts/capture_demo.cjs<br/>puppeteer frame capture"] --> Timeline
+  Capture --> Video["assemble_demo.py<br/>cv2 mp4"]

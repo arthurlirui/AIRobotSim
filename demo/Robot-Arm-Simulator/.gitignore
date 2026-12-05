@@ -1,0 +1,11 @@
+# Dependencies and generated assets
+node_modules/
+vendor/
+release/
+dist/
+output_demos/
+
+# Local operating-system files
+.DS_Store
+Thumbs.db
+desktop.ini

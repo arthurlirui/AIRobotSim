@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta name="description" content="Robot Arm Simulator — a 3D robotics lab in the browser: six-axis control, FK/IK, pick-and-place and sensor telemetry." />
+    <title>Robot Arm Simulator · Robot Lab</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Robot Arm Simulator home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 4.5v7.2m0 0 6.1 4.1m-6.1-4.1-6.1 4.1m6.1 0v7.7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="16" cy="4.5" r="2.4" fill="currentColor" />
+              <circle cx="16" cy="11.7" r="3.1" fill="#0b1220" stroke="currentColor" stroke-width="2.2" />
+              <circle cx="9.9" cy="15.8" r="2.5" fill="currentColor" />
+              <circle cx="22.1" cy="15.8" r="2.5" fill="currentColor" />
+              <path d="M12.6 23.5h6.8M13.8 27h4.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>Robot Arm Simulator</strong>
+            <span>SIX-AXIS KINEMATICS LAB</span>
+          </span>
+        </a>
+
+        <nav id="workspace-menu-bar" class="workspace-menu-bar" aria-label="Main menu bar"></nav>
+
+        <div class="topbar-center" aria-label="Current version">
+          <span class="version-dot"></span>
+          <span>Robot Lab</span>
+          <span class="topbar-divider">/</span>
+          <span class="version-label">V2.0</span>
+        </div>
+
+        <div class="system-state" role="status" aria-live="polite">
+          <span class="state-light" id="engine-indicator"></span>
+          <span id="engine-state">Starting the 3D engine</span>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="viewport" aria-label="3D robot arm scene viewport">
+          <div id="scene-container" class="scene-container"></div>
+
+          <div class="viewport-heading">
+            <div class="eyebrow"><span class="eyebrow-line"></span> SIMULATION SPACE</div>
+            <h1>Six-Axis Industrial Robot Workcell</h1>
+            <p>Industrial bench · virtual vision inspection · automatic pick &amp; place</p>
+          </div>
+
+          <div class="engine-card" aria-label="Rendering engine status">
+            <div class="engine-card-icon" aria-hidden="true">3D</div>
+            <div>
+              <span class="card-label">RENDER ENGINE</span>
+              <strong>Three.js <span class="engine-version">r186</span></strong>
+            </div>
+            <span class="card-ready is-starting" id="renderer-state"><span></span><span id="renderer-state-label">STARTING</span></span>
+          </div>
+
+          <div id="card-layer" class="card-layer" aria-label="Robot workbench card layer">
+          <details class="joint-panel" data-card-id="robotControl" data-card-title="Robot Control" aria-label="Six-axis joint angle control" open>
+            <summary class="joint-panel-heading panel-summary">
+              <div>
+                <span class="card-label">JOINT CONTROL</span>
+                <h2>Six-Axis Joint Control</h2>
+              </div>
+              <span class="joint-count">6 DOF</span>
+            </summary>
+
+            <label class="joint-row" for="joint1-angle">
+              <span class="joint-label"><span class="joint-index">01</span><span>Joint1 · Base rotation</span><output id="joint1-value" for="joint1-angle">0°</output></span>
+              <input id="joint1-angle" type="range" min="-180" max="180" step="1" value="0" aria-label="Joint1 base rotation angle" />
+            </label>
+
+            <label class="joint-row" for="joint2-angle">
+              <span class="joint-label"><span class="joint-index">02</span><span>Joint2 · Shoulder pitch</span><output id="joint2-value" for="joint2-angle">30°</output></span>
+              <input id="joint2-angle" type="range" min="-90" max="90" step="1" value="30" aria-label="Joint2 shoulder pitch angle" />
+            </label>
+
+            <label class="joint-row" for="joint3-angle">
+              <span class="joint-label"><span class="joint-index">03</span><span>Joint3 · Elbow rotation</span><output id="joint3-value" for="joint3-angle">-55°</output></span>
+              <input id="joint3-angle" type="range" min="-120" max="120" step="1" value="-55" aria-label="Joint3 elbow rotation angle" />
+            </label>
+
+            <label class="joint-row" for="joint4-angle">
+              <span class="joint-label"><span class="joint-index">04</span><span>Joint4 · Wrist roll</span><output id="joint4-value" for="joint4-angle">0°</output></span>
+              <input id="joint4-angle" type="range" min="-180" max="180" step="1" value="0" aria-label="Joint4 wrist roll angle" />
+            </label>
+
+            <label class="joint-row" for="joint5-angle">
+              <span class="joint-label"><span class="joint-index">05</span><span>Joint5 · Wrist pitch</span><output id="joint5-value" for="joint5-angle">35°</output></span>
+              <input id="joint5-angle" type="range" min="-125" max="125" step="1" value="35" aria-label="Joint5 wrist pitch angle" />
+            </label>
+
+            <label class="joint-row" for="joint6-angle">
+              <span class="joint-label"><span class="joint-index">06</span><span>Joint6 · Tool spin</span><output id="joint6-value" for="joint6-angle">0°</output></span>
+              <input id="joint6-angle" type="range" min="-360" max="360" step="1" value="0" aria-label="Joint6 tool spin angle" />
+            </label>
+            <p class="keyboard-help"><span>Keyboard nudge</span> J1 A/D · J2 S/W · J3 F/R · J4 G/T · J5 H/Y · J6 J/U <kbd>Shift</kbd> 10°</p>
+
+          </details>
+
+          <details class="pose-panel" data-card-id="robotStatus" data-card-title="Robot Status" aria-label="Live end-effector pose and coordinates" aria-live="polite">
+            <summary class="pose-panel-heading panel-summary">
+              <div><span class="card-label">ROBOT STATUS · TOOL FEEDBACK</span><h2>Robot Status &amp; Pose</h2></div>
+              <span id="robot-status-badge" class="robot-status-badge" data-status="ready">READY</span>
+            </summary>
+            <div class="pose-group">
+              <h3>Position XYZ <span>meters</span></h3>
+              <div class="pose-grid">
+                <div class="pose-value"><span>X</span><output id="pose-x">0.000 m</output></div>
+                <div class="pose-value"><span>Y</span><output id="pose-y">0.000 m</output></div>
+                <div class="pose-value"><span>Z</span><output id="pose-z">0.000 m</output></div>
+              </div>
+            </div>
+            <div class="pose-divider"></div>
+            <div class="pose-group">
+              <h3>Orientation Rx · Ry · Rz <span>degrees</span></h3>
+              <div class="pose-grid">
+                <div class="pose-value"><span>Rx</span><output id="pose-roll">0.0°</output></div>
+                <div class="pose-value"><span>Ry</span><output id="pose-pitch">0.0°</output></div>
+                <div class="pose-value"><span>Rz</span><output id="pose-yaw">0.0°</output></div>
+              </div>
+            </div>
+          </details>
+
+          <details class="target-panel" data-card-id="ikControl" data-card-title="IK Control" aria-label="Inverse kinematics target control">
+            <summary class="target-panel-heading panel-summary">
+              <div><span class="card-label">INVERSE KINEMATICS</span><h2>End-Effector Target</h2></div>
+              <span class="target-badge">IK</span>
+            </summary>
+            <label class="target-visibility"><input id="target-visibility-toggle" type="checkbox" checked />Show the scene target ball</label>
+            <div class="target-input-group">
+              <span>Position <small>m</small></span>
+              <label>X <input id="target-x" type="number" step="0.01" inputmode="decimal" aria-label="Target X coordinate" /></label>
+              <label>Y <input id="target-y" type="number" step="0.01" inputmode="decimal" aria-label="Target Y coordinate" /></label>
+              <label>Z <input id="target-z" type="number" step="0.01" inputmode="decimal" aria-label="Target Z coordinate" /></label>
+            </div>
+            <div class="target-input-group target-orientation-group">
+              <span>Orientation <small>deg</small></span>
+              <label>RX <input id="target-rx" type="number" step="1" inputmode="decimal" aria-label="Target RX orientation angle" /></label>
+              <label>RY <input id="target-ry" type="number" step="1" inputmode="decimal" aria-label="Target RY orientation angle" /></label>
+              <label>RZ <input id="target-rz" type="number" step="1" inputmode="decimal" aria-label="Target RZ orientation angle" /></label>
+            </div>
+            <button id="move-to-target" class="target-button" type="button">Move to target</button>
+            <p id="target-status" class="target-status" role="status" aria-live="polite">Drag the target ball in the scene, or type a target pose.</p>
+          </details>
+
+          <details id="sensor-panel" class="sensor-panel" data-card-id="sensors" data-card-title="Sensor Monitor" aria-label="Robot status and sensors">
+            <summary class="sensor-panel-heading panel-summary">
+              <div><span class="card-label">ROBOT TELEMETRY</span><h2>Robot Status &amp; Sensors</h2></div>
+              <span class="sensor-online">SIM</span>
+            </summary>
+            <div class="sensor-panel-content">
+              <section class="sensor-section" aria-label="Tool-mounted camera">
+                <div class="sensor-section-heading"><span>TOOL CAMERA · ARM VIEW</span><span id="camera-sensor-status" class="sensor-online">ONLINE</span></div>
+                <div class="sensor-camera-frame"><canvas id="robot-camera-view" width="640" height="360" aria-label="Live end-effector camera view"></canvas></div>
+              </section>
+              <section class="sensor-section sensor-reading-row" aria-label="Distance sensor reading">
+                <div><span class="sensor-section-heading">DISTANCE · RANGE SENSOR</span><small id="distance-sensor-state">Waiting for a reading</small></div>
+                <output id="distance-sensor-value">-- m</output>
+              </section>
+              <section class="sensor-section" aria-label="Force and torque sensor readings">
+                <div class="sensor-section-heading"><span>FORCE / TORQUE · F/T SENSOR</span><span class="sensor-simulation-tag">SIM</span></div>
+                <div class="sensor-value-grid">
+                  <div class="sensor-value"><span>Fx · N</span><output id="sensor-force-x">0.000</output></div>
+                  <div class="sensor-value"><span>Fy · N</span><output id="sensor-force-y">0.000</output></div>
+                  <div class="sensor-value"><span>Fz · N</span><output id="sensor-force-z">0.000</output></div>
+                  <div class="sensor-value"><span>Tx · Nm</span><output id="sensor-torque-x">0.000</output></div>
+                  <div class="sensor-value"><span>Ty · Nm</span><output id="sensor-torque-y">0.000</output></div>
+                  <div class="sensor-value"><span>Tz · Nm</span><output id="sensor-torque-z">0.000</output></div>
+                </div>
+              </section>
+              <section class="sensor-section" aria-label="Six-axis joint feedback">
+                <div class="sensor-section-heading"><span>JOINT FEEDBACK · JOINT STATE</span><span>6-axis</span></div>
+                <div class="joint-telemetry-scroll">
+                  <table class="joint-telemetry-table">
+                    <thead><tr><th>Joint</th><th>Joint Position (°)</th><th>Velocity (°/s)</th><th>Torque (Nm)</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row">J1</th><td id="sensor-joint-1-position">0.000000</td><td id="sensor-joint-1-velocity">0.000000</td><td id="sensor-joint-1-torque">0.000</td></tr>
+                      <tr><th scope="row">J2</th><td id="sensor-joint-2-position">0.000000</td><td id="sensor-joint-2-velocity">0.000000</td><td id="sensor-joint-2-torque">0.000</td></tr>
+                      <tr><th scope="row">J3</th><td id="sensor-joint-3-position">0.000000</td><td id="sensor-joint-3-velocity">0.000000</td><td id="sensor-joint-3-torque">0.000</td></tr>
+                      <tr><th scope="row">J4</th><td id="sensor-joint-4-position">0.000000</td><td id="sensor-joint-4-velocity">0.000000</td><td id="sensor-joint-4-torque">0.000</td></tr>
+                      <tr><th scope="row">J5</th><td id="sensor-joint-5-position">0.000000</td><td id="sensor-joint-5-velocity">0.000000</td><td id="sensor-joint-5-torque">0.000</td></tr>
+                      <tr><th scope="row">J6</th><td id="sensor-joint-6-position">0.000000</td><td id="sensor-joint-6-velocity">0.000000</td><td id="sensor-joint-6-torque">0.000</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+              <p class="sensor-footnote">Readings are estimated from the scene, pose and a simplified dynamics model — they are not real hardware measurements.</p>
+            </div>
+          </details>
+          </div>
+
+          <div class="viewport-footer">
+            <div class="world-status">
+              <span class="coordinate-icon" aria-hidden="true">⌖</span>
+              <span>World axes</span>
+              <span class="footer-separator"></span>
+              <span class="muted">Unit <b>meters</b></span>
+            </div>
+            <div class="fps-counter" aria-live="off">
+              <span class="fps-indicator"></span>
+              <span class="fps-number" id="fps-value">--</span>
+              <span class="fps-label">FPS</span>
+            </div>
+          </div>
+
+          <div class="controls-hint" aria-label="Camera control help">
+            <span class="hint-item"><kbd>Drag</kbd> rotate</span>
+            <span class="hint-separator"></span>
+            <span class="hint-item"><kbd>Scroll</kbd> zoom</span>
+            <span class="hint-separator"></span>
+            <span class="hint-item"><kbd>Right-drag</kbd> pan</span>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <noscript>This lab requires JavaScript to run.</noscript>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
