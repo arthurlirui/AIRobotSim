@@ -15,12 +15,25 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent.parent
 REPO = SITE.parent
-FFMPEG = Path(
-    subprocess.check_output(
-        ["python3", "-c", "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"],
-        text=True,
-    ).strip()
-)
+
+
+def _find_ffmpeg() -> Path:
+    """优先用 imageio-ffmpeg 的静态构建（含 libx264），失败时给出可操作的提示。"""
+    try:
+        out = subprocess.check_output(
+            ["python3", "-c", "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"],
+            text=True,
+            stderr=subprocess.STDOUT,
+        )
+        return Path(out.strip())
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        raise SystemExit(
+            "未找到含 libx264 的 ffmpeg。请先安装：pip install imageio-ffmpeg\n"
+            f"(原始错误: {e})"
+        )
+
+
+FFMPEG = _find_ffmpeg()
 
 # (site id, source path relative to repo root, poster timestamp seconds)
 VIDEOS = [

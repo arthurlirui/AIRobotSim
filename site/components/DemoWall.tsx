@@ -37,7 +37,7 @@ function VideoCard({
         featured && "md:col-span-2"
       )}
     >
-      <div className={cn("relative overflow-hidden", featured ? "aspect-[16/10]" : "aspect-[16/10]")}>
+      <div className="relative aspect-[16/10] overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={video.poster}
@@ -87,9 +87,18 @@ export default function DemoWall({ videos }: { videos: VideoItem[] }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // 弹层打开时锁定背景滚动（Lenis 仍会响应滚轮事件）
+  useEffect(() => {
+    document.documentElement.style.overflow = active ? "hidden" : "";
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [active]);
+
   const categories = ["全部", ...Array.from(new Set(videos.map((v) => v.category)))];
   const filtered = filter === "全部" ? videos : videos.filter((v) => v.category === filter);
-  const [featured, ...rest] = filtered;
+  const featured = filtered[0];
+  const rest = filtered.slice(1);
 
   return (
     <section id="videos" className="relative py-28">
@@ -134,13 +143,15 @@ export default function DemoWall({ videos }: { videos: VideoItem[] }) {
 
         <motion.div layout className="grid grid-cols-1 gap-5 md:grid-cols-4">
           <AnimatePresence mode="popLayout">
-            <VideoCard
-              key={featured.id}
-              video={featured}
-              featured={!!featured.featured}
-              onPlay={setActive}
-              index={0}
-            />
+            {featured && (
+              <VideoCard
+                key={featured.id}
+                video={featured}
+                featured={!!featured.featured}
+                onPlay={setActive}
+                index={0}
+              />
+            )}
             {rest.map((v, i) => (
               <VideoCard key={v.id} video={v} onPlay={setActive} index={i + 1} />
             ))}

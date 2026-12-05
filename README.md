@@ -47,6 +47,7 @@ AIRobotSim 不是一个通用物理引擎，而是一个**面向研究的实验�
 | [算法平台设计](docs/algorithm-platform-design.md) | SLAM / 导航 / 集群 / 检测算法 + simlab 编排 |
 | [构型设计模块](docs/design-module-design.md) | 元器件级机器人构型设计 |
 | [Web 控制台设计](docs/web-console-design.md) | 统一仿真控制台（前后端） |
+| [项目主页设计](docs/site-homepage-design.md) | **对外展示主页（`site/`）**：Next.js 16 + R3F 3D 城市 · 视频墙 · 在线 demo · 腾讯云部署 |
 
 ---
 

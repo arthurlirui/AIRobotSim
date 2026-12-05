@@ -4,11 +4,12 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, MessageSquareQuote } from "lucide-react";
 import type { FaqItem } from "@/lib/content";
+import { getMetadata } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 export default function Faq({ faqs }: { faqs: FaqItem[] }) {
   const [open, setOpen] = useState<number | null>(0);
-  const github = "https://github.com/arthurlirui/AIRobotSim";
+  const github = getMetadata().links.github;
 
   return (
     <section id="faq" className="relative py-28">

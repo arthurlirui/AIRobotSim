@@ -67,7 +67,7 @@ def stats(path: str) -> dict:
 
 
 fail = False
-for name in ["1-hero", "2-videos", "3-demo", "4-pipeline", "5-modal"]:
+for name in ["1-hero", "2-how", "3-features", "4-videos", "5-demo", "6-pipeline", "7-faq", "8-modal"]:
     s = stats(f"/tmp/site-shots/{name}.png")
     # 真实渲染内容：色彩种类多 + 亮度有分布（纯色/空白页 std 接近 0）
     ok = s["unique_colors"] > 15 and s["lum_std"] > 8

@@ -1,6 +1,23 @@
 # AIRobotSim 项目主页
 
-创业公司风格的介绍性主页：Next.js 16 + Tailwind v4 + React Three Fiber 深色主题，首屏 3D 程序化城市、10 个演示视频墙、可交互 Three.js 城市 demo 在线体验，配套只读 JSON API。
+创业公司风格的介绍性主页：Next.js 16 + Tailwind v4 + React Three Fiber 深色主题。设计动机、页面叙事与技术决策见 **[项目主页设计](../docs/site-homepage-design.md)**。
+
+## 页面结构
+
+单页滚动叙事，区块编号与导航锚点一一对应：
+
+| # | 区块 | 内容 |
+|---|---|---|
+| — | 公告条 | 版本发布公告（`content/metadata.json` 的 `announcement`，可关闭） |
+| — | Hero | R3F 程序化数字孪生城市（着色器窗户 / 车流 / 粒子 / 环绕镜头）+ 统计条 |
+| 01 | 工作原理 | 4 步流程 + 粘性观测面窗口（滚动联动切换面板） |
+| 02 | 核心能力 | 6 张 Bento 卡片（3DGS / URDF / 传感器 / 通信 / 路网 / Agent 编排） |
+| 03 | 演示视频 | 10 个视频卡片墙，按 `category` 分类筛选，点击弹层播放 |
+| 04 | 在线体验 | 浏览器外框内嵌可交互 Three.js 城市 demo（iframe） |
+| 05 | 技术架构 | 仿真内核 → 数据契约 → 前端 → 智能编排 管线 + 技术栈词条 |
+| 06 | 常见问题 | FAQ 手风琴（`content/faq.json`）+ GitHub Issues CTA |
+
+配套只读 JSON API（构建时静态化）：`/api/videos`、`/api/demos`、`/api/metadata`。
 
 ## 本地开发
 
@@ -21,9 +38,11 @@ npm run dev       # http://localhost:3000
 ## 结构
 
 ```
-app/                    页面与 API routes（/api/videos /api/demos /api/metadata）
-components/             Hero(R3F 城市) / Features / DemoWall / LiveDemo / Pipeline …
-content/*.json          视频与站点元数据（文案、时长、标签）
+app/                    页面与 API routes
+components/             公告条 / Hero(R3F 城市) / HowItWorks / Features / DemoWall /
+                        LiveDemo / Pipeline / Faq / Navbar / Footer …
+content/*.json          站点内容数据（视频、demo、FAQ、元数据，改文案不用动代码）
+lib/content.ts          内容数据访问层（类型 + getter）
 scripts/prepare_*.py    媒体资产生成脚本
 scripts/screenshot_check.mjs + verify_shots.py   无头浏览器回归验证
 nginx/                  反代配置（HTTPS 段已注释备用）
@@ -31,10 +50,11 @@ nginx/                  反代配置（HTTPS 段已注释备用）
 
 ## 内容更新
 
-- 新增/修改视频：编辑 `content/videos.json`（文案、标签），把源视频加入
+- **视频**：编辑 `content/videos.json`（文案、标签、`category` 分类、时长），新视频加入
   `scripts/prepare_videos.py` 的 `VIDEOS` 列表后重新运行。
-- 站点统计数字、GitHub 链接：`content/metadata.json`。
-- ICP 备案号：`components/Footer.tsx` 中占位，备案下来后替换。
+- **FAQ / 公告 / 统计数字 / GitHub 链接**：`content/faq.json`、`content/metadata.json`。
+- **区块顺序与编号**：`app/page.tsx` + 各组件内的 `0X / 标题` 小标。
+- **ICP 备案号**：`components/Footer.tsx` 占位，备案下来后替换。
 
 ## 腾讯云部署（CVM Ubuntu）
 
@@ -48,15 +68,20 @@ docker compose up -d --build     # site:3000 + nginx:80/443
 流程要点：
 
 1. **ICP 备案**（国内 CVM 绑域名必须，2-4 周）—— 备案期间可先用 `http://IP` 直连验证。
-2. **HTTPS**：腾讯云免费 DV 证书下载 PEM 后放 `nginx/certs/`，启用 `nginx/nginx.conf`
-   里注释的 443 段并 `docker compose exec nginx nginx -s reload`。
+2. **HTTPS**：腾讯云控制台申请免费 DV 证书，下载 PEM 放 `nginx/certs/`（fullchain.pem +
+   privkey.pem），启用 `nginx/nginx.conf` 注释的 443 段后
+   `docker compose exec nginx nginx -s reload`。Let's Encrypt webroot 验证的话需自行挂载
+   certbot 卷（见 nginx.conf 内注释）。
 3. **视频上 COS + CDN**（推荐）：把 `public/videos/` 上传 COS 存储桶，开启 CDN 加速域名，
    然后把 `content/videos.json` 里的 `src` 改成 CDN URL；这样 CVM 只出页面流量。
 
-## 无头验证
+## 无头回归
 
 ```bash
 npm run build && npm run start -- -p 3100 &
-node scripts/screenshot_check.mjs    # 截图到 /tmp/site-shots/
+node scripts/screenshot_check.mjs    # 截图 + 弹层/筛选交互断言（输出 /tmp/site-shots/）
 python3 scripts/verify_shots.py      # 像素统计断言（非空白/非纯色）
 ```
+
+`scripts/screenshot_check.mjs` 依赖仓库外 `~/tools/city-shot` 的 puppeteer（与城市 demo
+截屏工具链共用），断言：WebGL canvas 存在、视频弹层可打开、分类筛选生效、控制台无报错。

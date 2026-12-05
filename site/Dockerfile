@@ -6,8 +6,8 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-# 生成的媒体资产不在镜像构建上下文中时，用构建参数注入的占位目录
-# （生产部署时视频走 COS/CDN，本镜像只托管页面与 API）
+# public/videos 与 public/demos 需在构建前由 scripts/prepare_*.py 生成（见 README），
+# 或在 content/videos.json 中改用 COS/CDN 外链
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 

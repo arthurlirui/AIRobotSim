@@ -1,3 +1,15 @@
-> 说明：媒体资产（public/videos、public/demos）由脚本生成且被 .gitignore 忽略。
-> Docker 构建前先在宿主机运行 `python3 scripts/prepare_videos.py && python3 scripts/prepare_demo.py`，
-> 使 public/ 包含完整资产；或将视频上传 COS 后改用 CDN 域名。
+# 依赖与构建产物（镜像内重新 npm ci + build）
+node_modules
+.next
+out
+build
+
+# 版本控制与本地产物
+.git
+.gitignore
+npm-debug.log*
+*.tsbuildinfo
+
+# 注意：public/videos 与 public/demos 是脚本生成的媒体资产，**不要**忽略——
+# Docker 构建前先在宿主机运行 scripts/prepare_videos.py + prepare_demo.py，
+# 否则镜像里没有视频和在线 demo（或改用 COS/CDN 外链后可忽略它们）。
