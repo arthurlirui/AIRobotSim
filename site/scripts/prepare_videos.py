@@ -21,7 +21,7 @@ def _find_ffmpeg() -> Path:
     """优先用 imageio-ffmpeg 的静态构建（含 libx264），失败时给出可操作的提示。"""
     try:
         out = subprocess.check_output(
-            ["python3", "-c", "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"],
+            [sys.executable, "-c", "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"],
             text=True,
             stderr=subprocess.STDOUT,
         )
@@ -46,6 +46,7 @@ VIDEOS = [
     ("day-night-cycle", "examples/demos/output_demos/demo6_day_night_cycle.mp4", 20),
     ("shenzhen-roads", "examples/demos/output_demos/demo7_shenzhen_roads.mp4", 12),
     ("robot-missions", "examples/demos/output_demos/demo8_robot_missions.mp4", 12),
+    ("robot-arm-simulator", "demo/Robot-Arm-Simulator/output_demos/robot_arm_demo.mp4", 28),
     ("humanoid-walk", "assets/demo_berkeley_humanoid_lite.mp4", 1),
 ]
 

@@ -14,6 +14,18 @@
       "engine": "Three.js"
     },
     {
+      "id": "robot-arm-simulator",
+      "category": "机械臂仿真",
+      "title": "六轴机械臂仿真工作台",
+      "subtitle": "FK/IK 求解 × 自动抓取 × 遥测面板",
+      "description": "浏览器端六轴工业机械臂全流程演示：关节控制 → 逆运动学末端目标追踪 → SCAN/MOVE/GRAB/PLACE 自动抓取状态机 → 末端相机与力矩遥测。40 秒五段运镜由确定性时间线逐帧录制，本站在线体验区即为此 demo 的可交互版本。",
+      "tags": ["Three.js", "正逆运动学", "抓取任务"],
+      "src": "/videos/robot-arm-simulator.mp4",
+      "poster": "/posters/robot-arm-simulator.jpg",
+      "duration": 40.0,
+      "engine": "Three.js"
+    },
+    {
       "id": "urban-fleet",
       "category": "集群协同",
       "title": "城市街道多机器人编队运动",

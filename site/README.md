@@ -13,7 +13,7 @@
 | 01 | 工作原理 | 4 步流程 + 粘性观测面窗口（滚动联动切换面板） |
 | 02 | 核心能力 | 6 张 Bento 卡片（3DGS / URDF / 传感器 / 通信 / 路网 / Agent 编排） |
 | 03 | 演示视频 | 10 个视频卡片墙，按 `category` 分类筛选，点击弹层播放 |
-| 04 | 在线体验 | 浏览器外框内嵌可交互 Three.js 城市 demo（iframe） |
+| 04 | 在线体验 | 浏览器外框内嵌可交互 Three.js demo（iframe），标签页切换：城市数字孪生 / 六轴机械臂 / 3D 化学实验室 |
 | 05 | 技术架构 | 仿真内核 → 数据契约 → 前端 → 智能编排 管线 + 技术栈词条 |
 | 06 | 常见问题 | FAQ 手风琴（`content/faq.json`）+ GitHub Issues CTA |
 
@@ -25,15 +25,26 @@
 cd site
 npm install
 
-# 生成媒体资产（视频转码 H.264 + 封面帧 + 自包含城市 demo）
+# 生成媒体资产（视频转码 H.264 + 封面帧 + 三个在线 demo）
 python3 scripts/prepare_videos.py   # 依赖 pip install imageio-ffmpeg
-python3 scripts/prepare_demo.py     # 依赖 examples/demos/output_demos/threejs_city_demo.html
+python3 scripts/prepare_demo.py     # 城市生成 + 机械臂拷贝 + chemlab 构建（--skip-chemlab 跳过 npm 构建）
 
 npm run dev       # http://localhost:3000
 ```
 
 > `public/videos/`、`public/demos/` 为生成产物（.gitignore 已忽略），clone 后需先跑上面两个脚本。
 > 视频源在 `examples/demos/output_demos/`，由仓库根的 demo 工具链生成，参见 `docs/demo-videos.md`。
+
+### 在线 demo 来源（`public/demos/`）
+
+| 目录 / 文件 | 来源 | 说明 |
+|---|---|---|
+| `threejs_city_demo.html` + `vendor/` | `examples/demos/make_threejs_city_demo.py` 生成 | 程序化城市数字孪生，城市 JSON 内嵌、自包含 |
+| `robot-arm-simulator/` | 拷贝自 `demo/Robot-Arm-Simulator` | 六轴机械臂仿真（ES 模块 + 自带 `vendor/` Three.js），静态文件直接可跑 |
+| `chemlab/` | `chemlab/` 经 Vite 构建（`--base=./`） | 3D 虚拟化学实验室；需要 npm，可 `--skip-chemlab` 跳过 |
+
+demo 清单与文案在 `content/demos.json`（`lib/content.ts` 的 `DemoItem` 含可选 `hint` / `footnote` 字段）；
+`components/LiveDemo.tsx` 按标签页切换，iframe 以 `key` 重挂载避免多个 WebGL 上下文并存。
 
 ## 结构
 

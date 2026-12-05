@@ -23,6 +23,10 @@ export interface DemoItem {
   description: string;
   src: string;
   tags: string[];
+  /** 操作提示，显示在右上角胶囊标签（缺省为通用视角提示） */
+  hint?: string;
+  /** iframe 下方的说明文字 */
+  footnote?: string;
 }
 
 export interface FaqItem {
