@@ -20,13 +20,17 @@ from __future__ import annotations
 
 import json
 import os
-import resource
 import subprocess
 import sys
 import time
 from typing import Optional
 
 from .registry import Skill
+
+try:  # POSIX only（Windows 无 resource 模块，_rlimit 会静默跳过）
+    import resource
+except ImportError:  # pragma: no cover - Windows
+    resource = None  # type: ignore[assignment]
 
 MAX_OUTPUT_BYTES = 10 * 1024 * 1024      # 10 MB（设计 §6.4 输出截断）
 DEFAULT_MEM_LIMIT_MB = 4096
@@ -91,6 +95,8 @@ class SkillSandbox:
 
     def _rlimit(self):
         """子进程内存上限（设计 §6.4；平台不支持则静默跳过）。"""
+        if resource is None:
+            return
         try:
             lim = self.mem_limit_mb * 1024 * 1024
             resource.setrlimit(resource.RLIMIT_AS, (lim, lim))
