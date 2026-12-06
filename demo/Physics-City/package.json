@@ -1,0 +1,12 @@
+{
+  "name": "physics-city",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Physics City demo: drive a raycast-vehicle car through a city of walking ragdoll pedestrians, simulated by the eulerjs rigid-body engine (@eulerjs/core + @eulerjs/vehicle, MIT) + Three.js, bilingual EN/中文 UI",
+  "author": "AIRobotSim Contributors",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs"
+  }
+}

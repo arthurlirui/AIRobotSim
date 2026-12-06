@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta
+      name="description"
+      content="Physics City — drive a physics car through a city of walking ragdolls: rigid bodies, joints and a raycast vehicle simulated by eulerjs in the browser."
+    />
+    <title>Physics City · 刚体物理城市</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script>
+      window.addEventListener("error", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent =
+          "Failed to load: " +
+          (e.message || "unknown error") +
+          ". Start the local server with `npm run dev`, then open http://127.0.0.1:8000/";
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = "Runtime error: " + ((e.reason && e.reason.message) || e.reason || "unknown");
+      });
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/",
+          "@eulerjs/core": "./vendor/eulerjs/core.esm.js",
+          "@eulerjs/vehicle": "./vendor/eulerjs/vehicle.esm.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="scene-container"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M6 24l4-10h12l4 10" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="16" cy="9" r="3.2" stroke="currentColor" stroke-width="2" />
+            <path d="M3 24h26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <strong data-i18n="app.title">Physics City</strong>
+          <span data-i18n="app.subtitle">RIGID-BODY DRIVING &amp; RAGDOLLS</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-solver" class="action-btn" title="Reload with the other solver">
+          <span data-i18n="ui.solver">Solver</span>: <strong id="solver">–</strong>
+        </button>
+        <button id="btn-restart" class="action-btn" data-i18n="ui.restart">Restart</button>
+        <button id="btn-lang" class="action-btn" aria-label="Switch language">中文</button>
+      </div>
+    </header>
+
+    <aside class="help-card" aria-label="Driving help">
+      <div class="help-row"><kbd>W</kbd><span data-i18n="help.accelerate">accelerate</span></div>
+      <div class="help-row"><kbd>S</kbd><span data-i18n="help.brake">brake / reverse</span></div>
+      <div class="help-row"><kbd>A</kbd><kbd>D</kbd><span data-i18n="help.steer">steer</span></div>
+      <div class="help-row"><kbd>Space</kbd><span data-i18n="help.handbrake">handbrake</span></div>
+      <div class="help-row"><kbd>R</kbd><span data-i18n="help.flip">back on the wheels</span></div>
+      <div class="help-row"><kbd>V</kbd><span data-i18n="help.camera">camera view</span></div>
+    </aside>
+
+    <div class="speed-readout" id="speed" aria-label="Speed">0 km/h</div>
+    <div class="physics-note" data-i18n="ui.note">30 ragdoll pedestrians · 11 bodies each · eulerjs soft-step solver</div>
+
+    <div id="boot-error" class="boot-error" hidden></div>
+    <noscript><p style="color: #fff; padding: 20px">JavaScript is required to run the 3D scene.</p></noscript>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
