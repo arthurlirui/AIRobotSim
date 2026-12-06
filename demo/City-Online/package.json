@@ -1,0 +1,17 @@
+{
+  "name": "city-online",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "City Online — reconstruct an editable 3D city from aerial / oblique imagery with Three.js",
+  "scripts": {
+    "postinstall": "node scripts/prepare_vendor.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "devDependencies": {},
+  "dependencies": {
+    "three": "^0.186.0"
+  }
+}

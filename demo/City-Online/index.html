@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e141b" />
+    <meta
+      name="description"
+      content="City Online — reconstruct an editable 3D city from aerial or oblique imagery: streets, blocks, buildings, trees and traffic rendered with Three.js."
+    />
+    <title>City Online · Aerial to 3D City Builder</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="City Online home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M4 26h24" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M8 26V14l5-3v15M13 11l5 3v12M18 14V8l6-2v20" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+              <path d="M24 6l4 2v18" stroke="currentColor" stroke-width="2" stroke-linejoin="round" opacity=".55" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <strong>City Online</strong>
+            <span>AERIAL → 3D CITY BUILDER</span>
+          </span>
+        </a>
+
+        <div class="topbar-center" aria-label="Application version">
+          <span class="version-dot"></span>
+          <span>City Online</span>
+          <span class="topbar-divider">/</span>
+          <span class="version-label">V1.0</span>
+        </div>
+
+        <div class="sun-widget" title="Sun elevation — drag for day / night">
+          <span class="sun-icon" aria-hidden="true">☀</span>
+          <input id="sun-slider" type="range" min="2" max="88" value="52" aria-label="Sun elevation" />
+          <span id="sun-readout" class="sun-readout">52°</span>
+        </div>
+
+        <div class="theme-picker">
+          <span>THEME</span>
+          <select id="theme-select" class="theme-select" aria-label="Color theme"></select>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <!-- ============ LEFT: reconstruction pipeline ============ -->
+        <aside class="panel panel-left" aria-label="Reconstruction pipeline">
+          <section class="panel-section">
+            <h2 class="panel-title">Imagery Source</h2>
+            <div class="btn-row">
+              <button id="btn-sample" class="btn btn-primary">Generate sample aerial</button>
+            </div>
+            <div class="btn-row">
+              <label class="btn btn-file">
+                Upload aerial image
+                <input id="file-aerial" type="file" accept="image/*" hidden />
+              </label>
+              <label class="btn btn-file">
+                Upload DSM height map
+                <input id="file-dsm" type="file" accept="image/*" hidden />
+              </label>
+            </div>
+            <div id="source-status" class="status-line">No imagery loaded — generate a sample or upload your own.</div>
+            <div class="preview-stack">
+              <figure class="preview-frame">
+                <figcaption>Orthophoto</figcaption>
+                <canvas id="canvas-aerial" width="256" height="256"></canvas>
+              </figure>
+              <figure class="preview-frame">
+                <figcaption>Classification</figcaption>
+                <canvas id="canvas-classify" width="256" height="256"></canvas>
+              </figure>
+              <figure class="preview-frame">
+                <figcaption>Vector trace</figcaption>
+                <canvas id="canvas-trace" width="256" height="256"></canvas>
+              </figure>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h2 class="panel-title">Reconstruction</h2>
+            <label class="field-row">
+              <span>Ground resolution</span>
+              <span class="field-value"><input id="param-mpp" type="range" min="0.5" max="6" step="0.1" value="2.2" /> <output id="out-mpp">2.2 m/px</output></span>
+            </label>
+            <label class="field-row">
+              <span>Road sensitivity</span>
+              <span class="field-value"><input id="param-road" type="range" min="0.05" max="0.4" step="0.01" value="0.16" /> <output id="out-road">0.16</output></span>
+            </label>
+            <label class="field-row">
+              <span>Vegetation sensitivity</span>
+              <span class="field-value"><input id="param-veg" type="range" min="0.1" max="0.5" step="0.01" value="0.24" /> <output id="out-veg">0.24</output></span>
+            </label>
+            <label class="field-row">
+              <span>Sun elevation (shadow cue)</span>
+              <span class="field-value"><input id="param-sunelev" type="range" min="15" max="80" step="1" value="45" /> <output id="out-sunelev">45°</output></span>
+            </label>
+            <label class="field-row">
+              <span>Sun azimuth (shadow cue)</span>
+              <span class="field-value"><input id="param-sunazim" type="range" min="0" max="360" step="5" value="315" /> <output id="out-sunazim">315°</output></span>
+            </label>
+            <label class="field-row">
+              <span>Min building footprint</span>
+              <span class="field-value"><input id="param-minb" type="range" min="4" max="60" step="1" value="14" /> <output id="out-minb">14 px</output></span>
+            </label>
+            <div class="btn-row">
+              <button id="btn-reconstruct" class="btn btn-primary" disabled>Reconstruct city</button>
+            </div>
+            <pre id="pipeline-log" class="pipeline-log" aria-live="polite"></pre>
+          </section>
+
+          <section class="panel-section">
+            <h2 class="panel-title">City</h2>
+            <div class="stat-grid">
+              <div class="stat"><span id="stat-buildings">0</span><label>buildings</label></div>
+              <div class="stat"><span id="stat-roads">0.0</span><label>road km</label></div>
+              <div class="stat"><span id="stat-trees">0</span><label>trees</label></div>
+              <div class="stat"><span id="stat-blocks">0</span><label>blocks</label></div>
+              <div class="stat"><span id="stat-fps">—</span><label>fps</label></div>
+            </div>
+            <div class="btn-row">
+              <button id="btn-export" class="btn">Export JSON</button>
+              <label class="btn btn-file">
+                Import JSON
+                <input id="file-city" type="file" accept=".json,application/json" hidden />
+              </label>
+            </div>
+          </section>
+        </aside>
+
+        <!-- ============ CENTER: 3D viewport ============ -->
+        <main class="viewport" id="viewport" aria-label="3D city viewport">
+          <div class="viewport-hud">
+            <div class="tool-palette" role="toolbar" aria-label="Editor tools">
+              <button class="tool-btn is-active" data-tool="select" title="Select / inspect (1)">▣</button>
+              <button class="tool-btn" data-tool="build" title="Place building (2)">▲</button>
+              <button class="tool-btn" data-tool="road" title="Draw road (3)">⌇</button>
+              <button class="tool-btn" data-tool="tree" title="Plant trees (4)">❦</button>
+              <button class="tool-btn" data-tool="erase" title="Erase (5)">✕</button>
+              <button class="tool-btn" data-tool="zone" title="Re-zone block (6)">◈</button>
+            </div>
+            <div id="tool-hint" class="tool-hint">SELECT — click a building to inspect and edit it</div>
+            <div class="hud-right">
+              <span id="hud-coords"></span>
+            </div>
+          </div>
+          <div id="road-preview-info" class="road-preview-info" hidden></div>
+        </main>
+
+        <!-- ============ RIGHT: inspector ============ -->
+        <aside class="panel panel-right" aria-label="Inspector">
+          <section class="panel-section" id="inspector-empty">
+            <h2 class="panel-title">Inspector</h2>
+            <p class="muted">Nothing selected. Use the SELECT tool and click a building, tree cluster, road or block.</p>
+            <h2 class="panel-title mt">Build brush</h2>
+            <label class="field-row">
+              <span>Type</span>
+              <select id="brush-type" class="mini-select">
+                <option value="house">House</option>
+                <option value="midrise" selected>Midrise</option>
+                <option value="tower">Tower</option>
+              </select>
+            </label>
+            <label class="field-row">
+              <span>Height</span>
+              <span class="field-value"><input id="brush-height" type="range" min="4" max="140" step="1" value="24" /> <output id="out-brushheight">24 m</output></span>
+            </label>
+            <h2 class="panel-title mt">Road brush</h2>
+            <label class="field-row">
+              <span>Class</span>
+              <select id="brush-roadclass" class="mini-select">
+                <option value="street">Street · 8 m</option>
+                <option value="avenue" selected>Avenue · 14 m</option>
+                <option value="highway">Highway · 24 m</option>
+              </select>
+            </label>
+            <h2 class="panel-title mt">Zone brush</h2>
+            <div class="zone-row" id="zone-row">
+              <button class="zone-chip" data-zone="residential">Residential</button>
+              <button class="zone-chip" data-zone="commercial">Commercial</button>
+              <button class="zone-chip" data-zone="industrial">Industrial</button>
+              <button class="zone-chip" data-zone="park">Park</button>
+            </div>
+            <h2 class="panel-title mt">Tree brush</h2>
+            <label class="field-row">
+              <span>Spacing</span>
+              <span class="field-value"><input id="brush-treespacing" type="range" min="4" max="30" step="1" value="12" /> <output id="out-treespacing">12 m</output></span>
+            </label>
+          </section>
+
+          <section class="panel-section" id="inspector-body" hidden>
+            <h2 class="panel-title" id="inspector-title">Building</h2>
+            <div id="inspector-content"></div>
+            <div class="btn-row mt">
+              <button id="btn-inspect-delete" class="btn btn-danger">Delete</button>
+              <button id="btn-inspect-close" class="btn">Close</button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h2 class="panel-title">History</h2>
+            <div class="btn-row">
+              <button id="btn-undo" class="btn" disabled>↶ Undo</button>
+              <button id="btn-redo" class="btn" disabled>↷ Redo</button>
+            </div>
+          </section>
+
+          <section class="panel-section">
+            <h2 class="panel-title">Shortcuts</h2>
+            <ul class="help-list">
+              <li><kbd>1–6</kbd> switch tools</li>
+              <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo</li>
+              <li><kbd>Del</kbd> delete selection</li>
+              <li><kbd>Esc</kbd> cancel road / deselect</li>
+              <li><kbd>N</kbd> day-night toggle</li>
+              <li>Drag orbit · wheel zoom · right-drag pan</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="statusbar">
+        <span id="status-message">Ready.</span>
+        <span class="statusbar-right">
+          <span id="status-cars">0 cars</span>
+          <span class="dot">·</span>
+          <span>City Online — reconstruction pipeline runs 100% in your browser</span>
+        </span>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
