@@ -18,10 +18,15 @@ import { MonitorCards } from './ui/MonitorCards.js';
 import { onWorkspaceEvent } from './events.js';
 import { seedRandom } from './random.js';
 import { createDemoTimeline, DEMO_DURATION } from './demo_timeline.js';
+import { applyTheme, attachThemeSelect, getStoredTheme } from './theme.js';
 
 const searchParams = new URLSearchParams(window.location.search);
 const captureMode = searchParams.get('capture') === '1';
 const captureSeed = Number(searchParams.get('seed')) || 20260601;
+// Embed mode (?embed=1): presentation tuned for full-page iframes — decorative
+// overlays are hidden, the camera frames the arm as the hero, and the clean
+// default card layout is forced without touching the host origin's storage.
+const embedMode = searchParams.get('embed') === '1';
 
 const STATE_CLASSES = ['is-starting', 'is-ready', 'has-error'];
 
@@ -46,6 +51,10 @@ function setEngineStatus(state, label) {
 async function main() {
   const container = document.querySelector('#scene-container');
   const fpsValue = document.querySelector('#fps-value');
+
+  // Apply the saved (or ?theme=) palette before the scene exists to avoid a
+  // flash of the default theme; the scene side is re-applied once wired up.
+  applyTheme(getStoredTheme(), { persist: false });
 
   const scene = createScene();
   const robot = createRobotArm(scene);
@@ -77,6 +86,21 @@ async function main() {
   };
   window.RobotArmSimulator = window.RobotArmSimulator || {};
   window.RobotArmSimulator.runtime = runtime;
+
+  // Populate the topbar dropdown and apply the theme to the 3D scene.
+  attachThemeSelect(runtime);
+
+  if (embedMode) {
+    document.body.classList.add('embed-mode');
+    // Hero framing: closer than the default wide shot, arm centered.
+    camera.position.set(5.6, 3.9, 6.4);
+    controls.target.set(1.4, 1.8, 0);
+    controls.update();
+    // Force the clean default layout (robot control + status only) and keep
+    // the host origin's saved layout untouched.
+    runtime.workspaceManager.cardManager.saveSoon = () => {};
+    runtime.workspaceManager.cardManager.layoutManager.apply('default', { save: false });
+  }
 
   window.addEventListener('pagehide', () => {
     jointController.dispose();

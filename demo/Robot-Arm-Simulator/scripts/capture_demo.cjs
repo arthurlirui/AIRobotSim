@@ -18,10 +18,14 @@ const puppeteer = require('puppeteer');
 const ROOT = resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const mode = args.includes('--shots') ? 'shots' : 'video';
-const totalSec = Number(args.find((a) => !a.startsWith('--') && !Number.isNaN(Number(a)))) || 40;
-const fps = Number(args[args.findIndex((a) => !a.startsWith('--') && !Number.isNaN(Number(a))) + 1]) || 24;
+const themeIndex = args.indexOf('--theme');
+const theme = themeIndex >= 0 ? args[themeIndex + 1] : null;
+const numericArgs = args.filter((a, i) => !a.startsWith('--') && i !== themeIndex + 1);
+const totalSec = Number(numericArgs[0]) || 40;
+const fps = Number(numericArgs[1]) || 24;
+const suffix = theme ? `-${theme}` : '';
 const PORT = 8123;
-const URL = `http://127.0.0.1:${PORT}/?capture=1`;
+const URL = `http://127.0.0.1:${PORT}/?capture=1${theme ? `&theme=${theme}` : ''}`;
 
 // [output name, timeline time, learning step or null]
 const SHOTS = [
@@ -75,8 +79,8 @@ async function waitForReady(page) {
           await page.evaluate((step) => window.__showLearning(step), learningStep);
           await page.evaluate((tt) => window.__setTime(tt + 0.05), t);
         }
-        await page.screenshot({ path: resolve(outDir, `${name}.png`), type: 'png' });
-        console.log(`[shot] ${name}.png @ t=${t}s`);
+        await page.screenshot({ path: resolve(outDir, `${name}${suffix}.png`), type: 'png' });
+        console.log(`[shot] ${name}${suffix}.png @ t=${t}s`);
       }
       // Poster for the project site: mid pick-and-place frame.
       mkdirSync(resolve(ROOT, 'output_demos'), { recursive: true });
