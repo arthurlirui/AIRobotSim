@@ -1,16 +1,21 @@
-import { getMetadata } from "@/lib/content";
+"use client";
+
+import { getMetadata, pick } from "@/lib/content";
+import { useI18n } from "@/lib/i18n";
 import { GithubIcon } from "@/components/icons";
 
-const SECTION_LINKS = [
-  { href: "#how", label: "工作原理" },
-  { href: "#features", label: "核心能力" },
-  { href: "#videos", label: "演示视频" },
-  { href: "#pipeline", label: "技术架构" },
-  { href: "#faq", label: "常见问题" },
-];
-
 export default function Footer() {
+  const { lang, t } = useI18n();
   const meta = getMetadata();
+
+  const SECTION_LINKS = [
+    { href: "#how", label: t.nav.how },
+    { href: "#features", label: t.nav.features },
+    { href: "#videos", label: t.nav.videos },
+    { href: "#pipeline", label: t.nav.pipeline },
+    { href: "#faq", label: t.nav.faq },
+  ];
+
   return (
     <footer className="border-t border-white/5 py-14">
       <div className="mx-auto max-w-6xl px-6">
@@ -26,12 +31,12 @@ export default function Footer() {
               </span>
             </div>
             <p className="mt-4 max-w-sm text-sm leading-6 text-zinc-500">
-              {meta.description}
+              {pick(meta, "description", lang)}
             </p>
           </div>
 
           <div>
-            <h4 className="font-mono text-xs tracking-widest text-zinc-500">产品区块</h4>
+            <h4 className="font-mono text-xs tracking-widest text-zinc-500">{t.footer.product}</h4>
             <ul className="mt-4 flex flex-col gap-2.5">
               {SECTION_LINKS.map((l) => (
                 <li key={l.href}>
@@ -47,7 +52,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="font-mono text-xs tracking-widest text-zinc-500">资源</h4>
+            <h4 className="font-mono text-xs tracking-widest text-zinc-500">{t.footer.resources}</h4>
             <ul className="mt-4 flex flex-col gap-2.5">
               <li>
                 <a
@@ -57,7 +62,7 @@ export default function Footer() {
                   className="flex items-center gap-2 text-sm text-zinc-400 transition-colors hover:text-white"
                 >
                   <GithubIcon className="h-4 w-4" />
-                  GitHub 仓库
+                  {t.footer.githubRepo}
                 </a>
               </li>
               <li>
@@ -67,7 +72,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="text-sm text-zinc-400 transition-colors hover:text-white"
                 >
-                  问题反馈
+                  {t.footer.issues}
                 </a>
               </li>
               <li>
@@ -77,12 +82,12 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="text-sm text-zinc-400 transition-colors hover:text-white"
                 >
-                  版本发布
+                  {t.footer.releases}
                 </a>
               </li>
               <li>
                 <a href="#demo" className="text-sm text-zinc-400 transition-colors hover:text-white">
-                  在线体验
+                  {t.footer.liveDemo}
                 </a>
               </li>
             </ul>
@@ -91,7 +96,7 @@ export default function Footer() {
 
         {/* 底栏 */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/5 pt-6 text-xs text-zinc-600 sm:flex-row">
-          <span>© 2026 {meta.name} · 腾讯云托管</span>
+          <span>© 2026 {meta.name} · {t.footer.hosted}</span>
           <a
             href="https://beian.miit.gov.cn/"
             target="_blank"
@@ -99,7 +104,7 @@ export default function Footer() {
             className="transition-colors hover:text-zinc-400"
           >
             {/* 上线后替换为实际 ICP 备案号 */}
-            ICP 备案号待填写
+            {t.footer.icp}
           </a>
         </div>
       </div>

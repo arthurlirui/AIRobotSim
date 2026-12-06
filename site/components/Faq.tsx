@@ -4,10 +4,12 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, MessageSquareQuote } from "lucide-react";
 import type { FaqItem } from "@/lib/content";
-import { getMetadata } from "@/lib/content";
+import { getMetadata, pick } from "@/lib/content";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export default function Faq({ faqs }: { faqs: FaqItem[] }) {
+  const { lang, t } = useI18n();
   const [open, setOpen] = useState<number | null>(0);
   const github = getMetadata().links.github;
 
@@ -22,15 +24,13 @@ export default function Faq({ faqs }: { faqs: FaqItem[] }) {
           className="mb-16 max-w-2xl"
         >
           <p className="mb-3 font-mono text-xs tracking-widest text-cyan-400">
-            06 / 常见问题
+            {t.faq.kicker}
           </p>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            想清楚了
-            <span className="text-gradient">再上手</span>
+            {t.faq.titleA}
+            <span className="text-gradient">{t.faq.titleB}</span>
           </h2>
-          <p className="mt-4 text-zinc-400">
-            硬件门槛、部署方式、与 CARLA 的关系 —— 直接回答，不绕弯子。
-          </p>
+          <p className="mt-4 text-zinc-400">{t.faq.lead}</p>
         </motion.div>
 
         <div className="flex flex-col gap-3">
@@ -59,7 +59,7 @@ export default function Faq({ faqs }: { faqs: FaqItem[] }) {
                       isOpen ? "text-white" : "text-zinc-300"
                     )}
                   >
-                    {f.q}
+                    {pick(f, "q", lang)}
                   </span>
                   <ChevronDown
                     className={cn(
@@ -78,7 +78,9 @@ export default function Faq({ faqs }: { faqs: FaqItem[] }) {
                       transition={{ duration: 0.3 }}
                       className="overflow-hidden"
                     >
-                      <p className="px-6 pb-5 text-sm leading-7 text-zinc-400">{f.a}</p>
+                      <p className="px-6 pb-5 text-sm leading-7 text-zinc-400">
+                        {pick(f, "a", lang)}
+                      </p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -97,19 +99,17 @@ export default function Faq({ faqs }: { faqs: FaqItem[] }) {
         >
           <MessageSquareQuote className="h-6 w-6 text-cyan-300" />
           <h3 className="text-xl font-bold sm:text-2xl">
-            没找到答案？
-            <span className="text-gradient"> 直接来问</span>
+            {t.faq.ctaTitleA}
+            <span className="text-gradient">{t.faq.ctaTitleB}</span>
           </h3>
-          <p className="max-w-md text-sm leading-6 text-zinc-400">
-            在 GitHub Issues 提出你的问题 —— 如果答案是文档缺了一块，我们会补上。
-          </p>
+          <p className="max-w-md text-sm leading-6 text-zinc-400">{t.faq.ctaLead}</p>
           <a
             href={`${github}/issues`}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 px-7 py-3 text-sm font-semibold text-black transition-transform hover:scale-105"
           >
-            提交 Issue
+            {t.faq.ctaButton}
           </a>
         </motion.div>
       </div>

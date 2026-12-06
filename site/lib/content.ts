@@ -3,6 +3,12 @@ import demosJson from "@/content/demos.json";
 import metadataJson from "@/content/metadata.json";
 import faqsJson from "@/content/faq.json";
 
+/**
+ * 内容数据双语约定：中文字段为原始键（title / description / ...），
+ * 英文以 `<field>_en` 成对存在；英文缺失时回退中文。
+ * UI 字符串（非内容数据）见 lib/strings.ts。
+ */
+
 export interface VideoItem {
   id: string;
   category: string;
@@ -15,6 +21,12 @@ export interface VideoItem {
   duration: number;
   featured?: boolean;
   engine: string;
+  category_en?: string;
+  title_en?: string;
+  subtitle_en?: string;
+  description_en?: string;
+  tags_en?: string[];
+  engine_en?: string;
 }
 
 export interface DemoItem {
@@ -23,16 +35,25 @@ export interface DemoItem {
   description: string;
   src: string;
   tags: string[];
+  /** 海报图：矩阵小窗口加载实时 iframe 前的静态占位（缺省为渐变占位） */
+  poster?: string;
   /** 操作提示，显示在右上角胶囊标签（缺省为通用视角提示） */
   hint?: string;
   /** iframe 下方的说明文字 */
   footnote?: string;
+  title_en?: string;
+  description_en?: string;
+  hint_en?: string;
+  footnote_en?: string;
+  tags_en?: string[];
 }
 
 export interface FaqItem {
   id: string;
   q: string;
   a: string;
+  q_en?: string;
+  a_en?: string;
 }
 
 export interface SiteMetadata {
@@ -40,9 +61,28 @@ export interface SiteMetadata {
   version: string;
   tagline: string;
   description: string;
-  stats: { label: string; value: string }[];
+  stats: { label: string; value: string; label_en?: string; value_en?: string }[];
   links: { github: string };
-  announcement?: { text: string; href: string };
+  announcement?: { text: string; href: string; text_en?: string };
+  tagline_en?: string;
+  description_en?: string;
+}
+
+export type Lang = "en" | "zh";
+
+/** 按语言取内容字段：en 缺失时回退中文原始值（字段值均为 string 或 string[]） */
+export function pick<T extends object>(
+  obj: T,
+  field: string,
+  lang: Lang
+): string | string[] {
+  // 接口类型无索引签名，经 unknown 转换后按字段名动态取值
+  const record = obj as unknown as Record<string, unknown>;
+  if (lang === "en") {
+    const enVal = record[`${field}_en`];
+    if (enVal !== undefined && enVal !== null && enVal !== "") return enVal as string | string[];
+  }
+  return record[field] as string | string[];
 }
 
 export function getVideos(): VideoItem[] {

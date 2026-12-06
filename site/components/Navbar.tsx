@@ -3,20 +3,56 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const LINKS = [
-  { href: "#how", label: "工作原理" },
-  { href: "#features", label: "核心能力" },
-  { href: "#videos", label: "演示视频" },
-  { href: "#demo", label: "在线体验" },
-  { href: "#pipeline", label: "技术架构" },
-  { href: "#faq", label: "常见问题" },
-];
+function LangToggle() {
+  const { lang, setLang, t } = useI18n();
+  return (
+    <button
+      onClick={() => setLang(lang === "en" ? "zh" : "en")}
+      aria-label={t.nav.switchLang}
+      title={t.nav.switchLang}
+      className="glass flex shrink-0 items-center rounded-full p-0.5 font-mono text-[11px] leading-none"
+    >
+      <span
+        className={cn(
+          "rounded-full px-2 py-1 transition-colors",
+          lang === "en"
+            ? "bg-gradient-to-r from-cyan-400 to-violet-500 font-semibold text-black"
+            : "text-zinc-400"
+        )}
+      >
+        EN
+      </span>
+      <span
+        className={cn(
+          "rounded-full px-2 py-1 transition-colors",
+          lang === "zh"
+            ? "bg-gradient-to-r from-cyan-400 to-violet-500 font-semibold text-black"
+            : "text-zinc-400"
+        )}
+      >
+        中文
+      </span>
+    </button>
+  );
+}
 
 export default function Navbar() {
+  const { t } = useI18n();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+
+  const LINKS = [
+    { href: "#how", label: t.nav.how },
+    { href: "#features", label: t.nav.features },
+    { href: "#videos", label: t.nav.videos },
+    { href: "#demo", label: t.nav.demo },
+    { href: "/demo/robot-arm", label: t.nav.robotArm },
+    { href: "#pipeline", label: t.nav.pipeline },
+    { href: "#faq", label: t.nav.faq },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -57,6 +93,7 @@ export default function Navbar() {
               {l.label}
             </a>
           ))}
+          <LangToggle />
           <a
             href="https://github.com/arthurlirui/AIRobotSim"
             target="_blank"
@@ -68,13 +105,17 @@ export default function Navbar() {
           </a>
         </div>
 
-        <button
-          className="text-zinc-300 lg:hidden"
-          onClick={() => setOpen(!open)}
-          aria-label="菜单"
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* 移动端：语言切换常驻，汉堡菜单收纳链接 */}
+        <div className="flex items-center gap-3 lg:hidden">
+          <LangToggle />
+          <button
+            className="text-zinc-300"
+            onClick={() => setOpen(!open)}
+            aria-label={t.nav.menu}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </nav>
 
       {open && (

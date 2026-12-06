@@ -5,15 +5,16 @@ import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import { LangProvider } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "AIRobotSim — 城市级具身智能仿真平台",
+  title: "AIRobotSim — City-scale Embodied Intelligence Simulation Platform",
   description:
-    "以 3D Gaussian Splatting 高保真重建为空间底座、真实 URDF 机器人为行为主体、物理级传感器与通信模型为感知通道的城市级数字孪生与多机器人集群仿真平台。",
+    "A city-scale digital twin and multi-robot swarm simulation platform built on a 3D Gaussian Splatting spatial foundation, real URDF robots, and physics-grade sensor and communication models.",
   openGraph: {
-    title: "AIRobotSim — 城市级具身智能仿真平台",
+    title: "AIRobotSim — City-scale Embodied Intelligence Simulation Platform",
     description:
-      "高保真城市数字孪生 × 多机器人集群协同 × 物理级感知与通信仿真",
+      "High-fidelity city digital twins × multi-robot swarm coordination × physics-grade sensing & communication simulation",
     type: "website",
   },
 };
@@ -21,15 +22,17 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="zh-CN"
+      lang="en"
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <SmoothScroll>
-          <Navbar />
-          {children}
-          <Footer />
-        </SmoothScroll>
+        <LangProvider>
+          <SmoothScroll>
+            <Navbar />
+            {children}
+            <Footer />
+          </SmoothScroll>
+        </LangProvider>
       </body>
     </html>
   );

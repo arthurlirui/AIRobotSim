@@ -42,9 +42,13 @@ npm run dev       # http://localhost:3000
 | `threejs_city_demo.html` + `vendor/` | `examples/demos/make_threejs_city_demo.py` 生成 | 程序化城市数字孪生，城市 JSON 内嵌、自包含 |
 | `robot-arm-simulator/` | 拷贝自 `demo/Robot-Arm-Simulator` | 六轴机械臂仿真（ES 模块 + 自带 `vendor/` Three.js），静态文件直接可跑 |
 | `chemlab/` | `chemlab/` 经 Vite 构建（`--base=./`） | 3D 虚拟化学实验室；需要 npm，可 `--skip-chemlab` 跳过 |
+| `smart-factory/` | 拷贝自 `demo/Smart-Factory` | InstancedMesh vs 逐 Mesh 渲染对比（vendored Three.js，无需构建） |
+| `smart-factory-twin/` | 拷贝自 `demo/Smart-Factory-Advanced` | 双六轴机械臂数字孪生产线（vendored Three.js，无需构建） |
 
-demo 清单与文案在 `content/demos.json`（`lib/content.ts` 的 `DemoItem` 含可选 `hint` / `footnote` 字段）；
-`components/LiveDemo.tsx` 按标签页切换，iframe 以 `key` 重挂载避免多个 WebGL 上下文并存。
+demo 清单与文案在 `content/demos.json`（`lib/content.ts` 的 `DemoItem` 含可选 `poster` / `hint` / `footnote` 字段）；
+`components/DemoMatrix.tsx` 把全部 demo 部署成主页上的实时小窗口矩阵：小窗口进入视口才挂载 iframe
+（IntersectionObserver 懒加载），点击任意小窗口弹出全屏沉浸弹层（弹层打开时小窗口 iframe 卸载，
+把 GPU 让给弹层；iframe 以 `key` 重挂载避免多个 WebGL 上下文并存）。
 
 ## 结构
 
@@ -53,19 +57,32 @@ app/                    页面与 API routes
 components/             公告条 / Hero(R3F 城市) / HowItWorks / Features / DemoWall /
                         LiveDemo / Pipeline / Faq / Navbar / Footer …
 content/*.json          站点内容数据（视频、demo、FAQ、元数据，改文案不用动代码）
-lib/content.ts          内容数据访问层（类型 + getter）
+lib/content.ts          内容数据访问层（类型 + getter + 双语 pick）
+lib/strings.ts          全站 UI 中英文字典（en / zh 结构一致，类型约束）
+lib/i18n.tsx            语言上下文（默认 en，localStorage 持久化，<html lang> 同步）
 scripts/prepare_*.py    媒体资产生成脚本
 scripts/screenshot_check.mjs + verify_shots.py   无头浏览器回归验证
 nginx/                  反代配置（HTTPS 段已注释备用）
 ```
 
+## 双语（中 / 英）
+
+**默认语言为英语**（开发、部署、SEO metadata 均为 en），顶栏 `EN / 中文` 胶囊按钮切换，
+选择持久化在 `localStorage`（`airobotsim.lang`）并同步 `<html lang>`；SSR 恒按 en 输出，
+挂载后应用已存偏好，避免水合不匹配。文案分两层维护：
+
+- **UI 字符串**（区块标题、步骤说明、面板日志等）：`lib/strings.ts`，`en` / `zh`
+  两个对象结构由 TypeScript 严格对齐，改文案或加字段时两边都要补。
+- **内容数据**（视频、demo、FAQ、站点元数据）：`content/*.json` 中以 `<field>`（中文）
+  + `<field>_en`（英文）成对维护，渲染经 `pick(obj, field, lang)`，英文缺失自动回退中文。
+
 ## 内容更新
 
-- **视频**：编辑 `content/videos.json`（文案、标签、`category` 分类、时长），新视频加入
-  `scripts/prepare_videos.py` 的 `VIDEOS` 列表后重新运行。
+- **视频**：编辑 `content/videos.json`（文案、标签、`category` 分类、时长；英文对应
+  `*_en` 字段），新视频加入 `scripts/prepare_videos.py` 的 `VIDEOS` 列表后重新运行。
 - **FAQ / 公告 / 统计数字 / GitHub 链接**：`content/faq.json`、`content/metadata.json`。
-- **区块顺序与编号**：`app/page.tsx` + 各组件内的 `0X / 标题` 小标。
-- **ICP 备案号**：`components/Footer.tsx` 占位，备案下来后替换。
+- **区块顺序与编号**：`app/page.tsx` + `lib/strings.ts` 各区块的 `kicker` 小标。
+- **ICP 备案号**：`lib/strings.ts` 中 `footer.icp` 占位，备案下来后替换。
 
 ## 腾讯云部署（CVM Ubuntu）
 

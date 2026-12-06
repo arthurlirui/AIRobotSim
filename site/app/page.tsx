@@ -3,7 +3,7 @@ import Hero from "@/components/Hero";
 import HowItWorks from "@/components/HowItWorks";
 import Features from "@/components/Features";
 import DemoWall from "@/components/DemoWall";
-import LiveDemo from "@/components/LiveDemo";
+import DemoMatrix from "@/components/DemoMatrix";
 import Pipeline from "@/components/Pipeline";
 import Faq from "@/components/Faq";
 import { getDemos, getFaqs, getVideos } from "@/lib/content";
@@ -20,7 +20,7 @@ export default function Home() {
       <HowItWorks />
       <Features />
       <DemoWall videos={videos} />
-      <LiveDemo demos={demos} />
+      <DemoMatrix demos={demos} />
       <Pipeline />
       <Faq faqs={faqs} />
     </main>

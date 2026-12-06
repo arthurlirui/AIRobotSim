@@ -3,32 +3,44 @@
     {
       "id": "hardware",
       "q": "运行 AIRobotSim 需要什么硬件？",
-      "a": "按需降级，没有硬性门槛。轻量路径（原生内核 + Three.js 前端）在普通 CPU 上即可运行；3DGS 渲染与 CARLA 重型引擎建议配备独立 GPU。传感器与通信仿真负载可逐项开关，先跑通流程，再逐步提高保真度。"
+      "q_en": "What hardware do I need to run AIRobotSim?",
+      "a": "按需降级，没有硬性门槛。轻量路径（原生内核 + Three.js 前端）在普通 CPU 上即可运行；3DGS 渲染与 CARLA 重型引擎建议配备独立 GPU。传感器与通信仿真负载可逐项开关，先跑通流程，再逐步提高保真度。",
+      "a_en": "Degrade as needed — there is no hard requirement. The lightweight path (native kernel + Three.js frontend) runs on an ordinary CPU; a discrete GPU is recommended for 3DGS rendering and the CARLA heavyweight engine. Sensor and communication workloads can be toggled individually — get the pipeline running first, then raise fidelity step by step."
     },
     {
       "id": "docker",
       "q": "如何本地部署与自托管？",
-      "a": "本站与演示控制台随仓库提供 Docker 配置：site/ 目录下执行 docker compose up 即可经 nginx 反代拉起完整服务。仿真内核为 Python 工程，按仓库 README 的依赖说明安装后可直接运行。"
+      "q_en": "How do I deploy and self-host locally?",
+      "a": "本站与演示控制台随仓库提供 Docker 配置：site/ 目录下执行 docker compose up 即可经 nginx 反代拉起完整服务。仿真内核为 Python 工程，按仓库 README 的依赖说明安装后可直接运行。",
+      "a_en": "This site and the demo console ship with Docker configs in the repo: run docker compose up in the site/ directory to bring up the full stack behind an nginx reverse proxy. The simulation kernel is a Python project — install the dependencies per the repo README and run it directly."
     },
     {
       "id": "carla",
       "q": "平台与 CARLA 是什么关系？",
-      "a": "CARLA 是可选的重型引擎之一，不是前置依赖。AIRobotSim 以数据契约（JSON 动画数据 / WebSocket 帧流）解耦仿真与渲染：同一套编排既可驱动 CARLA 高保真实验，也可驱动原生内核 + Three.js 轻量路径，两端独立演进、优雅降级。"
+      "q_en": "How does the platform relate to CARLA?",
+      "a": "CARLA 是可选的重型引擎之一，不是前置依赖。AIRobotSim 以数据契约（JSON 动画数据 / WebSocket 帧流）解耦仿真与渲染：同一套编排既可驱动 CARLA 高保真实验，也可驱动原生内核 + Three.js 轻量路径，两端独立演进、优雅降级。",
+      "a_en": "CARLA is one optional heavyweight engine, not a prerequisite. AIRobotSim decouples simulation from rendering via data contracts (JSON animation data / WebSocket frame streams): the same orchestration drives high-fidelity CARLA experiments or the lightweight native kernel + Three.js path — both ends evolve independently with graceful degradation."
     },
     {
       "id": "videos",
       "q": "演示视频是如何生成的？",
-      "a": "全部由仿真管线自动录制：场景生成 → 逐帧截屏 → 合成视频，HUD 上的链路质量、传感器读数、任务状态等指标均为运行时真实计算，而非美术后期绘制。每个视频对应仓库中一个可复现实验。"
+      "q_en": "How are the demo videos produced?",
+      "a": "全部由仿真管线自动录制：场景生成 → 逐帧截屏 → 合成视频，HUD 上的链路质量、传感器读数、任务状态等指标均为运行时真实计算，而非美术后期绘制。每个视频对应仓库中一个可复现实验。",
+      "a_en": "All are recorded automatically by the simulation pipeline: scene generation → frame-by-frame capture → video composition. On-screen HUD metrics — link quality, sensor readings, task state — are computed live at runtime, not drawn in post-production. Every video maps to a reproducible experiment in the repo."
     },
     {
       "id": "license",
       "q": "使用什么开源协议？",
-      "a": "以仓库根目录的 LICENSE 文件为准。引用或二次开发时请保留来源标注，商用前建议先确认协议条款与依赖组件（CARLA、Three.js 等）的各自许可。"
+      "q_en": "Which open-source license applies?",
+      "a": "以仓库根目录的 LICENSE 文件为准。引用或二次开发时请保留来源标注，商用前建议先确认协议条款与依赖组件（CARLA、Three.js 等）的各自许可。",
+      "a_en": "The LICENSE file at the repo root is authoritative. Keep attribution when citing or building on the project, and before commercial use, review the license terms and those of dependencies (CARLA, Three.js, etc.)."
     },
     {
       "id": "contribute",
       "q": "如何参与贡献？",
-      "a": "欢迎通过 GitHub Issues 提交问题与需求，或直接发起 Pull Request。技能系统（M1–M6）沉淀了平台的可复用操作，新贡献可遵循相同的技能封装模式；演示与城市生成脚本也是很好的入门切入点。"
+      "q_en": "How can I contribute?",
+      "a": "欢迎通过 GitHub Issues 提交问题与需求，或直接发起 Pull Request。技能系统（M1–M6）沉淀了平台的可复用操作，新贡献可遵循相同的技能封装模式；演示与城市生成脚本也是很好的入门切入点。",
+      "a_en": "Open issues or pull requests on GitHub. The skill system (M1–M6) consolidates reusable operations — new contributions can follow the same skill-encapsulation pattern; the demo and city-generation scripts are also good entry points."
     }
   ]
 }
