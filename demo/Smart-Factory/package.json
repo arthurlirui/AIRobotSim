@@ -1,0 +1,17 @@
+{
+  "name": "smart-factory",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Three.js smart factory visualization with a live InstancedMesh vs individual-mesh rendering comparison",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node scripts/smoke_test.cjs",
+    "vendor": "node scripts/prepare_vendor.mjs",
+    "postinstall": "node scripts/prepare_vendor.mjs"
+  },
+  "dependencies": {
+    "three": "0.186.0"
+  }
+}

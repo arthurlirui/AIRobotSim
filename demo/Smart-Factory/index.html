@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070b12" />
+    <meta
+      name="description"
+      content="Smart Factory — a Three.js 3D visualization demo comparing InstancedMesh and individual-mesh rendering performance."
+    />
+    <title>Smart Factory · Three.js Visualization</title>
+    <link rel="stylesheet" href="./css/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+    <script>
+      window.addEventListener("error", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent =
+          "Failed to load: " +
+          (e.message || "unknown error") +
+          ". Start the local server with `npm run dev`, then open http://127.0.0.1:5173/";
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = "Runtime error: " + ((e.reason && e.reason.message) || e.reason || "unknown");
+      });
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="boot-error" class="hud boot-error" hidden></div>
+    <noscript>
+      <p style="color: #fff; padding: 20px">JavaScript is required to run the 3D scene.</p>
+    </noscript>
+
+    <header class="hud top-left">
+      <h1>Smart Factory · 3D Visualization</h1>
+      <p class="sub">InstancedMesh rendering performance comparison</p>
+      <ul class="meta">
+        <li><span>Stack</span>Three.js / WebGL</li>
+        <li><span>Focus</span>Instanced rendering · Particle flow · Orbit camera</li>
+      </ul>
+    </header>
+
+    <aside class="hud top-right">
+      <div class="panel">
+        <div class="row">
+          <span>Render mode</span>
+          <div class="btns">
+            <button id="btn-instanced" class="active" type="button">InstancedMesh</button>
+            <button id="btn-meshes" type="button">Individual meshes</button>
+          </div>
+        </div>
+        <div class="row">
+          <span>Instances</span>
+          <input id="count" type="range" min="200" max="5000" step="100" value="1200" />
+          <strong id="count-label">1200</strong>
+        </div>
+        <div class="row">
+          <span>Speed</span>
+          <input id="speed" type="range" min="0" max="200" step="1" value="80" />
+        </div>
+        <div class="row">
+          <span>Particles</span>
+          <button id="btn-particles" class="active" type="button">On</button>
+        </div>
+        <div class="row stats">
+          <div><span>FPS</span><strong id="fps">--</strong></div>
+          <div><span>Draw calls</span><strong id="calls">--</strong></div>
+          <div><span>Triangles</span><strong id="tris">--</strong></div>
+        </div>
+        <p class="tip">Left-drag orbit · Right-drag pan · Scroll zoom</p>
+      </div>
+    </aside>
+
+    <footer class="hud bottom-left">
+      <p>
+        Switch between individual meshes and InstancedMesh to compare draw calls and FPS for the same
+        scene — a hands-on look at render-level optimization.
+      </p>
+    </footer>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
