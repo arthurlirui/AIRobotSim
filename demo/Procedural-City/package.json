@@ -1,0 +1,12 @@
+{
+  "name": "procedural-city",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Procedural City demo: seed-driven towns and cities (street networks, blocks, lane markings, buildings) generated in the browser. Built on the citygen library (MIT) + Three.js, bilingual EN/中文 UI",
+  "author": "AIRobotSim Contributors",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs"
+  }
+}

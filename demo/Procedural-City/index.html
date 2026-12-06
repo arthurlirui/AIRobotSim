@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta
+      name="description"
+      content="Procedural City — seed-driven towns and cities generated in the browser: street networks, blocks, lane markings and buildings. Powered by citygen + Three.js."
+    />
+    <title>Procedural City · 程序化城市生成器</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script>
+      // Surface load failures early (opened via file:// or a missing vendor file).
+      window.addEventListener("error", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent =
+          "Failed to load: " +
+          (e.message || "unknown error") +
+          ". Start the local server with `npm run dev`, then open http://127.0.0.1:8000/";
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = "Runtime error: " + ((e.reason && e.reason.message) || e.reason || "unknown");
+      });
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/",
+          "citygen": "./vendor/citygen/citygen.esm.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="scene-container"></div>
+
+    <header class="topbar" id="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M6 26V12l7-4v18M13 26V8l9 5v13M22 26V13l4-2v15" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M3 26h26" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <strong data-i18n="app.title">Procedural City</strong>
+          <span data-i18n="app.subtitle">SEED-DRIVEN TOWN GENERATOR</span>
+        </div>
+      </div>
+
+      <nav class="view-bar" aria-label="Camera presets">
+        <span class="view-label" data-i18n="ui.view">VIEW</span>
+        <button class="view-btn" data-view="top" data-i18n="view.top">Top</button>
+        <button class="view-btn is-active" data-view="angle" data-i18n="view.angle">Angle</button>
+        <button class="view-btn" data-view="street" data-i18n="view.street">Street</button>
+        <button class="view-btn" data-view="hero" data-i18n="view.hero">Hero</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btn-regenerate" class="action-btn is-primary" title="Ctrl/Cmd + Enter">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M16 6.5A7 7 0 1 0 17 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M16.5 2.5v4h-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span data-i18n="ui.regenerate">Regenerate</span>
+        </button>
+        <button id="btn-lang" class="action-btn" aria-label="Switch language">中文</button>
+        <button id="btn-panel" class="action-btn" aria-label="Toggle settings panel">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5h14M3 10h14M3 15h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <aside class="settings-panel" id="settings-panel" aria-label="City settings">
+      <section class="panel-group">
+        <h2 data-i18n="panel.town">Town</h2>
+        <label class="field">
+          <span data-i18n="setting.character">Character</span>
+          <select id="setting-character"></select>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.seed">Seed</span>
+          <span class="seed-row">
+            <input id="setting-seed" type="number" min="1" max="9999" step="1" value="1" />
+            <button id="btn-dice" class="mini-btn" data-i18n-title="setting.randomSeed" title="Random seed">🎲</button>
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.angle">Main street angle</span>
+          <span class="slider-row">
+            <input id="setting-angle" type="range" min="-90" max="90" step="1" value="0" />
+            <output id="out-angle">0°</output>
+          </span>
+        </label>
+        <label class="field">
+          <span class="check-row">
+            <input id="setting-crossStreet" type="checkbox" checked />
+            <span data-i18n="setting.crossStreet">Cross street</span>
+          </span>
+        </label>
+      </section>
+
+      <section class="panel-group">
+        <h2 data-i18n="panel.layout">Layout</h2>
+        <label class="field">
+          <span data-i18n="setting.width">Area width</span>
+          <span class="slider-row">
+            <input id="setting-width" type="range" min="260" max="900" step="20" value="520" />
+            <output id="out-width">520 m</output>
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.depth">Area depth</span>
+          <span class="slider-row">
+            <input id="setting-depth" type="range" min="220" max="800" step="20" value="420" />
+            <output id="out-depth">420 m</output>
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.block">Block spacing</span>
+          <span class="slider-row">
+            <input id="setting-block" type="range" min="40" max="120" step="2" value="62" />
+            <output id="out-block">62 m</output>
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.irregular">Street irregularity</span>
+          <span class="slider-row">
+            <input id="setting-irregular" type="range" min="0" max="1" step="0.05" value="0.5" />
+            <output id="out-irregular">0.50</output>
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.curvy">Residential curviness</span>
+          <span class="slider-row">
+            <input id="setting-curvy" type="range" min="0" max="1" step="0.05" value="0.5" />
+            <output id="out-curvy">0.50</output>
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.density">Street density</span>
+          <span class="slider-row">
+            <input id="setting-density" type="range" min="0" max="1" step="0.05" value="0.85" />
+            <output id="out-density">0.85</output>
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.culdesacs">Cul-de-sacs</span>
+          <span class="slider-row">
+            <input id="setting-culdesacs" type="range" min="0" max="1" step="0.05" value="0.45" />
+            <output id="out-culdesacs">0.45</output>
+          </span>
+        </label>
+      </section>
+
+      <section class="panel-group">
+        <h2 data-i18n="panel.buildings">Buildings</h2>
+        <label class="field">
+          <span data-i18n="setting.downtown">Downtown reach</span>
+          <span class="slider-row">
+            <input id="setting-downtown" type="range" min="0.1" max="0.9" step="0.02" value="0.42" />
+            <output id="out-downtown">0.42</output>
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.maxHeight">Max height</span>
+          <span class="slider-row">
+            <input id="setting-maxHeight" type="range" min="20" max="160" step="5" value="70" />
+            <output id="out-maxHeight">70 m</output>
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.parks">Parks</span>
+          <span class="slider-row">
+            <input id="setting-parks" type="range" min="0" max="0.6" step="0.02" value="0.1" />
+            <output id="out-parks">0.10</output>
+          </span>
+        </label>
+        <label class="field">
+          <span class="check-row">
+            <input id="setting-trees" type="checkbox" checked />
+            <span data-i18n="setting.trees">Trees</span>
+          </span>
+        </label>
+        <label class="field">
+          <span class="check-row">
+            <input id="setting-crossings" type="checkbox" checked />
+            <span data-i18n="setting.crossings">Zebra crossings</span>
+          </span>
+        </label>
+      </section>
+    </aside>
+
+    <footer class="stats-bar" id="stats-bar">
+      <span class="stats-item"><strong id="stat-streets">0</strong> <span data-i18n="stats.streets">streets</span></span>
+      <span class="stats-item"><strong id="stat-junctions">0</strong> <span data-i18n="stats.junctions">junctions</span></span>
+      <span class="stats-item"><strong id="stat-blocks">0</strong> <span data-i18n="stats.blocks">blocks</span></span>
+      <span class="stats-item"><strong id="stat-buildings">0</strong> <span data-i18n="stats.buildings">buildings</span></span>
+      <span class="stats-item"><strong id="stat-trees">0</strong> <span data-i18n="stats.trees">trees</span></span>
+      <span class="stats-divider"></span>
+      <span class="stats-item"><span data-i18n="stats.generate">generate</span> <strong id="stat-gen-ms">–</strong></span>
+      <span class="stats-item"><span data-i18n="stats.meshes">meshes</span> <strong id="stat-mesh-ms">–</strong></span>
+      <span class="stats-item stats-attrib">citygen (MIT) · Three.js r186</span>
+    </footer>
+
+    <div id="boot-error" class="boot-error" hidden></div>
+    <noscript><p style="color: #fff; padding: 20px">JavaScript is required to run the 3D scene.</p></noscript>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
