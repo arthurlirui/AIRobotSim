@@ -1,0 +1,12 @@
+{
+  "name": "hexapod-playground",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hexapod Playground demo: pose and walk an 18-servo six-legged robot in the browser — inverse kinematics, tripod/ripple gaits and live joint angles. Built on the mithi/hexapod kinematics solvers (Apache-2.0) + Three.js, bilingual EN/中文 UI",
+  "author": "AIRobotSim Contributors",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs"
+  }
+}

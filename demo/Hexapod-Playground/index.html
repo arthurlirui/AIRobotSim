@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta
+      name="description"
+      content="Hexapod Playground — an 18-servo six-legged robot you can pose and walk in the browser: inverse kinematics, gaits and live joint angles. Built on mithi/hexapod solvers + Three.js."
+    />
+    <title>Hexapod Playground · 六足机器人实验台</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script>
+      window.addEventListener("error", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent =
+          "Failed to load: " +
+          (e.message || "unknown error") +
+          ". Start the local server with `npm run dev`, then open http://127.0.0.1:8000/";
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = "Runtime error: " + ((e.reason && e.reason.message) || e.reason || "unknown");
+      });
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="scene-container"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 13v8m0-8-6-6m6 6 6-6M10 7 6 3m16 4 4-4M6 21h20M16 21v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="16" cy="11" r="2.6" fill="currentColor" />
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <strong data-i18n="app.title">Hexapod Playground</strong>
+          <span data-i18n="app.subtitle">18-SERVO LEGGED ROBOT LAB</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Demo mode">
+        <button class="mode-tab is-active" id="tab-ik" role="tab" aria-selected="true" data-i18n="mode.ik">IK Pose</button>
+        <button class="mode-tab" id="tab-gait" role="tab" aria-selected="false" data-i18n="mode.gait">Walking Gaits</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btn-play" class="action-btn is-primary" disabled>
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" id="play-icon">
+            <path d="M5 3.5v13l11-6.5z" />
+          </svg>
+          <span id="play-label" data-i18n="ui.play">Play</span>
+        </button>
+        <button id="btn-reset" class="action-btn" data-i18n="ui.reset">Reset</button>
+        <button id="btn-lang" class="action-btn" aria-label="Switch language">中文</button>
+        <button id="btn-panel" class="action-btn" aria-label="Toggle settings panel">☰</button>
+      </div>
+    </header>
+
+    <aside class="settings-panel" id="settings-panel" aria-label="Hexapod settings">
+      <section class="panel-group" id="group-ik">
+        <h2 data-i18n="panel.ik">Inverse Kinematics Target</h2>
+        <label class="field"><span data-i18n="ik.tx">Shift x (body length ×)</span>
+          <span class="slider-row"><input id="ik-tx" type="range" min="-1" max="1" step="0.01" value="0" /><output id="out-ik-tx">0.00</output></span></label>
+        <label class="field"><span data-i18n="ik.ty">Shift y (body width ×)</span>
+          <span class="slider-row"><input id="ik-ty" type="range" min="-1" max="1" step="0.01" value="0" /><output id="out-ik-ty">0.00</output></span></label>
+        <label class="field"><span data-i18n="ik.tz">Height shift (leg length ×)</span>
+          <span class="slider-row"><input id="ik-tz" type="range" min="-1" max="1" step="0.01" value="0" /><output id="out-ik-tz">0.00</output></span></label>
+        <label class="field"><span data-i18n="ik.rx">Rotate about x (°)</span>
+          <span class="slider-row"><input id="ik-rx" type="range" min="-30" max="30" step="0.5" value="0" /><output id="out-ik-rx">0</output></span></label>
+        <label class="field"><span data-i18n="ik.ry">Rotate about y (°)</span>
+          <span class="slider-row"><input id="ik-ry" type="range" min="-30" max="30" step="0.5" value="0" /><output id="out-ik-ry">0</output></span></label>
+        <label class="field"><span data-i18n="ik.rz">Rotate about z (°)</span>
+          <span class="slider-row"><input id="ik-rz" type="range" min="-60" max="60" step="0.5" value="0" /><output id="out-ik-rz">0</output></span></label>
+        <label class="field"><span data-i18n="ik.hipStance">Hip stance (°)</span>
+          <span class="slider-row"><input id="ik-hipStance" type="range" min="-60" max="60" step="0.5" value="0" /><output id="out-ik-hipStance">0</output></span></label>
+        <label class="field"><span data-i18n="ik.legStance">Leg stance (°)</span>
+          <span class="slider-row"><input id="ik-legStance" type="range" min="-90" max="90" step="0.5" value="0" /><output id="out-ik-legStance">0</output></span></label>
+      </section>
+
+      <section class="panel-group" id="group-gait" hidden>
+        <h2 data-i18n="panel.gait">Gait Parameters</h2>
+        <label class="field"><span data-i18n="gait.gaitType">Gait</span>
+          <select id="gait-type">
+            <option value="tripod" selected data-i18n="gait.tripod">Tripod</option>
+            <option value="ripple" data-i18n="gait.ripple">Ripple</option>
+          </select></label>
+        <label class="field"><span data-i18n="gait.walkMode">Mode</span>
+          <select id="gait-mode">
+            <option value="walking" selected data-i18n="gait.walking">Walking</option>
+            <option value="rotating" data-i18n="gait.rotating">Rotating</option>
+          </select></label>
+        <label class="field"><span data-i18n="gait.hipSwing">Hip swing (°)</span>
+          <span class="slider-row"><input id="gait-hipSwing" type="range" min="10" max="40" step="0.5" value="25" /><output id="out-gait-hipSwing">25</output></span></label>
+        <label class="field"><span data-i18n="gait.liftSwing">Lift swing (°)</span>
+          <span class="slider-row"><input id="gait-liftSwing" type="range" min="10" max="70" step="0.5" value="40" /><output id="out-gait-liftSwing">40</output></span></label>
+        <label class="field"><span data-i18n="gait.stepCount">Steps per cycle</span>
+          <span class="slider-row"><input id="gait-stepCount" type="range" min="3" max="7" step="1" value="5" /><output id="out-gait-stepCount">5</output></span></label>
+        <label class="field"><span data-i18n="gait.speed">Playback speed</span>
+          <span class="slider-row"><input id="gait-speed" type="range" min="1" max="20" step="1" value="8" /><output id="out-gait-speed">8 fps</output></span></label>
+      </section>
+
+      <section class="panel-group">
+        <h2 data-i18n="panel.dimensions">Dimensions</h2>
+        <label class="field"><span data-i18n="dim.front">Body front (mm)</span>
+          <span class="slider-row"><input id="dim-front" type="range" min="40" max="180" step="5" value="100" /><output id="out-dim-front">100</output></span></label>
+        <label class="field"><span data-i18n="dim.side">Body side (mm)</span>
+          <span class="slider-row"><input id="dim-side" type="range" min="40" max="180" step="5" value="100" /><output id="out-dim-side">100</output></span></label>
+        <label class="field"><span data-i18n="dim.coxia">Coxia (mm)</span>
+          <span class="slider-row"><input id="dim-coxia" type="range" min="40" max="180" step="5" value="100" /><output id="out-dim-coxia">100</output></span></label>
+        <label class="field"><span data-i18n="dim.femur">Femur (mm)</span>
+          <span class="slider-row"><input id="dim-femur" type="range" min="40" max="180" step="5" value="100" /><output id="out-dim-femur">100</output></span></label>
+        <label class="field"><span data-i18n="dim.tibia">Tibia (mm)</span>
+          <span class="slider-row"><input id="dim-tibia" type="range" min="40" max="180" step="5" value="100" /><output id="out-dim-tibia">100</output></span></label>
+      </section>
+    </aside>
+
+    <footer class="state-bar">
+      <div class="status-message" id="status-message" role="status" aria-live="polite">—</div>
+      <table class="angle-table" aria-label="Joint angles">
+        <thead>
+          <tr id="angle-head-row"></tr>
+        </thead>
+        <tbody>
+          <tr id="angle-alpha-row"></tr>
+          <tr id="angle-beta-row"></tr>
+          <tr id="angle-gamma-row"></tr>
+        </tbody>
+      </table>
+    </footer>
+
+    <div id="boot-error" class="boot-error" hidden></div>
+    <noscript><p style="color: #fff; padding: 20px">JavaScript is required to run the 3D scene.</p></noscript>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
