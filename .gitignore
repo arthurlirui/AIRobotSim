@@ -5,6 +5,7 @@ __pycache__/
 .pytest_cache/
 
 # Temp research / scratch
+.repos/
 .tmp_research/
 
 # ZCode session data
