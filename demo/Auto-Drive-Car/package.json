@@ -1,0 +1,12 @@
+{
+  "name": "auto-drive-car",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Auto-Drive Car demo: drive a three-sensor car through walled tracks, then hand the wheel to a seven-rule fuzzy controller. Motion model, sensors, tracks and fuzzy rules ported from Jasonnor/Car-Simulator (MIT) to Three.js, bilingual EN/中文 UI",
+  "author": "AIRobotSim Contributors",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs"
+  }
+}

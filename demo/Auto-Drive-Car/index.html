@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta
+      name="description"
+      content="Auto-Drive Car — drive a sensor car through walled tracks in the browser, then hand the wheel to a 7-rule fuzzy controller and watch it drive itself. Based on Jasonnor/Car-Simulator + Three.js."
+    />
+    <title>Auto-Drive Car · 模糊控制自动驾驶小车</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script>
+      window.addEventListener("error", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent =
+          "Failed to load: " +
+          (e.message || "unknown error") +
+          ". Start the local server with `npm run dev`, then open http://127.0.0.1:8000/";
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = "Runtime error: " + ((e.reason && e.reason.message) || e.reason || "unknown");
+      });
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="scene-container"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4 20h24l-3-7a3 3 0 0 0-2.8-2H9.8A3 3 0 0 0 7 13z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <circle cx="10" cy="22" r="2.6" stroke="currentColor" stroke-width="2" />
+            <circle cx="22" cy="22" r="2.6" stroke="currentColor" stroke-width="2" />
+            <path d="M11 14h4m-2-3v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <strong data-i18n="app.title">Auto-Drive Car</strong>
+          <span data-i18n="app.subtitle">FUZZY AUTONOMOUS DRIVING LAB</span>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Driving mode">
+        <button class="mode-tab is-active" id="tab-manual" role="tab" aria-selected="true" data-i18n="mode.manual">Manual</button>
+        <button class="mode-tab" id="tab-fuzzy" role="tab" aria-selected="false" data-i18n="mode.fuzzy">Fuzzy Autopilot</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btn-run" class="action-btn is-primary">
+          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" id="run-icon"><path d="M5 3.5v13l11-6.5z" /></svg>
+          <span id="run-label" data-i18n="ui.start">Start</span>
+        </button>
+        <button id="btn-reset" class="action-btn" data-i18n="ui.reset">Reset</button>
+        <button id="btn-lang" class="action-btn" aria-label="Switch language">中文</button>
+      </div>
+    </header>
+
+    <aside class="settings-panel" aria-label="Car settings">
+      <section class="panel-group">
+        <h2 data-i18n="panel.track">Track</h2>
+        <label class="field">
+          <span data-i18n="setting.map">Map</span>
+          <select id="setting-map">
+            <option value="map1" selected data-i18n="map.map1">Track 1 · S-Curve</option>
+            <option value="map2" data-i18n="map.map2">Track 2 · Corridor</option>
+            <option value="map3" data-i18n="map.map3">Track 3 · Island</option>
+          </select>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.camera">Camera</span>
+          <select id="setting-camera">
+            <option value="third" selected data-i18n="camera.third">Third person</option>
+            <option value="first" data-i18n="camera.first">First person</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="panel-group">
+        <h2 data-i18n="panel.drive">Driving</h2>
+        <label class="field">
+          <span data-i18n="setting.steering">Steering (A / D)</span>
+          <span class="slider-row">
+            <input id="setting-steering" type="range" min="-40" max="40" step="1" value="0" />
+            <output id="out-steering">0°</output>
+          </span>
+        </label>
+        <label class="field">
+          <span data-i18n="setting.speed">Sim speed</span>
+          <span class="slider-row">
+            <input id="setting-speed" type="range" min="20" max="300" step="10" value="100" />
+            <output id="out-speed">100</output>
+          </span>
+        </label>
+      </section>
+
+      <section class="panel-group">
+        <h2 data-i18n="panel.sensors">Sensors</h2>
+        <div class="sensor-readouts">
+          <div class="sensor-item"><span data-i18n="sensor.left">Left 45°</span><strong id="sensor-left">–</strong></div>
+          <div class="sensor-item"><span data-i18n="sensor.center">Center</span><strong id="sensor-center">–</strong></div>
+          <div class="sensor-item"><span data-i18n="sensor.right">Right 45°</span><strong id="sensor-right">–</strong></div>
+        </div>
+        <p class="field-hint" data-i18n="sensor.hint">Three distance rays feed the fuzzy controller's seven rules.</p>
+      </section>
+    </aside>
+
+    <footer class="state-bar">
+      <span class="state-item"><span data-i18n="state.position">Position</span> <strong id="state-pos">(0.00, 0.00)</strong></span>
+      <span class="state-item"><span data-i18n="state.heading">Heading</span> <strong id="state-heading">90.0°</strong></span>
+      <span class="state-item"><span data-i18n="state.wheel">Steering</span> <strong id="state-wheel">0.0°</strong></span>
+      <span class="state-item stats-attrib">fuzzy: 7 rules · discrete COG · Three.js r186</span>
+    </footer>
+
+    <div id="banner-success" class="banner is-success" hidden><span data-i18n="banner.success">🏁 Finish reached — autopilot completed the track!</span></div>
+    <div id="banner-failure" class="banner is-failure" hidden><span data-i18n="banner.failure">💥 Collision — reset (R) and try again</span></div>
+
+    <div id="boot-error" class="boot-error" hidden></div>
+    <noscript><p style="color: #fff; padding: 20px">JavaScript is required to run the 3D scene.</p></noscript>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
