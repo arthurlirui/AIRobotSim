@@ -49,7 +49,6 @@ export default function Navbar() {
     { href: "#features", label: t.nav.features },
     { href: "#videos", label: t.nav.videos },
     { href: "#demo", label: t.nav.demo },
-    { href: "/demo/robot-arm", label: t.nav.robotArm },
     { href: "#pipeline", label: t.nav.pipeline },
     { href: "#faq", label: t.nav.faq },
   ];
