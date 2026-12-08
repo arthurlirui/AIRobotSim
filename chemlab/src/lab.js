@@ -112,7 +112,7 @@ export function buildCentralBench() {
   const pad = makeBox(1.4, 0.008, 1.0, makeStandardMaterial(0x3a4a5a, { roughness: 0.9 }));
   pad.position.set(0.6, 0.956, 0.2);
   g.add(pad);
-  g.userData = { kind: 'bench', label: '中央实验台', benchSurfaceY: 0.95, isBench: true };
+  g.userData = { kind: 'bench', label: 'Central bench', benchSurfaceY: 0.95, isBench: true };
   return g;
 }
 
@@ -130,7 +130,7 @@ export function buildSideBench() {
     cab.position.set(-2.52 + i * 1.26, 0.48, 0.41);
     g.add(cab);
   }
-  g.userData = { kind: 'bench', label: '仪器边台', benchSurfaceY: 0.95, isBench: true };
+  g.userData = { kind: 'bench', label: 'Instrument side bench', benchSurfaceY: 0.95, isBench: true };
   return g;
 }
 
@@ -169,7 +169,7 @@ export function buildFumeHood() {
   const label = makeBox(0.4, 0.2, 0.01, makeStandardMaterial(0xd8b020, { roughness: 0.6 }));
   label.position.set(-1.0, 1.9, -0.42);
   g.add(shell, cavity, sash, handle, top, duct, panel, panelDisp, label);
-  g.userData = { kind: 'fume_hood', label: '通风橱（面风速 0.5 m/s · 微负压）', isFumeHood: true, benchSurfaceY: 0.95, sash, fanOn: true };
+  g.userData = { kind: 'fume_hood', label: 'Fume hood (face velocity 0.5 m/s · slight negative pressure)', isFumeHood: true, benchSurfaceY: 0.95, sash, fanOn: true };
   return g;
 }
 
@@ -202,7 +202,7 @@ export function buildVentilation() {
     snorkels.push(s);
     g.add(s);
   }
-  g.userData = { kind: 'ventilation', label: '通风系统（局部排风+全面通风）' };
+  g.userData = { kind: 'ventilation', label: 'Ventilation system (local exhaust + general ventilation)' };
   return { group: g, snorkels };
 }
 
@@ -231,7 +231,7 @@ export function buildReagentCabinet() {
   const tag = makeBox(1.0, 0.22, 0.02, makeStandardMaterial(0x2a6a9a, { roughness: 0.6 }));
   tag.position.set(0, 2.28, 0.31);
   g.add(tag);
-  g.userData = { kind: 'reagent_cabinet', label: '试剂柜（防腐蚀·分类存放）' };
+  g.userData = { kind: 'reagent_cabinet', label: 'Reagent cabinet (corrosion-resistant · sorted storage)' };
   return g;
 }
 
@@ -248,7 +248,7 @@ export function buildHazmatCabinet() {
   const vent = makeBox(1.2, 0.15, 0.02, makeStandardMaterial(0x2a2a2a, { roughness: 0.8 }));
   vent.position.set(0, 1.75, 0.34);
   g.add(body, d1, d2, vent);
-  g.userData = { kind: 'hazmat_cabinet', label: '危险化学品柜（双人双锁·防爆通风）' };
+  g.userData = { kind: 'hazmat_cabinet', label: 'Hazmat cabinet (dual-lock · explosion-proof venting)' };
   return g;
 }
 
@@ -292,7 +292,7 @@ export function buildWashStation() {
     }
   }
   g.add(rack);
-  g.userData = { kind: 'wash_station', label: '洗涤区（水池+沥水架）' };
+  g.userData = { kind: 'wash_station', label: 'Washing station (sink + drying rack)' };
   return g;
 }
 
@@ -317,7 +317,7 @@ export function buildEmergencyShower() {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 8, 20), makeStandardMaterial(0xd84040, { roughness: 0.5 }));
   ring.position.set(-0.1, 2.0, 0.1);
   g.add(pole, arm, showerHead, eyeArm, eyeBowl, ring);
-  g.userData = { kind: 'emergency_shower', label: '紧急喷淋与洗眼器' };
+  g.userData = { kind: 'emergency_shower', label: 'Emergency shower and eyewash' };
   return g;
 }
 
@@ -334,7 +334,7 @@ export function buildFireExtinguisher() {
   horn.rotation.z = 0.6;
   horn.position.set(0.12, 0.55, 0);
   g.add(body, top, handle, horn);
-  g.userData = { kind: 'fire_extinguisher', label: 'CO₂ 灭火器' };
+  g.userData = { kind: 'fire_extinguisher', label: 'CO₂ fire extinguisher' };
   return g;
 }
 
@@ -348,7 +348,7 @@ export function buildFirstAidKit() {
   const cross2 = makeBox(0.05, 0.14, 0.005, makeStandardMaterial(0xc03028));
   cross2.position.set(0, 0.16, 0.125);
   g.add(body, cross1, cross2);
-  g.userData = { kind: 'first_aid', label: '急救箱' };
+  g.userData = { kind: 'first_aid', label: 'First aid kit' };
   return g;
 }
 
@@ -376,6 +376,6 @@ export function buildSafetyBoard() {
   const title = makeBox(1.6, 0.18, 0.01, makeStandardMaterial(0xe8c840, { emissive: 0x6a5a10, emissiveIntensity: 0.4 }));
   title.position.set(0, 2.42, 0.025);
   g.add(board, title);
-  g.userData = { kind: 'safety_board', label: '实验室安全守则' };
+  g.userData = { kind: 'safety_board', label: 'Laboratory safety rules' };
   return g;
 }

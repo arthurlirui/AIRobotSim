@@ -33,7 +33,7 @@ export function makeBeaker(capacity = 250) {
   spout.rotation.z = Math.PI / 3;
   spout.position.set(r + 0.015, h + 0.01, 0);
   g.add(wall, spout);
-  g.userData = { kind: 'beaker', label: `${capacity}mL 烧杯`, capacity, fillRadius: r * 0.92, fillBase: 0.03, fillMax: h - 0.03 };
+  g.userData = { kind: 'beaker', label: `${capacity} mL beaker`, capacity, fillRadius: r * 0.92, fillBase: 0.03, fillMax: h - 0.03 };
   return g;
 }
 
@@ -43,7 +43,7 @@ export function makeConicalFlask(capacity = 250) {
   const pts = lathePoints([[0.012, 0], [0.34, 0.02], [0.28, 0.28], [0.12, 0.55], [0.11, 0.62], [0.115, 0.75]]);
   const wall = makeLathe(pts, GLASS());
   g.add(wall);
-  g.userData = { kind: 'flask_conical', label: `${capacity}mL 锥形瓶`, capacity, fillRadius: 0.2, fillBase: 0.03, fillMax: 0.55, coneFill: true };
+  g.userData = { kind: 'flask_conical', label: `${capacity} mL conical flask`, capacity, fillRadius: 0.2, fillBase: 0.03, fillMax: 0.55, coneFill: true };
   return g;
 }
 
@@ -55,7 +55,7 @@ export function makeRoundFlask(capacity = 250) {
   const neck = makeCylinder(0.1, 0.1, 0.3, GLASS(), 24, true);
   neck.position.y = 0.72;
   g.add(sph, neck);
-  g.userData = { kind: 'flask_round', label: `${capacity}mL 圆底烧瓶`, capacity, fillRadius: 0.3, fillBase: 0.06, fillMax: 0.6, sphereFill: true };
+  g.userData = { kind: 'flask_round', label: `${capacity} mL round-bottom flask`, capacity, fillRadius: 0.3, fillBase: 0.06, fillMax: 0.6, sphereFill: true };
   return g;
 }
 
@@ -65,7 +65,7 @@ export function makeFlatFlask(capacity = 250) {
   const pts = lathePoints([[0.012, 0], [0.33, 0.015], [0.33, 0.3], [0.13, 0.55], [0.12, 0.72]]);
   const wall = makeLathe(pts, GLASS());
   g.add(wall);
-  g.userData = { kind: 'flask_flat', label: `${capacity}mL 平底烧瓶`, capacity, fillRadius: 0.28, fillBase: 0.03, fillMax: 0.5, coneFill: true };
+  g.userData = { kind: 'flask_flat', label: `${capacity} mL flat-bottom flask`, capacity, fillRadius: 0.28, fillBase: 0.03, fillMax: 0.5, coneFill: true };
   return g;
 }
 
@@ -75,7 +75,7 @@ export function makeTestTube() {
   const pts = lathePoints([[0.008, 0], [0.095, 0.012], [0.095, 0.5], [0.09, 0.52]]);
   const wall = makeLathe(pts, GLASS());
   g.add(wall);
-  g.userData = { kind: 'test_tube', label: '试管', capacity: 20, fillRadius: 0.08, fillBase: 0.02, fillMax: 0.44 };
+  g.userData = { kind: 'test_tube', label: 'Test tube', capacity: 20, fillRadius: 0.08, fillBase: 0.02, fillMax: 0.44 };
   return g;
 }
 
@@ -95,7 +95,7 @@ export function makeMeasuringCylinder(capacity = 100) {
     ring.position.y = 0.04 + (H - 0.1) * (i / 6);
     g.add(ring);
   }
-  g.userData = { kind: 'cylinder_graduated', label: `${capacity}mL 量筒`, capacity, fillRadius: R * 0.92, fillBase: 0.035, fillMax: H - 0.08, isVolumetric: true };
+  g.userData = { kind: 'cylinder_graduated', label: `${capacity} mL graduated cylinder`, capacity, fillRadius: R * 0.92, fillBase: 0.035, fillMax: H - 0.08, isVolumetric: true };
   return g;
 }
 
@@ -105,7 +105,7 @@ export function makeVolumetricFlask(capacity = 100) {
   const pts = lathePoints([[0.012, 0], [0.2, 0.015], [0.2, 0.22], [0.06, 0.36], [0.055, 0.6], [0.062, 0.62]]);
   const wall = makeLathe(pts, GLASS());
   g.add(wall);
-  g.userData = { kind: 'flask_volumetric', label: `${capacity}mL 容量瓶`, capacity, fillRadius: 0.17, fillBase: 0.03, fillMax: 0.34, coneFill: true, isVolumetric: true };
+  g.userData = { kind: 'flask_volumetric', label: `${capacity} mL volumetric flask`, capacity, fillRadius: 0.17, fillBase: 0.03, fillMax: 0.34, coneFill: true, isVolumetric: true };
   return g;
 }
 
@@ -130,7 +130,7 @@ export function makeBurette(capacity = 50) {
     ring.position.y = y;
     g.add(ring);
   }
-  g.userData = { kind: 'burette', label: `${capacity}mL 滴定管`, capacity, buretteInnerR: R * 0.9, isVolumetric: true };
+  g.userData = { kind: 'burette', label: `${capacity} mL burette`, capacity, buretteInnerR: R * 0.9, isVolumetric: true };
   return g;
 }
 
@@ -145,7 +145,7 @@ export function makePipette(capacity = 10) {
   const tip = makeCylinder(0.006, 0.014, 0.06, GLASS(), 12);
   tip.position.y = -0.04;
   g.add(bulb, top, bottom, tip);
-  g.userData = { kind: 'pipette', label: `${capacity}mL 移液管`, capacity, isVolumetric: true };
+  g.userData = { kind: 'pipette', label: `${capacity} mL pipette`, capacity, isVolumetric: true };
   return g;
 }
 
@@ -160,7 +160,7 @@ export function makeDropper() {
   const tip = makeCylinder(0.007, 0.016, 0.07, GLASS(), 10);
   tip.position.y = 0.015;
   g.add(bulb, tube, tip);
-  g.userData = { kind: 'dropper', label: '胶头滴管', capacity: 1 };
+  g.userData = { kind: 'dropper', label: 'Medicine dropper', capacity: 1 };
   return g;
 }
 
@@ -171,7 +171,7 @@ export function makeWatchGlass() {
   dome.rotation.x = Math.PI;
   dome.position.y = 0.045;
   g.add(dome);
-  g.userData = { kind: 'watch_glass', label: '表面皿', capacity: 5 };
+  g.userData = { kind: 'watch_glass', label: 'Watch glass', capacity: 5 };
   return g;
 }
 
@@ -181,7 +181,7 @@ export function makeEvaporatingDish() {
   const pts = lathePoints([[0.01, 0], [0.24, 0.02], [0.27, 0.1]]);
   const wall = makeLathe(pts, PORCELAIN());
   g.add(wall);
-  g.userData = { kind: 'evaporating_dish', label: '蒸发皿', capacity: 60, fillRadius: 0.2, fillBase: 0.025, fillMax: 0.08 };
+  g.userData = { kind: 'evaporating_dish', label: 'Evaporating dish', capacity: 60, fillRadius: 0.2, fillBase: 0.025, fillMax: 0.08 };
   return g;
 }
 
@@ -193,7 +193,7 @@ export function makeCrucible() {
   const lid = makeCylinder(0.155, 0.16, 0.018, PORCELAIN(0xf2efe9), 24);
   lid.position.y = 0.17;
   g.add(wall, lid);
-  g.userData = { kind: 'crucible', label: '坩埚（带盖）', capacity: 30, fillRadius: 0.11, fillBase: 0.02, fillMax: 0.12 };
+  g.userData = { kind: 'crucible', label: 'Crucible (with lid)', capacity: 30, fillRadius: 0.11, fillBase: 0.02, fillMax: 0.12 };
   return g;
 }
 
@@ -206,7 +206,7 @@ export function makeMortar() {
   pestle.rotation.z = 0.5;
   pestle.position.set(0.08, 0.26, 0);
   g.add(bowl, pestle);
-  g.userData = { kind: 'mortar', label: '研钵和杵', capacity: 50, fillRadius: 0.22, fillBase: 0.03, fillMax: 0.14, crushable: true };
+  g.userData = { kind: 'mortar', label: 'Mortar and pestle', capacity: 50, fillRadius: 0.22, fillBase: 0.03, fillMax: 0.14, crushable: true };
   return g;
 }
 
@@ -224,7 +224,7 @@ export function makeFunnel(withPaper = true) {
     g.add(paper);
     g.userData = { hasFilterPaper: true };
   }
-  g.userData = { kind: 'funnel', label: withPaper ? '漏斗（含滤纸）' : '漏斗', capacity: 100, isFilter: true, ...g.userData };
+  g.userData = { kind: 'funnel', label: withPaper ? 'Funnel (with filter paper)' : 'Funnel', capacity: 100, isFilter: true, ...g.userData };
   return g;
 }
 
@@ -237,7 +237,7 @@ export function makeFilterFlask() {
   sideTube.rotation.z = Math.PI / 2.4;
   sideTube.position.set(0.3, 0.35, 0);
   g.add(wall, sideTube);
-  g.userData = { kind: 'filter_flask', label: '抽滤瓶', capacity: 500, fillRadius: 0.24, fillBase: 0.03, fillMax: 0.4 };
+  g.userData = { kind: 'filter_flask', label: 'Filter flask', capacity: 500, fillRadius: 0.24, fillBase: 0.03, fillMax: 0.4 };
   return g;
 }
 
@@ -249,7 +249,7 @@ export function makeBuchnerFunnel() {
   const stem = makeCylinder(0.03, 0.03, 0.2, PORCELAIN(), 12);
   stem.position.y = 0.07;
   g.add(cup, stem);
-  g.userData = { kind: 'buchner_funnel', label: '布氏漏斗', capacity: 100, fillRadius: 0.2, fillBase: 0.2, fillMax: 0.32, isFilter: true };
+  g.userData = { kind: 'buchner_funnel', label: 'Büchner funnel', capacity: 100, fillRadius: 0.2, fillBase: 0.2, fillMax: 0.32, isFilter: true };
   return g;
 }
 
@@ -261,7 +261,7 @@ export function makeGasJar() {
   const lid = makeCylinder(0.3, 0.3, 0.015, makeStandardMaterial(0xd8e4ea, { transparent: true, opacity: 0.7, roughness: 0.3 }), 28);
   lid.position.y = 0.53;
   g.add(wall, lid);
-  g.userData = { kind: 'gas_jar', label: '集气瓶', capacity: 250, fillRadius: 0.25, fillBase: 0.03, fillMax: 0.46 };
+  g.userData = { kind: 'gas_jar', label: 'Gas jar', capacity: 250, fillRadius: 0.25, fillBase: 0.03, fillMax: 0.46 };
   return g;
 }
 
@@ -274,7 +274,7 @@ export function makeDesiccator() {
   const plate = makeCylinder(0.36, 0.36, 0.02, PORCELAIN(), 32);
   plate.position.y = 0.16;
   g.add(bowl, lid, plate);
-  g.userData = { kind: 'desiccator', label: '干燥器', capacity: 1000 };
+  g.userData = { kind: 'desiccator', label: 'Desiccator', capacity: 1000 };
   return g;
 }
 
@@ -293,7 +293,7 @@ export function makeAlcoholLamp() {
   const cap = makeCylinder(0.075, 0.075, 0.035, makeMetalMaterial(0x777777, 0.3), 16);
   cap.position.y = 0.47;
   g.add(base, body, neck, wick, cap);
-  g.userData = { kind: 'alcohol_lamp', label: '酒精灯', capacity: 100, fuel: 0.66, flameAnchor: new THREE.Vector3(0, 0.52, 0), ignitable: true, fillRadius: 0.1, fillBase: 0.09, fillMax: 0.3, fuelColor: 0x9fd8ff };
+  g.userData = { kind: 'alcohol_lamp', label: 'Alcohol lamp', capacity: 100, fuel: 0.66, flameAnchor: new THREE.Vector3(0, 0.52, 0), ignitable: true, fillRadius: 0.1, fillBase: 0.09, fillMax: 0.3, fuelColor: 0x9fd8ff };
   return g;
 }
 
@@ -310,7 +310,7 @@ export function makeTripod() {
     leg.rotation.z = Math.cos(a) * 0.1; leg.rotation.x = -Math.sin(a) * 0.1;
     g.add(leg);
   }
-  g.userData = { kind: 'tripod', label: '三脚架' };
+  g.userData = { kind: 'tripod', label: 'Tripod' };
   return g;
 }
 
@@ -319,7 +319,7 @@ export function makeWireGauze() {
   const g = new THREE.Group();
   const mat = makeBox(0.5, 0.012, 0.5, makeStandardMaterial(0xcfc8b8, { roughness: 0.9 }));
   g.add(mat);
-  g.userData = { kind: 'wire_gauze', label: '石棉网' };
+  g.userData = { kind: 'wire_gauze', label: 'Wire gauze' };
   return g;
 }
 
@@ -343,7 +343,7 @@ export function makeStand() {
   clawL.position.set(0.14, 1.15, 0.05);
   const clawR = clawL.clone(); clawR.position.z = -0.05;
   g.add(ring, ringArm, clawArm, clawL, clawR);
-  g.userData = { kind: 'stand', label: '铁架台（带铁圈和夹）', gripAnchor: new THREE.Vector3(0.12, 1.15, 0), ringAnchor: new THREE.Vector3(0.12, 0.75, 0) };
+  g.userData = { kind: 'stand', label: 'Retort stand (with ring and clamp)', gripAnchor: new THREE.Vector3(0.12, 1.15, 0), ringAnchor: new THREE.Vector3(0.12, 0.75, 0) };
   ring.userData.isRingSupport = true;
   return g;
 }
@@ -356,7 +356,7 @@ export function makeTestTubeClamp() {
   const jaw = makeBox(0.06, 0.025, 0.06, makeMetalMaterial(0x999fA6, 0.4));
   jaw.position.x = 0.17;
   g.add(handle, jaw);
-  g.userData = { kind: 'tube_clamp', label: '试管夹' };
+  g.userData = { kind: 'tube_clamp', label: 'Test tube clamp' };
   return g;
 }
 
@@ -379,7 +379,7 @@ export function makeTestTubeRack() {
     hole.position.set(-0.25 + i * 0.1, 0.305, 0);
     g.add(hole);
   }
-  g.userData = { kind: 'tube_rack', label: '试管架', slots: 6, rackAnchor: new THREE.Vector3(0, 0.32, 0) };
+  g.userData = { kind: 'tube_rack', label: 'Test tube rack', slots: 6, rackAnchor: new THREE.Vector3(0, 0.32, 0) };
   return g;
 }
 
@@ -393,7 +393,7 @@ export function makeThermometer() {
   const mercury = makeCylinder(0.006, 0.006, 0.3, makeStandardMaterial(0xcc3333), 8);
   mercury.position.y = 0.22;
   g.add(stem, bulb, mercury);
-  g.userData = { kind: 'thermometer', label: '温度计（-10~110℃）', isThermometer: true };
+  g.userData = { kind: 'thermometer', label: 'Thermometer (-10~110°C)', isThermometer: true };
   return g;
 }
 
@@ -403,7 +403,7 @@ export function makeGlassRod() {
   const rod = makeCylinder(0.012, 0.012, 0.5, GLASS(), 10, true);
   rod.position.y = 0.25;
   g.add(rod);
-  g.userData = { kind: 'glass_rod', label: '玻璃棒', stirrable: true };
+  g.userData = { kind: 'glass_rod', label: 'Glass rod', stirrable: true };
   return g;
 }
 
@@ -416,7 +416,7 @@ export function makeSpatula() {
   scoop.rotation.z = -Math.PI / 2;
   scoop.position.x = 0.17;
   g.add(handle, scoop);
-  g.userData = { kind: 'spatula', label: '药匙', solidCarrier: true };
+  g.userData = { kind: 'spatula', label: 'Spatula', solidCarrier: true };
   return g;
 }
 
@@ -434,7 +434,7 @@ export function makeMagneticStirrer() {
   const disp = makeBox(0.22, 0.07, 0.015, makeStandardMaterial(0x112233, { emissive: 0x0a2a4a, emissiveIntensity: 0.9 }));
   disp.position.set(0, 0.09, 0.205);
   g.add(body, topPlate, knob, knob2, disp);
-  g.userData = { kind: 'magnetic_stirrer', label: '加热磁力搅拌器', stirring: false, heating: 0, stirAnchor: new THREE.Vector3(0, 0.16, 0) };
+  g.userData = { kind: 'magnetic_stirrer', label: 'Heating magnetic stirrer', stirring: false, heating: 0, stirAnchor: new THREE.Vector3(0, 0.16, 0) };
   return g;
 }
 
@@ -444,7 +444,7 @@ export function makeStirBar() {
   const bar = makeCylinder(0.035, 0.035, 0.012, makeStandardMaterial(0xf0f4f8, { roughness: 0.3 }), 16);
   bar.rotation.z = Math.PI / 2;
   g.add(bar);
-  g.userData = { kind: 'stir_bar', label: '磁力搅拌子', isStirBar: true };
+  g.userData = { kind: 'stir_bar', label: 'Stir bar', isStirBar: true };
   return g;
 }
 
@@ -458,7 +458,7 @@ export function makeBalance() {
   const disp = makeBox(0.24, 0.08, 0.015, makeStandardMaterial(0x0c1e14, { emissive: 0x0f5a2e, emissiveIntensity: 1.0 }));
   disp.position.set(0, 0.07, 0.215);
   g.add(body, pan, disp);
-  g.userData = { kind: 'balance', label: '电子天平（0.001g）', isBalance: true, panAnchor: new THREE.Vector3(0, 0.161, 0) };
+  g.userData = { kind: 'balance', label: 'Analytical balance (0.001 g)', isBalance: true, panAnchor: new THREE.Vector3(0, 0.161, 0) };
   pan.userData.isPanSupport = true;
   return g;
 }
@@ -479,7 +479,7 @@ export function makePHMeter() {
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 10), GLASS());
   bulb.position.set(-0.08, 0.235, 0);
   g.add(body, disp, armPole, arm, electrode, bulb);
-  g.userData = { kind: 'ph_meter', label: '台式 pH 计', isPHMeter: true, electrodeAnchor: new THREE.Vector3(-0.08, 0.22, 0) };
+  g.userData = { kind: 'ph_meter', label: 'Benchtop pH meter', isPHMeter: true, electrodeAnchor: new THREE.Vector3(-0.08, 0.22, 0) };
   return g;
 }
 
@@ -493,7 +493,7 @@ export function makeWashBottle() {
   straw.rotation.z = 0.9;
   straw.position.set(0.14, 0.52, 0);
   g.add(body, cap, straw);
-  g.userData = { kind: 'wash_bottle', label: '洗瓶（蒸馏水）', capacity: 500, reagent: 'H2O', fillRadius: 0.16, fillBase: 0.03, fillMax: 0.32 };
+  g.userData = { kind: 'wash_bottle', label: 'Wash bottle (distilled water)', capacity: 500, reagent: 'H2O', fillRadius: 0.16, fillBase: 0.03, fillMax: 0.32 };
   return g;
 }
 

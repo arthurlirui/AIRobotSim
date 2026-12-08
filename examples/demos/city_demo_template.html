@@ -2,7 +2,7 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
-<title>AIRobotSim · Three.js 动态城市</title>
+<title>AIRobotSim · Three.js Dynamic City</title>
 <style>
   html, body { margin: 0; padding: 0; width: 100%; height: 100%;
                overflow: hidden; background: #0a0e14;
@@ -25,11 +25,11 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="hud" id="title">Three.js 城市数字孪生 · 动态街景</div>
+<div class="hud" id="title">Three.js City Digital Twin · Dynamic Streets</div>
 <div class="hud" id="phase"></div>
 <div class="hud" id="stats"></div>
 <div class="hud" id="brand">AIRobotSim v1.0.0</div>
-<div class="hud" id="credit">OSM 白模型 + 程序化建筑风格 / 行道树 / 行人 / 交通流</div>
+<div class="hud" id="credit">OSM massing + procedural building styles / street trees / pedestrians / traffic flow</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -342,13 +342,13 @@ for (const c of D.cars || []) {
 // ---------------------------------------------------------------- camera
 // ENU (x, y) → three (x, height, y)
 const CAM = [
-  { t: 0.0, pos: [330, 240, 330], look: [0, 15, 0], label: '鸟瞰全景' },
-  { t: 8.0, pos: [235, 90, 320], look: [20, 10, 0], label: '俯冲入城' },
-  { t: 14.0, pos: [160, 10, 186], look: [0, 5, 155], label: '街道巡航' },
-  { t: 22.0, pos: [156, 2.6, 160], look: [110, 3, 150], label: '行人视角' },
-  { t: 28.0, pos: [-280, 150, 130], look: [0, 25, 0], label: '楼宇巡礼' },
-  { t: 34.0, pos: [-380, 280, -380], look: [0, 20, 0], label: '天际线收尾' },
-  { t: 38.0, pos: [-380, 280, -380], look: [0, 20, 0], label: '天际线收尾' },
+  { t: 0.0, pos: [330, 240, 330], look: [0, 15, 0], label: 'Aerial Overview' },
+  { t: 8.0, pos: [235, 90, 320], look: [20, 10, 0], label: 'Dive into the City' },
+  { t: 14.0, pos: [160, 10, 186], look: [0, 5, 155], label: 'Street Cruise' },
+  { t: 22.0, pos: [156, 2.6, 160], look: [110, 3, 150], label: 'Pedestrian View' },
+  { t: 28.0, pos: [-280, 150, 130], look: [0, 25, 0], label: 'Tower Tour' },
+  { t: 34.0, pos: [-380, 280, -380], look: [0, 20, 0], label: 'Skyline Finale' },
+  { t: 38.0, pos: [-380, 280, -380], look: [0, 20, 0], label: 'Skyline Finale' },
 ];
 const ease = (u) => u * u * (3 - 2 * u);
 const v3 = (a, b, u, out) =>
@@ -388,8 +388,8 @@ function update(t) {
     c.g.rotation.y = -at.h;
   }
   statsEl.textContent =
-    `t = ${t.toFixed(1)} s ｜ 车辆 ${cars.length} ｜ 行人 ${peds.length}` +
-    ` ｜ 树木 ${(D.trees || []).length} ｜ 建筑 ${CITY.buildings.length}`;
+    `t = ${t.toFixed(1)} s | cars ${cars.length} | pedestrians ${peds.length}` +
+    ` | trees ${(D.trees || []).length} | buildings ${CITY.buildings.length}`;
 }
 
 // deterministic time control for headless frame capture:

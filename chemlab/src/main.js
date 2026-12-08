@@ -77,10 +77,10 @@ aid.position.set(7.4, 1.5, 1.0);
 engine.scene.add(aid);
 engine.register(aid);
 // 气瓶（氮气黑、氧气蓝）
-const n2 = buildGasCylinder(0x2a2a2a, '氮气钢瓶（N₂）');
+const n2 = buildGasCylinder(0x2a2a2a, 'Nitrogen cylinder (N₂)');
 n2.position.set(-7.0, 0, -2.5);
 engine.scene.add(n2); engine.register(n2);
-const o2 = buildGasCylinder(0x2a5aa8, '氧气钢瓶（O₂）');
+const o2 = buildGasCylinder(0x2a5aa8, 'Oxygen cylinder (O₂)');
 o2.position.set(-6.3, 0, -2.5);
 engine.scene.add(o2); engine.register(o2);
 // 安全守则板（后墙）
@@ -183,7 +183,7 @@ function renderReagents() {
     div.addEventListener('click', () => {
       currentReagent = (currentReagent === key) ? null : key;
       renderReagents();
-      if (currentReagent) toast(`已选中「${re.name}」→ 点击场景中的容器加入`);
+      if (currentReagent) toast(`Selected "${re.name}" → click a container in the scene to add it`);
     });
     reagentList.appendChild(div);
   }
@@ -193,17 +193,17 @@ renderReagents();
 // ---------- 仪器栏 ----------
 const apparatusList = document.getElementById('apparatusList');
 const APPARATUS_LABELS = {
-  beaker_50: '烧杯 50mL', beaker_250: '烧杯 250mL', beaker_500: '烧杯 500mL',
-  flask_conical_250: '锥形瓶 250mL', flask_round_250: '圆底烧瓶', flask_flat_250: '平底烧瓶',
-  test_tube: '试管', cylinder_100: '量筒 100mL', flask_volumetric_100: '容量瓶',
-  burette_50: '滴定管 50mL', pipette_10: '移液管 10mL', dropper: '胶头滴管',
-  watch_glass: '表面皿', evaporating_dish: '蒸发皿', crucible: '坩埚', mortar: '研钵和杵',
-  funnel: '漏斗（含滤纸）', filter_flask: '抽滤瓶', buchner_funnel: '布氏漏斗',
-  gas_jar: '集气瓶', desiccator: '干燥器', alcohol_lamp: '酒精灯', tripod: '三脚架',
-  wire_gauze: '石棉网', stand: '铁架台', tube_clamp: '试管夹', tube_rack: '试管架',
-  thermometer: '温度计', glass_rod: '玻璃棒', spatula: '药匙',
-  magnetic_stirrer: '加热磁力搅拌器', stir_bar: '磁力搅拌子', balance: '电子天平',
-  ph_meter: '台式 pH 计', wash_bottle: '洗瓶'
+  beaker_50: 'Beaker 50 mL', beaker_250: 'Beaker 250 mL', beaker_500: 'Beaker 500 mL',
+  flask_conical_250: 'Conical flask 250 mL', flask_round_250: 'Round-bottom flask', flask_flat_250: 'Flat-bottom flask',
+  test_tube: 'Test tube', cylinder_100: 'Graduated cylinder 100 mL', flask_volumetric_100: 'Volumetric flask',
+  burette_50: 'Burette 50 mL', pipette_10: 'Pipette 10 mL', dropper: 'Medicine dropper',
+  watch_glass: 'Watch glass', evaporating_dish: 'Evaporating dish', crucible: 'Crucible', mortar: 'Mortar and pestle',
+  funnel: 'Funnel (with filter paper)', filter_flask: 'Filter flask', buchner_funnel: 'Büchner funnel',
+  gas_jar: 'Gas jar', desiccator: 'Desiccator', alcohol_lamp: 'Alcohol lamp', tripod: 'Tripod',
+  wire_gauze: 'Wire gauze', stand: 'Retort stand', tube_clamp: 'Test tube clamp', tube_rack: 'Test tube rack',
+  thermometer: 'Thermometer', glass_rod: 'Glass rod', spatula: 'Spatula',
+  magnetic_stirrer: 'Heating magnetic stirrer', stir_bar: 'Stir bar', balance: 'Analytical balance',
+  ph_meter: 'Benchtop pH meter', wash_bottle: 'Wash bottle'
 };
 let addCount = 0;
 for (const [key, label] of Object.entries(APPARATUS_LABELS)) {
@@ -219,7 +219,7 @@ for (const [key, label] of Object.entries(APPARATUS_LABELS)) {
     const item = engine.register(mesh);
     addCount++;
     inter.select(item);
-    toast(`已添加「${label}」`);
+    toast(`Added "${label}"`);
     updateActionBar(item);
   });
   apparatusList.appendChild(div);
@@ -295,9 +295,9 @@ canvas.addEventListener('dblclick', (e) => {
       // 检查 Cu(OH)2 分解
       for (const it of engine.registry) {
         if (it.content?.precipitate?.name?.includes('Cu(OH)₂') && engine.isHeated(it)) {
-          it.content.precipitate = { color: 0x1a1a1a, name: 'CuO 黑色固体' };
+          it.content.precipitate = { color: 0x1a1a1a, name: 'CuO black solid' };
           it.content.color = () => 0x333940;
-          log('🔥 蓝色 Cu(OH)₂ 沉淀受热分解为黑色 CuO', 'rxn');
+          log('🔥 Blue Cu(OH)₂ precipitate decomposes into black CuO on heating', 'rxn');
           expState.decomposed = true;
           engine.refreshLiquid(it);
         }
@@ -308,7 +308,7 @@ canvas.addEventListener('dblclick', (e) => {
     // 双击手持容器 → 若下方有容器则倾倒
     const below = findPourTargetBelow(hit.item);
     if (below) { inter.pour(hit.item, below); expState.dropped = true; updateInspect(below); checkSteps(); }
-    else toast('下方没有可以倒入的容器');
+    else toast('No container below to pour into');
   }
 });
 
@@ -334,7 +334,7 @@ const abButtons = document.getElementById('abButtons');
 function updateActionBar(item) {
   if (!item) { actionBar.classList.remove('open'); document.getElementById('buretteCtl').classList.remove('open'); return; }
   const ud = item.mesh.userData;
-  abLabel.textContent = `选中：${ud.label || ud.kind}`;
+  abLabel.textContent = `Selected: ${ud.label || ud.kind}`;
   abButtons.innerHTML = '';
   const mkBtn = (text, fn, cls = '') => {
     const b = document.createElement('button');
@@ -345,24 +345,24 @@ function updateActionBar(item) {
     return b;
   };
   if (ud.ignitable) {
-    mkBtn(inter.flames.isLit(item.mesh) ? '🚫 熄灭' : '🔥 点燃', () => {
+    mkBtn(inter.flames.isLit(item.mesh) ? '🚫 Extinguish' : '🔥 Ignite', () => {
       inter.toggleLamp(item);
       updateActionBar(item);
     }, 'hot');
   }
   if (ud.capacity !== undefined) {
-    mkBtn('🫗 清空', () => {
+    mkBtn('🫗 Empty', () => {
       item.content = new ContainerContent();
       inter.gasEmitters.stop(item.mesh);
       engine.refreshLiquid(item);
       updateInspect(item);
-      log(`🧽 已清空「${ud.label}」`);
+      log(`🧽 Emptied "${ud.label}"`);
     }, 'danger');
     if (item.content && item.content.totalVolume() > 0) {
-      mkBtn('🌀 搅拌', () => { inter.stir(item); if (item.mesh.userData.kind === 'test_tube') expState.shaken = true; checkSteps(); });
+      mkBtn('🌀 Stir', () => { inter.stir(item); if (item.mesh.userData.kind === 'test_tube') expState.shaken = true; checkSteps(); });
       // 倾倒到下方
       const below = findPourTargetBelow(item);
-      if (below) mkBtn(`🫗 倒入「${below.mesh.userData.label}」`, () => {
+      if (below) mkBtn(`🫗 Pour into "${below.mesh.userData.label}"`, () => {
         inter.pour(item, below);
         expState.dropped = true;
         updateInspect(below); updateInspect(item);
@@ -371,11 +371,11 @@ function updateActionBar(item) {
     }
   }
   if (ud.kind === 'burette') {
-    mkBtn('💧 阀门控制', () => {
+    mkBtn('💧 Valve control', () => {
       document.getElementById('buretteCtl').classList.toggle('open');
     });
   }
-  mkBtn('🗑 移除', () => {
+  mkBtn('🗑 Remove', () => {
     inter.gasEmitters.stop(item.mesh);
     if (ud.ignitable) inter.flames.extinguish(item.mesh);
     engine.unregister(item);
@@ -390,8 +390,8 @@ function updateActionBar(item) {
 document.querySelectorAll('#buretteCtl button').forEach(b => {
   b.addEventListener('click', () => {
     inter.setBuretteFlow(parseInt(b.dataset.flow));
-    const names = ['关闭', '慢速滴加', '中速', '快速'];
-    log(`💧 滴定管阀门：${names[parseInt(b.dataset.flow)]}`);
+    const names = ['closed', 'slow drip', 'medium', 'fast'];
+    log(`💧 Burette valve: ${names[parseInt(b.dataset.flow)]}`);
     if (parseInt(b.dataset.flow) > 0) expState.dropped = true;
     checkSteps();
   });
@@ -402,26 +402,26 @@ function updateInspect(item) {
   const panel = document.getElementById('inspectPanel');
   if (!item) { panel.classList.remove('open'); return; }
   const ud = item.mesh.userData;
-  document.getElementById('inspTitle').textContent = `检视：${ud.label || ud.kind}`;
+  document.getElementById('inspTitle').textContent = `Inspect: ${ud.label || ud.kind}`;
   const body = document.getElementById('inspBody');
   const rows = [];
-  if (ud.capacity !== undefined) rows.push(['容量', `${ud.capacity} mL`]);
+  if (ud.capacity !== undefined) rows.push(['Capacity', `${ud.capacity} mL`]);
   if (item.content) {
     const c = item.content;
     const vol = c.totalVolume();
     if (vol > 0) {
-      rows.push(['液体体积', vol.toFixed(1) + ' mL']);
-      rows.push(['温度', c.temperature.toFixed(1) + ' ℃']);
-      rows.push(['pH（估算）', c.pH().toFixed(1)]);
+      rows.push(['Liquid volume', vol.toFixed(1) + ' mL']);
+      rows.push(['Temperature', c.temperature.toFixed(1) + ' °C']);
+      rows.push(['pH (est.)', c.pH().toFixed(1)]);
       for (const e of c.entries) rows.push([REAGENTS[e.key]?.name || e.key, e.volume.toFixed(1) + ' mL']);
-      if (c.precipitate) rows.push(['沉淀', c.precipitate.name]);
-      if (c.gasProducing) rows.push(['逸出气体', c.gasProducing.name]);
-      if (c.lastReaction) rows.push(['最近反应', c.lastReaction.result.equation]);
+      if (c.precipitate) rows.push(['Precipitate', c.precipitate.name]);
+      if (c.gasProducing) rows.push(['Gas evolved', c.gasProducing.name]);
+      if (c.lastReaction) rows.push(['Last reaction', c.lastReaction.result.equation]);
     } else {
-      rows.push(['状态', '空容器']);
+      rows.push(['Status', 'Empty container']);
     }
   }
-  if (ud.fuel !== undefined && ud.ignitable) rows.push(['酒精量', `${Math.round(ud.fuel * 100)}%`]);
+  if (ud.fuel !== undefined && ud.ignitable) rows.push(['Alcohol level', `${Math.round(ud.fuel * 100)}%`]);
   body.innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${k}</span><span>${v}</span></div>`).join('');
   panel.classList.add('open');
 }
@@ -452,7 +452,7 @@ function openDialog() {
       document.getElementById('expTitle').textContent = `📖 ${exp.name}`;
       document.getElementById('expObj').textContent = `${exp.level} · ${exp.objective}`;
       renderSteps();
-      log(`▶ 开始实验：${exp.name}`);
+      log(`▶ Experiment started: ${exp.name}`);
       if (exp.setup) setupExperimentScene(exp);
       checkSteps();
     });
@@ -467,7 +467,7 @@ function setupExperimentScene(exp) {
     items.burette.content = new ContainerContent();
     items.burette.content.add(exp.setup.burette, 40);
     engine.refreshLiquid(items.burette);
-    log(`✅ 已向滴定管注入 ${REAGENTS[exp.setup.burette].name} 40 mL`);
+    log(`✅ Filled the burette with ${REAGENTS[exp.setup.burette].name} 40 mL`);
   }
   if (exp.setup.flask) {
     items.flask.content = new ContainerContent();
@@ -503,25 +503,26 @@ function checkSteps() {
   if (changed) {
     renderSteps();
     if (stepIndex >= currentExperiment.steps.length) {
-      log(`🎉 实验完成：${currentExperiment.name}`, 'rxn');
-      toast('🎉 实验完成！可从「实验手册」开始下一个实验');
+      log(`🎉 Experiment complete: ${currentExperiment.name}`, 'rxn');
+      toast('🎉 Experiment complete! Open the Lab Manual to start the next one');
     }
   }
 }
 
-// 日志驱动的实验状态联动
+// 日志驱动的实验状态联动（关键词与英文日志消息保持一致）
 function syncExperimentState(msg) {
-  if (msg.includes('加入') && (msg.includes('铁粉') || msg.includes('铁') && msg.includes('固体'))) expState.solidAdded = true;
-  if (msg.includes('滴定管')) expState.buretteFilled = true;
-  if (msg.includes('锥形瓶')) expState.flaskFilled = true;
-  if (msg.includes('酚酞') || msg.includes('石蕊') || msg.includes('甲基橙')) expState.indicatorAdded = true;
-  if (msg.includes('硫氰化钾') && msg.includes('加入')) expState.scnAdded = true;
-  if (msg.includes('现象：') || msg.includes('🧪')) expState.reacted = true;
-  if (msg.includes('生成') || msg.includes('沉淀')) expState.precipitate = true;
-  if (msg.includes('CO₂') || msg.includes('气泡')) { expState.gasProduced = true; }
-  if (msg.includes('浑浊')) expState.turbidity = true;
-  if (msg.includes('倒入') || msg.includes('移入')) expState.transferred = true;
-  if (currentExperiment.id === 'fe3_detection' && msg.includes('无明显') && msg.includes('KSCN')) expState.contrastDone = true;
+  const m = msg.toLowerCase();
+  if (m.includes('added') && m.includes('iron powder')) expState.solidAdded = true;
+  if (m.includes('burette')) expState.buretteFilled = true;
+  if (m.includes('conical flask')) expState.flaskFilled = true;
+  if (m.includes('phenolphthalein') || m.includes('litmus') || m.includes('methyl orange')) expState.indicatorAdded = true;
+  if (m.includes('thiocyanate') && m.includes('added')) expState.scnAdded = true;
+  if (m.includes('observed:') || msg.includes('🧪')) expState.reacted = true;
+  if (m.includes('forms') || m.includes('precipitate')) expState.precipitate = true;
+  if (msg.includes('CO₂') || m.includes('bubbl')) { expState.gasProduced = true; }
+  if (m.includes('cloudy')) expState.turbidity = true;
+  if (m.includes('poured') || m.includes('transferred')) expState.transferred = true;
+  if (currentExperiment.id === 'fe3_detection' && m.includes('no visible') && m.includes('scn')) expState.contrastDone = true;
   // 酚酞变红（pH ≥ 8.2 且含酚酞）→ 滴定终点
   if (currentExperiment.id === 'acid_base_titration') {
     for (const it of engine.registry) {
@@ -552,13 +553,13 @@ document.getElementById('btnReset').addEventListener('click', () => {
       }
     }
   }
-  log('↺ 台面已重置');
+  log('↺ Bench reset');
   expState = newExperimentState();
   stepIndex = 0;
   renderSteps();
 });
 document.getElementById('btnHelp').addEventListener('click', () => {
-  toast('选中试剂→点容器加入；双击酒精灯点燃；选中容器→操作条倾倒/搅拌/清空；滴定管→阀门控制');
+  toast('Select a reagent → click a container to add it; double-click the alcohol lamp to light it; select a container → pour/stir/empty from the action bar; burette → valve control');
 });
 
 // 滴定 tick：动态解析当前滴定管，避免闭包引用过期对象
@@ -577,10 +578,10 @@ setInterval(() => {
 window.addEventListener('resize', () => engine.resize());
 
 // 欢迎日志
-log('👋 欢迎来到 3D 虚拟化学实验室');
-log('   本实验室按真实化学实验室设计规范布置：通风橱（面风速 0.5 m/s）、微负压气流组织、');
-log('   试剂分类柜与双人双锁危化品柜、洗涤区、紧急喷淋与洗眼器、CO₂ 灭火器、急救箱。');
-log('   点击顶部「实验手册」选择引导实验，或从试剂架自由取用试剂开始探究。');
+log('👋 Welcome to the 3D Virtual Chemistry Lab');
+log('   This lab follows real laboratory design standards: fume hood (face velocity 0.5 m/s), slight negative-pressure airflow,');
+log('   sorted reagent cabinets with a dual-lock hazmat cabinet, washing station, emergency shower and eyewash, CO₂ extinguishers, first aid kit.');
+log('   Open the Lab Manual at the top to pick a guided experiment, or take reagents from the shelf and explore freely.');
 
 // 启动：显示实验选择
 openDialog();

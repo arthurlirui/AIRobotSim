@@ -188,17 +188,17 @@ export class InteractionManager {
   // —— 核心操作：向容器加入试剂 ——
   addReagentToContainer(item, reagentKey, volume) {
     const ud = item.mesh.userData;
-    if (ud.capacity === undefined) { this.log(`⚠ ${ud.label} 不是容器，无法加入试剂`); return false; }
+    if (ud.capacity === undefined) { this.log(`⚠ ${ud.label} is not a container; cannot add reagents`); return false; }
     if (!item.content) item.content = new ContainerContent();
     const re = REAGENTS[reagentKey];
     if (!re) return false;
     const c = item.content;
     const space = ud.capacity - c.totalVolume();
     const add = Math.min(volume, Math.max(0, space));
-    if (add <= 0) { this.log(`⚠ ${ud.label} 已满`); return false; }
+    if (add <= 0) { this.log(`⚠ ${ud.label} is full`); return false; }
     c.add(reagentKey, add);
     this.applyReaction(item, { heated: this.engine.isHeated(item) });
-    this.log(`➕ 向「${ud.label}」加入 ${re.name} ${add.toFixed(1)} mL`);
+    this.log(`➕ Added ${re.name} ${add.toFixed(1)} mL to "${ud.label}"`);
     return true;
   }
 
@@ -223,8 +223,8 @@ export class InteractionManager {
         c.precipitateAmount = Math.min(1, c.precipitateAmount + 0.5);
       }
       this.log(`🧪 ${res.equation}`);
-      this.log(`   现象：${res.note}`);
-      if (res.requireHeat && !heated) this.log(`   ⚠ 该反应需要加热（当前 ${c.temperature.toFixed(0)}℃）`);
+      this.log(`   Observed: ${res.note}`);
+      if (res.requireHeat && !heated) this.log(`   ⚠ This reaction requires heating (currently ${c.temperature.toFixed(0)}°C)`);
     } else {
       c.lastReaction = null;
       c.gasProducing = null;
@@ -250,13 +250,13 @@ export class InteractionManager {
   // —— 倾倒：把 source 的液体倒入 target ——
   pour(source, target) {
     const sc = source.content, tc = target.content;
-    if (!sc || sc.totalVolume() <= 0) { this.log(`⚠「${source.mesh.userData.label}」是空的`); return false; }
+    if (!sc || sc.totalVolume() <= 0) { this.log(`⚠ "${source.mesh.userData.label}" is empty`); return false; }
     if (!tc) target.content = new ContainerContent();
     const tud = target.mesh.userData;
-    if (tud.capacity === undefined) { this.log(`⚠ ${tud.label} 不能盛装液体`); return false; }
+    if (tud.capacity === undefined) { this.log(`⚠ ${tud.label} cannot hold liquid`); return false; }
     const rate = 8; // mL/s
     const move = Math.min(rate * 0.2, sc.totalVolume(), tud.capacity - target.content.totalVolume());
-    if (move <= 0) { this.log(`⚠「${tud.label}」已满`); return false; }
+    if (move <= 0) { this.log(`⚠ "${tud.label}" is full`); return false; }
     for (const e of sc.entries) {
       const part = (e.volume / sc.totalVolume()) * move;
       target.content.add(e.key, part);
@@ -269,7 +269,7 @@ export class InteractionManager {
     }
     this.applyReaction(target, { heated: this.engine.isHeated(target) });
     this.engine.refreshLiquid(source);
-    this.log(`🫗 将「${source.mesh.userData.label}」倒入「${tud.label}」(${move.toFixed(1)} mL)`);
+    this.log(`🫗 Poured "${source.mesh.userData.label}" into "${tud.label}" (${move.toFixed(1)} mL)`);
     return true;
   }
 
@@ -316,13 +316,13 @@ export class InteractionManager {
   toggleLamp(lamp) {
     if (this.flames.isLit(lamp.mesh)) {
       this.flames.extinguish(lamp.mesh);
-      this.log(`🔥 熄灭「${lamp.mesh.userData.label}」`);
+      this.log(`🔥 Extinguished "${lamp.mesh.userData.label}"`);
     } else {
-      if ((lamp.mesh.userData.fuel ?? 1) <= 0) { this.log('⚠ 酒精不足，请先添加酒精'); return; }
+      if ((lamp.mesh.userData.fuel ?? 1) <= 0) { this.log('⚠ Not enough alcohol; refill the lamp first'); return; }
       const anchor = lamp.mesh.localToWorld(lamp.mesh.userData.flameAnchor.clone());
       // 转换到 lamp 父级坐标（FlameManager add 到 parent）
       this.flames.ignite(lamp.mesh, lamp.mesh.userData.flameAnchor.clone());
-      this.log(`🔥 点燃「${lamp.mesh.userData.label}」（外焰温度最高，约 500℃）`);
+      this.log(`🔥 Lit "${lamp.mesh.userData.label}" (outer flame is hottest, ~500°C)`);
     }
   }
 
@@ -343,7 +343,7 @@ export class InteractionManager {
       };
       anim();
     }
-    this.log(`🌀 搅拌「${item.mesh.userData.label}」`);
+    this.log(`🌀 Stirred "${item.mesh.userData.label}"`);
   }
 
   update(dt) {

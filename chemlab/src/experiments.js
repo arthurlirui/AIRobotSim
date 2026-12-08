@@ -7,89 +7,89 @@ import { REAGENTS } from './chemistry.js';
 export const EXPERIMENTS = [
   {
     id: 'acid_base_titration',
-    name: '酸碱中和滴定（NaOH 滴定 HCl）',
-    level: '高中 · 定量实验',
-    objective: '用已知浓度的 NaOH 溶液滴定未知浓度盐酸，掌握滴定操作与终点判断（酚酞变红且 30 秒不褪色）。',
-    principles: 'HCl + NaOH → NaCl + H₂O；酚酞变色范围 pH 8.2~10.0。',
+    name: 'Acid–Base Titration (NaOH titrates HCl)',
+    level: 'High school · Quantitative',
+    objective: 'Titrate hydrochloric acid of unknown concentration with NaOH of known concentration; master titration technique and endpoint detection (phenolphthalein turns red and stays red for 30 s).',
+    principles: 'HCl + NaOH → NaCl + H₂O; phenolphthalein changes color between pH 8.2–10.0.',
     setup: {
       stand: true, burette: 'NaOH', flask: 'HCl', indicator: 'phenolphthalein'
     },
     steps: [
-      { text: '检查滴定管：点击「试剂架」中的 NaOH 溶液，选择填充 → 滴定管', check: (s) => s.buretteFilled },
-      { text: '用移液管移取 20.00 mL 盐酸放入锥形瓶（点击试剂架 HCl → 锥形瓶）', check: (s) => s.flaskFilled },
-      { text: '向锥形瓶滴入 2~3 滴酚酞指示剂', check: (s) => s.indicatorAdded },
-      { text: '左手控制滴定管阀门（慢速滴加），右手不断摇动锥形瓶', check: (s) => s.dropped },
-      { text: '当溶液变为红色且摇动后不褪色时，立即关闭阀门，读取体积', check: (s) => s.endPoint },
-      { text: '记录数据，重复 2~3 次平行实验取平均值', check: (s) => s.endPoint && s.recorded }
+      { text: 'Check the burette: click NaOH solution on the reagent shelf, then choose Fill → Burette', check: (s) => s.buretteFilled },
+      { text: 'Pipette 20.00 mL of HCl into the conical flask (click HCl on the reagent shelf → Conical flask)', check: (s) => s.flaskFilled },
+      { text: 'Add 2–3 drops of phenolphthalein indicator to the flask', check: (s) => s.indicatorAdded },
+      { text: 'Control the burette valve with your left hand (slow drip) while swirling the flask with your right', check: (s) => s.dropped },
+      { text: 'When the solution turns red and the color persists after swirling, close the valve immediately and read the volume', check: (s) => s.endPoint },
+      { text: 'Record the data and repeat 2–3 times, then average the results', check: (s) => s.endPoint && s.recorded }
     ]
   },
   {
     id: 'fe_oxyhydrogen',
-    name: '铁与硫酸铜的置换反应',
-    level: '初中 · 置换反应',
-    objective: '观察铁与硫酸铜溶液的置换反应现象：铁表面析出红色铜，溶液由蓝色变浅绿色。',
-    principles: 'Fe + CuSO₄ → FeSO₄ + Cu（金属活动性 Fe > Cu）。',
+    name: 'Single Displacement: Iron in Copper Sulfate',
+    level: 'Middle school · Displacement',
+    objective: 'Observe the displacement reaction between iron and copper(II) sulfate solution: red copper deposits on the iron while the solution fades from blue to pale green.',
+    principles: 'Fe + CuSO₄ → FeSO₄ + Cu (metal activity Fe > Cu).',
     setup: { beaker: 'CuSO4', solid: 's_Fe' },
     steps: [
-      { text: '取一只烧杯，倒入适量硫酸铜溶液（蓝色）', check: (s) => s.reagentAdded },
-      { text: '用镊子/药匙取铁粉加入烧杯', check: (s) => s.solidAdded },
-      { text: '观察：铁表面析出红色固体，溶液颜色逐渐变浅绿', check: (s) => s.reacted },
-      { text: '在观察日志中记录实验现象', check: (s) => s.logged }
+      { text: 'Take a beaker and pour in some copper(II) sulfate solution (blue)', check: (s) => s.reagentAdded },
+      { text: 'Use tweezers or a spatula to add iron powder to the beaker', check: (s) => s.solidAdded },
+      { text: 'Observe: a red solid deposits on the iron while the solution gradually turns pale green', check: (s) => s.reacted },
+      { text: 'Record your observations in the log panel', check: (s) => s.logged }
     ]
   },
   {
     id: 'co2_generation',
-    name: '实验室制取二氧化碳并检验',
-    level: '初中 · 气体制备',
-    objective: '用石灰石与稀盐酸制取 CO₂，并用澄清石灰水检验（变浑浊）。',
-    principles: 'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑；CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O。',
+    name: 'Preparing and Testing Carbon Dioxide',
+    level: 'Middle school · Gas preparation',
+    objective: 'Generate CO₂ from limestone and dilute hydrochloric acid, then confirm it with limewater (turns cloudy).',
+    principles: 'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑; CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O.',
     setup: {},
     steps: [
-      { text: '取试管，加入块状石灰石固体', check: (s) => s.solidAdded },
-      { text: '向试管中加入稀盐酸，观察剧烈冒泡', check: (s) => s.gasProduced },
-      { text: '将产生的气体通入澄清石灰水（将集气瓶装石灰水后用漏斗/导管组合，本平台简化为：向含 CO₂ 体系加入石灰水）', check: (s) => s.turbidity },
-      { text: '观察到澄清石灰水变浑浊，记录现象', check: (s) => s.turbidity && s.logged }
+      { text: 'Take a test tube and add lump limestone solid', check: (s) => s.solidAdded },
+      { text: 'Add dilute hydrochloric acid to the test tube and watch the vigorous bubbling', check: (s) => s.gasProduced },
+      { text: 'Pass the gas produced into limewater (this platform simplifies the gas-collecting setup: add limewater to a system containing CO₂)', check: (s) => s.turbidity },
+      { text: 'Observe the limewater turning cloudy and record the observation', check: (s) => s.turbidity && s.logged }
     ]
   },
   {
     id: 'fe3_detection',
-    name: 'Fe³⁺ 的检验（硫氰化钾法）',
-    level: '高中 · 离子检验',
-    objective: '用 KSCN 检验溶液中的 Fe³⁺：变血红色。',
-    principles: 'Fe³⁺ + 3SCN⁻ → Fe(SCN)₃（血红色）。',
+    name: 'Testing for Fe³⁺ (thiocyanate method)',
+    level: 'High school · Ion detection',
+    objective: 'Use KSCN to test for Fe³⁺ in solution: it turns blood red.',
+    principles: 'Fe³⁺ + 3SCN⁻ → Fe(SCN)₃ (blood red).',
     setup: { beaker: 'FeCl3' },
     steps: [
-      { text: '取试管，加入少量氯化铁溶液（黄色）', check: (s) => s.reagentAdded },
-      { text: '滴加硫氰化钾溶液', check: (s) => s.scnAdded },
-      { text: '观察溶液变为血红色 → 证明含 Fe³⁺', check: (s) => s.reacted },
-      { text: '对比：向硫酸亚铁溶液中加 KSCN，无明显变化', check: (s) => s.contrastDone }
+      { text: 'Take a test tube and add a small amount of iron(III) chloride solution (yellow)', check: (s) => s.reagentAdded },
+      { text: 'Add potassium thiocyanate solution drop by drop', check: (s) => s.scnAdded },
+      { text: 'Observe the solution turning blood red → confirms Fe³⁺ is present', check: (s) => s.reacted },
+      { text: 'Contrast: add KSCN to iron(II) sulfate solution — no visible change', check: (s) => s.contrastDone }
     ]
   },
   {
     id: 'cuoh2_prepare',
-    name: '氢氧化铜的制备与分解',
-    level: '初中·高中 · 沉淀反应',
-    objective: '用 NaOH 和 CuSO₄ 制备蓝色 Cu(OH)₂ 沉淀，再加热分解为黑色 CuO。',
-    principles: 'CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄；Cu(OH)₂ —Δ→ CuO + H₂O。',
+    name: 'Preparing and Decomposing Copper Hydroxide',
+    level: 'Middle–High school · Precipitation',
+    objective: 'Prepare blue Cu(OH)₂ precipitate from NaOH and CuSO₄, then heat it to decompose into black CuO.',
+    principles: 'CuSO₄ + 2NaOH → Cu(OH)₂↓ + Na₂SO₄; Cu(OH)₂ —Δ→ CuO + H₂O.',
     setup: {},
     steps: [
-      { text: '取试管，加入硫酸铜溶液', check: (s) => s.reagentAdded },
-      { text: '滴加氢氧化钠溶液，生成蓝色絮状沉淀', check: (s) => s.precipitate },
-      { text: '点燃酒精灯，加热试管（试管夹夹持，先预热）', check: (s) => s.heated },
-      { text: '观察蓝色沉淀变黑（生成 CuO）', check: (s) => s.decomposed }
+      { text: 'Take a test tube and add copper(II) sulfate solution', check: (s) => s.reagentAdded },
+      { text: 'Add sodium hydroxide solution drop by drop; a blue flocculent precipitate forms', check: (s) => s.precipitate },
+      { text: 'Light the alcohol lamp and heat the test tube (held with a tube clamp, preheat first)', check: (s) => s.heated },
+      { text: 'Observe the blue precipitate turning black (CuO forms)', check: (s) => s.decomposed }
     ]
   },
   {
     id: 'free_explore',
-    name: '自由探究：任何试剂都能试',
-    level: '自由模式',
-    objective: '从试剂架取用任意试剂与仪器，自由混合、加热、观察现象。',
-    principles: '超过 40 种试剂、40+ 条反应规则，混合即见现象。',
+    name: 'Free Exploration: try any reagent',
+    level: 'Free mode',
+    objective: 'Pick any reagents and apparatus from the shelves, mix and heat them freely, and watch what happens.',
+    principles: '40+ reagents and 40+ reaction rules — mix and see the results.',
     setup: {},
     steps: [
-      { text: '从左侧「试剂架」点击试剂 → 选择目标容器加入', check: () => true },
-      { text: '从右侧「仪器栏」添加仪器到台面', check: () => true },
-      { text: '选中容器后可用「加热 / 搅拌 / 倾倒 / 检视」等操作', check: () => true }
+      { text: 'Click a reagent on the left "Reagent shelf" → choose a target container to add it', check: () => true },
+      { text: 'Add apparatus to the bench from the right "Apparatus" panel', check: () => true },
+      { text: 'Select a container to access actions such as Heat / Stir / Pour / Inspect', check: () => true }
     ]
   }
 ];
