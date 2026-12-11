@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta
+      name="description"
+      content="Balance Bot — a push-recovery humanoid in the browser: Rapier rigid bodies, implicit joint servos, sticky-sole anchors and capture-point stepping. Shove it and watch it catch itself."
+    />
+    <title>Balance Bot · 推不倒的平衡机器人</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script>
+      window.addEventListener("error", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent =
+          "Failed to load: " + (e.message || "unknown error") +
+          ". Start the local server with `npm run dev`, then open http://127.0.0.1:8000/";
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = "Runtime error: " + ((e.reason && e.reason.message) || e.reason || "unknown");
+      });
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div class="hud tl">
+      <div class="title" data-i18n="app.title">Balance Bot</div>
+      <div class="subtitle" data-i18n="app.subtitle">PUSH-RECOVERY HUMANOID</div>
+    </div>
+
+    <div class="hud tr">
+      <div class="panel">
+        <div class="row"><span class="k" data-i18n="status.mode">STATE</span><span class="v ok" id="v-mode">STANDING</span></div>
+        <div class="row"><span class="k" data-i18n="status.tilt">TILT</span><span class="v" id="v-tilt">0°</span></div>
+        <div class="row"><span class="k" data-i18n="status.vel">COM VEL</span><span class="v" id="v-vel">0.00 m/s</span></div>
+        <div class="row"><span class="k" data-i18n="status.arm">REFLEX</span><span class="v" id="v-arm">0%</span></div>
+        <div class="row"><span class="k">GRIP</span><span class="v" id="v-anch">LR</span></div>
+      </div>
+      <button class="lang" id="b-lang">中文 / EN</button>
+    </div>
+
+    <div class="hud bl">
+      <div class="panel btns">
+        <span></span>
+        <button id="b-fwd" data-i18n="push.fwd">Forward</button>
+        <span></span>
+        <button id="b-left" data-i18n="push.left">Left</button>
+        <button id="b-back" data-i18n="push.back">Back</button>
+        <button id="b-right" data-i18n="push.right">Right</button>
+        <button id="b-ball" data-i18n="push.ball">Throw ball</button>
+        <button id="b-shove" class="danger" data-i18n="push.shove">Shove!</button>
+        <button id="b-reset" data-i18n="ui.reset">Reset</button>
+        <button id="b-balance" data-i18n="ui.balance">Balance</button>
+        <button id="b-debug" class="off" data-i18n="ui.debug">Debug</button>
+      </div>
+      <div class="hint" data-i18n="hint">
+        Arrows push · click the robot to shove it · B ball · R reset · Space balance on/off
+      </div>
+      <div class="footnote" data-i18n="footnote">
+        Rapier rigid bodies · implicit joint servos · sticky-sole anchors · capture-point stepping
+      </div>
+    </div>
+
+    <div id="boot-error" hidden></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "balance-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Balance Bot demo: a push-recovery humanoid that catches itself after shoves — Rapier (Apache-2.0) rigid bodies with implicit joint servos, sticky-sole anchors and capture-point stepping, rendered with Three.js. Bilingual EN/中文 UI. The balance controller runs headless-verified in Node (src/test/headless.mjs, 7/7 scenarios).",
+  "author": "AIRobotSim Contributors",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node src/test/headless.mjs"
+  }
+}

@@ -22,6 +22,9 @@ Nine demos land in the site:
      MIT), copied from ``demo/Auto-Drive-Car`` (no build).
   9. ``physics-city/``           — eulerjs rigid-body driving city with ragdoll
      pedestrians, copied from ``demo/Physics-City`` (bundled ESM engine, no build).
+ 10. ``balance-bot/``            — push-recovery humanoid (Rapier rigid bodies,
+     implicit joint servos, sticky-sole anchors, capture-point stepping),
+     copied from ``demo/Balance-Bot`` (bundled ESM physics, no build).
 
 Usage::
 
@@ -76,6 +79,10 @@ AUTO_DRIVE_CAR_DIRS = ["src", "assets", "vendor"]
 SRC_PHYSICS_CITY = REPO / "demo" / "Physics-City"
 PHYSICS_CITY_FILES = ["index.html", "package.json", "README.md"]
 PHYSICS_CITY_DIRS = ["src", "vendor"]
+
+SRC_BALANCE_BOT = REPO / "demo" / "Balance-Bot"
+BALANCE_BOT_FILES = ["index.html", "package.json", "README.md", "LICENSE"]
+BALANCE_BOT_DIRS = ["src", "vendor"]
 
 dst_dir = SITE / "public" / "demos"
 
@@ -174,6 +181,12 @@ def prepare_physics_city() -> None:
     )
 
 
+def prepare_balance_bot() -> None:
+    _copy_static_demo(
+        "balance-bot", SRC_BALANCE_BOT, BALANCE_BOT_FILES, BALANCE_BOT_DIRS
+    )
+
+
 def prepare_chemlab() -> bool:
     """Build chemlab with Vite (relative base) and copy dist into the site."""
     npm = shutil.which("npm")
@@ -225,6 +238,7 @@ def main() -> None:
     prepare_hexapod_playground()
     prepare_auto_drive_car()
     prepare_physics_city()
+    prepare_balance_bot()
     if not args.skip_chemlab:
         prepare_chemlab()
     else:

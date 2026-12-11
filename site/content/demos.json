@@ -12,8 +12,16 @@
       "hint_en": "Drag to rotate · scroll to zoom",
       "footnote": "场景由 citymap 白模 + 程序化细节层实时生成，单文件自包含 · Three.js 实时渲染",
       "footnote_en": "Scene generated live from the citymap white model + procedural detail layers · single self-contained file · Three.js real-time rendering",
-      "tags": ["Three.js", "实时渲染", "程序化城市"],
-      "tags_en": ["Three.js", "Real-time Rendering", "Procedural City"]
+      "tags": [
+        "Three.js",
+        "实时渲染",
+        "程序化城市"
+      ],
+      "tags_en": [
+        "Three.js",
+        "Real-time Rendering",
+        "Procedural City"
+      ]
     },
     {
       "id": "robot-arm",
@@ -27,8 +35,16 @@
       "hint_en": "Drag the J1–J6 sliders · switch palettes from the THEME dropdown",
       "footnote": "正/逆运动学 + 抓取状态机 + 末端相机/力矩模拟遥测，读数均为仿真值 · Three.js",
       "footnote_en": "Forward/inverse kinematics + grasping state machine + wrist camera/torque telemetry — all readings are simulated · Three.js",
-      "tags": ["Three.js", "六轴机械臂", "FK / IK"],
-      "tags_en": ["Three.js", "Six-Axis Arm", "FK / IK"]
+      "tags": [
+        "Three.js",
+        "六轴机械臂",
+        "FK / IK"
+      ],
+      "tags_en": [
+        "Three.js",
+        "Six-Axis Arm",
+        "FK / IK"
+      ]
     },
     {
       "id": "chemlab",
@@ -41,8 +57,16 @@
       "hint_en": "Click apparatus and reagents to start an experiment",
       "footnote": "Vite + Three.js 构建的独立实验应用，纯前端运行 · 无真实化学危险",
       "footnote_en": "A standalone experiment app built with Vite + Three.js, purely frontend · no real chemical hazards",
-      "tags": ["Three.js", "虚拟实验", "交互式"],
-      "tags_en": ["Three.js", "Virtual Experiments", "Interactive"]
+      "tags": [
+        "Three.js",
+        "虚拟实验",
+        "交互式"
+      ],
+      "tags_en": [
+        "Three.js",
+        "Virtual Experiments",
+        "Interactive"
+      ]
     },
     {
       "id": "smart-factory",
@@ -56,8 +80,16 @@
       "hint_en": "Drag the TANK FIELD slider · toggle INSTANCED / MESHES rendering",
       "footnote": "InstancedMesh 与逐 Mesh 渲染的实时帧率/Draw Call 对比 · Three.js 实时渲染",
       "footnote_en": "Live FPS / draw-call comparison of InstancedMesh vs individual-mesh rendering · Three.js",
-      "tags": ["Three.js", "InstancedMesh", "渲染性能"],
-      "tags_en": ["Three.js", "InstancedMesh", "Rendering Perf"]
+      "tags": [
+        "Three.js",
+        "InstancedMesh",
+        "渲染性能"
+      ],
+      "tags_en": [
+        "Three.js",
+        "InstancedMesh",
+        "Rendering Perf"
+      ]
     },
     {
       "id": "smart-factory-twin",
@@ -71,8 +103,16 @@
       "hint_en": "INJECT FAULT breaks a cell · REPAIR ALL restores the line",
       "footnote": "双机械臂 FK/IK + AGV 调度 + 产线 KPI/告警遥测（均为仿真值）· Three.js 实时渲染",
       "footnote_en": "Two FK/IK arms + AGV dispatch + production KPI/alarm telemetry (all simulated) · Three.js",
-      "tags": ["Three.js", "数字孪生", "AGV 物流"],
-      "tags_en": ["Three.js", "Digital Twin", "AGV Logistics"]
+      "tags": [
+        "Three.js",
+        "数字孪生",
+        "AGV 物流"
+      ],
+      "tags_en": [
+        "Three.js",
+        "Digital Twin",
+        "AGV Logistics"
+      ]
     },
     {
       "id": "procedural-city",
@@ -86,8 +126,16 @@
       "hint_en": "Reroll the seed / town character · switch Top / Street camera presets",
       "footnote": "基于开源 citygen（MIT）路网与街区算法，全程序化几何无外部素材 · Three.js",
       "footnote_en": "Street networks and blocks from the open-source citygen (MIT), fully procedural geometry with zero assets · Three.js",
-      "tags": ["Three.js", "程序化生成", "路网"],
-      "tags_en": ["Three.js", "Procedural", "Road Networks"]
+      "tags": [
+        "Three.js",
+        "程序化生成",
+        "路网"
+      ],
+      "tags_en": [
+        "Three.js",
+        "Procedural",
+        "Road Networks"
+      ]
     },
     {
       "id": "hexapod-playground",
@@ -101,8 +149,16 @@
       "hint_en": "Pose it with the IK sliders · switch to WALKING GAITS and press Play",
       "footnote": "运动学求解器移植自开源 mithi/hexapod（Apache-2.0）· Three.js",
       "footnote_en": "Kinematics solvers ported from the open-source mithi/hexapod (Apache-2.0) · Three.js",
-      "tags": ["Three.js", "六足机器人", "逆运动学"],
-      "tags_en": ["Three.js", "Hexapod", "Inverse Kinematics"]
+      "tags": [
+        "Three.js",
+        "六足机器人",
+        "逆运动学"
+      ],
+      "tags_en": [
+        "Three.js",
+        "Hexapod",
+        "Inverse Kinematics"
+      ]
     },
     {
       "id": "auto-drive-car",
@@ -116,8 +172,16 @@
       "hint_en": "FUZZY AUTOPILOT drives itself · A/D steer in manual mode",
       "footnote": "运动模型/传感器/模糊规则移植自开源 Car-Simulator（MIT），三条赛道均通过无头验证 · Three.js",
       "footnote_en": "Motion model, sensors and fuzzy rules ported from the open-source Car-Simulator (MIT); all three tracks validated headless · Three.js",
-      "tags": ["Three.js", "模糊控制", "自动驾驶"],
-      "tags_en": ["Three.js", "Fuzzy Control", "Autonomous Driving"]
+      "tags": [
+        "Three.js",
+        "模糊控制",
+        "自动驾驶"
+      ],
+      "tags_en": [
+        "Three.js",
+        "Fuzzy Control",
+        "Autonomous Driving"
+      ]
     },
     {
       "id": "physics-city",
@@ -131,8 +195,39 @@
       "hint_en": "W/S throttle & brake · A/D steer · V camera",
       "footnote": "刚体引擎为开源 eulerjs（MIT，soft-step/XPBD 双求解器）· Three.js",
       "footnote_en": "Rigid bodies by the open-source eulerjs engine (MIT, soft-step & XPBD solvers) · Three.js",
-      "tags": ["Three.js", "刚体物理", "布娃娃"],
-      "tags_en": ["Three.js", "Rigid Bodies", "Ragdolls"]
+      "tags": [
+        "Three.js",
+        "刚体物理",
+        "布娃娃"
+      ],
+      "tags_en": [
+        "Three.js",
+        "Rigid Bodies",
+        "Ragdolls"
+      ]
+    },
+    {
+      "id": "balance-bot",
+      "title": "推不倒的平衡机器人",
+      "title_en": "Balance Bot",
+      "description": "一台 58 公斤的铰接人形机器人站在你面前——推它一把，踝策略、髋策略、猫式手臂反射和捕获点跨步轮番上阵把它拉回来；猛推超过脚底握力极限，它会诚实地倒下。关节伺服、刚体、脚底锚定全部实时求解。",
+      "description_en": "A 58 kg articulated humanoid stands ready — shove it and watch ankle strategy, hip strategy, a cat-like arm reflex and capture-point stepping fight to pull it back. Shove past the grip limit of its soles and it honestly falls. Joint servos, rigid bodies and sticky-sole anchors, all solved in real time.",
+      "src": "/demos/balance-bot/index.html",
+      "poster": "/posters/balance-bot.jpg",
+      "hint": "按钮或方向键推搡 · 点击机器人推一把 · B 扔球 · 空格 关闭平衡看它瘫倒",
+      "hint_en": "Buttons or arrows push · click the robot to shove · B ball · Space toggles balance",
+      "footnote": "刚体引擎为开源 Rapier（Apache-2.0，wasm）· 隐式关节伺服 · Three.js",
+      "footnote_en": "Rigid bodies by open-source Rapier (Apache-2.0, wasm) · implicit joint servos · Three.js",
+      "tags": [
+        "Rapier",
+        "刚体物理",
+        "平衡控制"
+      ],
+      "tags_en": [
+        "Rapier",
+        "Rigid Bodies",
+        "Balance Control"
+      ]
     }
   ]
 }
