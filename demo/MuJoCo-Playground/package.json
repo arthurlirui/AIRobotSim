@@ -1,0 +1,13 @@
+{
+  "name": "mujoco-playground",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MuJoCo Playground: Google DeepMind's MuJoCo physics engine compiled to WebAssembly (official @mujoco/mujoco bindings, Apache-2.0) rendered with Three.js. Three interactive scenes — a servo-held humanoid you can shove (with a toggleable ankle+hip balance reflex), a six-axis arm with live joint sliders, and a demolishable block tower. Mouse-grab interaction applies spring forces through mjData.xfrc_applied. The physics runs headless-verified in Node (sim/test/headless.mjs, 8/8 checks).",
+  "author": "AIRobotSim Contributors",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node sim/test/headless.mjs"
+  }
+}

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1220" />
+    <meta
+      name="description"
+      content="MuJoCo Playground — Google DeepMind's MuJoCo physics engine compiled to WebAssembly, rendered with Three.js. Shove a servo-held humanoid, drive a six-axis arm, demolish a block tower — all in your browser, no install."
+    />
+    <title>MuJoCo Playground · 浏览器里的机器人物理仿真</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script>
+      window.addEventListener("error", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent =
+          "Failed to load: " + (e.message || "unknown error") +
+          ". Start the local server with `npm run dev`, then open http://127.0.0.1:8000/";
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        var el = document.getElementById("boot-error");
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = "Runtime error: " + ((e.reason && e.reason.message) || e.reason || "unknown");
+      });
+    </script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three.module.js",
+          "three/addons/": "./vendor/addons/",
+          "mujoco": "./vendor/mujoco/mujoco.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div class="hud tl">
+      <div class="title">MuJoCo Playground</div>
+      <div class="subtitle">RESEARCH-GRADE PHYSICS · IN YOUR BROWSER</div>
+      <div class="credit">MuJoCo (Apache-2.0) © Google DeepMind, compiled to WebAssembly</div>
+    </div>
+
+    <div class="hud tr">
+      <div id="scene-tabs" class="tabs">
+        <button data-scene="pushbot" class="active">Push Bot</button>
+        <button data-scene="arm">Arm &amp; Blocks</button>
+        <button data-scene="tower">Block Tower</button>
+      </div>
+      <div class="panel">
+        <div class="row"><span class="k">TIME</span><span class="v" id="v-time">0.0 s</span></div>
+        <div class="row"><span class="k">CONTACTS</span><span class="v" id="v-contacts">0</span></div>
+        <div class="row"><span class="k">FPS</span><span class="v" id="v-fps">— fps</span></div>
+      </div>
+      <div id="wrap-assist" class="assist">
+        <span>BALANCE ASSIST</span>
+        <button id="b-assist" class="on">ON</button>
+      </div>
+    </div>
+
+    <div class="hud br">
+      <div id="wrap-sliders" class="panel sliders" hidden>
+        <div class="panel-title">JOINTS</div>
+        <div id="scene-controls"></div>
+      </div>
+    </div>
+
+    <div class="hud bl">
+      <div class="btns">
+        <button id="b-reset">Reset (R)</button>
+        <button id="b-pause">Pause (Space)</button>
+      </div>
+      <div id="hint" class="hint"></div>
+    </div>
+
+    <div id="loading" class="overlay" hidden>
+      <div class="spinner"></div>
+      <div>Loading MuJoCo physics engine…</div>
+    </div>
+    <div id="boot-error" class="overlay error" hidden></div>
+  </body>
+  <script type="module" src="./src/main.js"></script>
+</html>
