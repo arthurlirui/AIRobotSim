@@ -174,7 +174,8 @@ const en = {
     kicker: "SIMULATION MODULE",
     back: "Back to live demos",
     demosKicker: "01 / LIVE DEMOS",
-    capabilitiesKicker: "02 / KERNEL CAPABILITIES",
+    linksKicker: "02 / ECOSYSTEM",
+    capabilitiesKicker: "03 / KERNEL CAPABILITIES",
     demoCount: "{n} live demos",
     emptyTitle: "Browser demo in the making",
     emptyDesc:
@@ -450,7 +451,8 @@ const zh: Strings = {
     kicker: "仿真模块",
     back: "返回在线体验",
     demosKicker: "01 / 在线体验",
-    capabilitiesKicker: "02 / 内核能力",
+    linksKicker: "02 / 生态资源",
+    capabilitiesKicker: "03 / 内核能力",
     demoCount: "{n} 个实时 Demo",
     emptyTitle: "浏览器 Demo 建设中",
     emptyDesc:

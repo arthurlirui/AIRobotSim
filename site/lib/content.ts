@@ -66,6 +66,18 @@ export interface ModuleCapability {
   desc_en?: string;
 }
 
+/** 模块页生态外链卡（如 Live MuJoCo 官方在线版） */
+export interface ModuleLinkItem {
+  title: string;
+  desc: string;
+  href: string;
+  /** 标题旁的小徽章，如「官方」 */
+  badge?: string;
+  title_en?: string;
+  desc_en?: string;
+  badge_en?: string;
+}
+
 export interface ModuleItem {
   /** 路由 slug（/modules/<slug>），同时是 DemoItem.category 的取值 */
   slug: string;
@@ -73,6 +85,8 @@ export interface ModuleItem {
   tagline: string;
   description: string;
   capabilities: ModuleCapability[];
+  /** 生态外链区（缺省不渲染），显示在在线体验与内核能力之间 */
+  links?: ModuleLinkItem[];
   name_en?: string;
   tagline_en?: string;
   description_en?: string;

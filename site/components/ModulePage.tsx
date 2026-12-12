@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowLeft, Cpu, FlaskConical, Radio, Building2, Home } from "lucide-react";
+import { ArrowLeft, Cpu, FlaskConical, Radio, Building2, Home, ExternalLink } from "lucide-react";
 import type { DemoItem, ModuleItem } from "@/lib/content";
 import { pick } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
@@ -94,6 +94,53 @@ export default function ModulePage({
           )}
         </div>
       </section>
+
+      {/* 生态外链卡（modules.json links，缺省不渲染） */}
+      {mod.links?.length ? (
+        <section className="section-grid relative py-8">
+          <div className="mx-auto max-w-6xl px-6">
+            <p className="mb-8 font-mono text-xs tracking-widest text-cyan-400">
+              {t.modulePage.linksKicker}
+            </p>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {mod.links.map((l, i) => (
+                <motion.a
+                  key={i}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.45, delay: (i % 2) * 0.08 }}
+                  className={cn(
+                    "glass group flex items-start gap-4 rounded-2xl p-6 transition-all",
+                    "hover:border-cyan-400/30 hover:shadow-[0_0_50px_-18px_rgba(34,211,238,0.4)]"
+                  )}
+                >
+                  <ExternalLink
+                    className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    aria-hidden
+                  />
+                  <span className="min-w-0">
+                    <span className="flex flex-wrap items-center gap-2 text-sm font-semibold text-zinc-100">
+                      {pick(l, "title", lang)}
+                      {l.badge ? (
+                        <span className="rounded-full border border-cyan-400/30 px-2 py-0.5 font-mono text-[10px] tracking-wide text-cyan-300">
+                          {pick(l, "badge", lang)}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="mt-1.5 block text-xs leading-6 text-zinc-400">
+                      {pick(l, "desc", lang)}
+                    </span>
+                  </span>
+                </motion.a>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       {/* 内核能力卡 */}
       <section className="section-grid relative py-16">

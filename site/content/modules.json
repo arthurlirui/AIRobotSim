@@ -68,6 +68,17 @@
           "title_en": "RL training environments",
           "desc_en": "Gym-style navigation inside 3DGS scenes with a dependency-free REINFORCE/PPO-style trainer, runnable end to end."
         }
+      ],
+      "links": [
+        {
+          "title": "Live MuJoCo 官方在线版",
+          "desc": "DeepMind 官方 WebAssembly 版 MuJoCo Studio：无需安装，拖入 MJCF/XML 模型或粘贴 GitHub 模型链接即可交互仿真，本站 MuJoCo Playground 用的正是同一颗引擎。",
+          "href": "https://live.mujoco.org/",
+          "badge": "官方",
+          "title_en": "Live MuJoCo (official)",
+          "desc_en": "DeepMind's official WebAssembly MuJoCo Studio: no install — drag in MJCF/XML models or paste a GitHub model link to simulate interactively. It runs the very same engine as our MuJoCo Playground.",
+          "badge_en": "OFFICIAL"
+        }
       ]
     },
     {
