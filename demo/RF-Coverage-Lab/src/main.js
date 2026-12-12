@@ -352,6 +352,10 @@ bindCameraButtons();
 syncStations();
 recomputeCoverage();
 
+// deterministic-capture / e2e handshake: set once boot + first coverage pass
+// are done, so verifiers wait for real readiness instead of fixed sleeps
+window.__ready = true;
+
 // Exposed for the headless verifier (and curious visitors)
 window.__LAB__ = {
   state,

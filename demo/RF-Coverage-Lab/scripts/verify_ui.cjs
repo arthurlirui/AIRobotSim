@@ -67,9 +67,14 @@ async function assertServerIdentity() {
     await assertServerIdentity();
     await page.goto(`${URL}?e2e=1`, { waitUntil: "networkidle2", timeout: 60_000 });
     await page.waitForSelector("canvas", { timeout: 30_000 });
+    // boot handshake instead of a fixed sleep: the app sets window.__ready
+    // after the first coverage pass, so cold starts can't race the probe
+    await page.waitForFunction(() => window.__ready === true, {
+      timeout: 60_000, polling: 250,
+    });
 
     // WebGL must actually advance: two frames must differ
-    await new Promise((r) => setTimeout(r, 3500));
+    await new Promise((r) => setTimeout(r, 1500));
     const f1 = await page.screenshot({ encoding: "binary" });
     await new Promise((r) => setTimeout(r, 900));
     const f2 = await page.screenshot({ encoding: "binary" });
