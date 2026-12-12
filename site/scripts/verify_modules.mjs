@@ -191,6 +191,21 @@ await verifyLiveDemo(
     },
   }
 );
+await verifyLiveDemo(
+  "rf-coverage-lab",
+  `${base}/demos/rf-coverage-lab/index.html?e2e=1`,
+  {
+    extraCheck: async (page) => {
+      // ?e2e=1 自检：NR 覆盖远大于 THz（6G 覆盖难题），机器人链路遥测存在
+      const report = await page
+        .waitForFunction(() => window.__E2E__ != null, { timeout: 90_000, polling: 500 })
+        .then(() => page.evaluate(() => window.__E2E__));
+      if (report.ok && report.thzCoveredPct < report.nrCoveredPct)
+        ok(`rf-coverage-lab e2e NR ${report.nrCoveredPct.toFixed(0)}% vs THz ${report.thzCoveredPct.toFixed(0)}%`);
+      else bad("rf-coverage-lab e2e", JSON.stringify(report).slice(0, 200));
+    },
+  }
+);
 
 await browser.close();
 console.log(`\n截图目录：${shots}`);

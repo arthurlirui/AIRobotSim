@@ -286,6 +286,30 @@
         "Aerial Reconstruction",
         "Shadow Heights"
       ]
+    },
+    {
+      "id": "rf-coverage-lab",
+      "category": "wireless",
+      "title": "无线 6G 覆盖实验室",
+      "title_en": "RF Coverage Lab",
+      "description": "comm/ 内核的信道模型 1:1 移植到浏览器：5G NR sub-6、mmWave（含 60 GHz 氧吸收峰）、THz 140 GHz 分子吸收逐像素绘制成城市覆盖热力图——切到 THz 看城市变暗，6G 覆盖难题一目了然。",
+      "description_en": "The comm/ kernel's channel models ported 1:1 to your browser: 5G NR sub-6, mmWave (60 GHz oxygen peak included) and THz 140 GHz molecular absorption painted pixel-by-pixel as a city coverage heatmap — switch to THz and watch the city go dark.",
+      "src": "/demos/rf-coverage-lab/index.html",
+      "poster": "/posters/rf-coverage-lab.jpg",
+      "hint": "拖动基站塔换址 · 左键拖拽旋转视角 · 切 THz 看覆盖坍缩",
+      "hint_en": "Drag a gNB tower to re-site it · drag to orbit · switch to THz and watch coverage collapse",
+      "footnote": "38.901 CI / Friis+分子吸收 / kTB 噪声 / Shannon 容量均为 comm/ 内核公式 · 2.5D LoS 遮挡 · Three.js",
+      "footnote_en": "38.901 CI / Friis + molecular absorption / kTB noise / Shannon capacity, all kernel formulas from comm/ · 2.5-D LoS blockage · Three.js",
+      "tags": [
+        "6G",
+        "信道模型",
+        "覆盖热力图"
+      ],
+      "tags_en": [
+        "6G",
+        "Channel Models",
+        "Coverage Map"
+      ]
     }
   ]
 }
