@@ -48,6 +48,8 @@ VIDEOS = [
     ("robot-missions", "examples/demos/output_demos/demo8_robot_missions.mp4", 12),
     ("robot-arm-simulator", "demo/Robot-Arm-Simulator/output_demos/robot_arm_demo.mp4", 28),
     ("humanoid-walk", "assets/demo_berkeley_humanoid_lite.mp4", 1),
+    ("mujoco-playground", "demo/MuJoCo-Playground/output_demos/mujoco_playground_demo.mp4", 8),
+    ("rf-coverage-lab", "demo/RF-Coverage-Lab/output_demos/rf_coverage_lab_demo.mp4", 4),
 ]
 
 force = "--force" in sys.argv
