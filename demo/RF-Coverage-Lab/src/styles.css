@@ -1,0 +1,82 @@
+/* RF Coverage Lab — dark lab HUD (same family as the other site demos) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #07080f;
+  --glass: rgba(13, 16, 27, 0.82);
+  --line: rgba(148, 163, 184, 0.16);
+  --text: #e2e8f0;
+  --dim: #94a3b8;
+  --accent: #38bdf8;
+}
+
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+  font: 13px/1.45 ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; }
+
+#app { position: fixed; inset: 0; }
+#app canvas { display: block; }
+#app.hover-station { cursor: grab; }
+#app.dragging { cursor: grabbing; }
+
+.hud { position: fixed; z-index: 10; background: var(--glass);
+  border: 1px solid var(--line); border-radius: 12px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); }
+
+/* ---- top bar ---- */
+.hud-top { top: 14px; left: 14px; right: 14px; display: flex; align-items: center;
+  gap: 18px; flex-wrap: wrap; padding: 10px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo { display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 7px; font-weight: 700; font-size: 14px;
+  background: linear-gradient(135deg, #38bdf8, #a855f7); color: #06070c; }
+.title { font-weight: 700; letter-spacing: 0.08em; font-size: 13px; }
+.sub { color: var(--dim); font-size: 11px; }
+
+.chip-row { display: flex; align-items: center; gap: 6px; }
+.row-label { color: var(--dim); font-size: 10px; letter-spacing: 0.12em; margin-right: 2px; }
+
+.chip { border: 1px solid var(--line); background: rgba(148, 163, 184, 0.07);
+  color: var(--dim); border-radius: 999px; padding: 5px 12px; font: inherit;
+  font-size: 11px; letter-spacing: 0.04em; cursor: pointer; transition: all 0.15s; }
+.chip:hover { color: var(--text); border-color: rgba(148, 163, 184, 0.4); }
+.chip.on { background: linear-gradient(90deg, #38bdf8, #a855f7); color: #06070c;
+  border-color: transparent; font-weight: 700; }
+
+.sliders { display: flex; gap: 18px; }
+.slider { display: flex; align-items: center; gap: 8px; }
+.slider input[type="range"] { width: 110px; accent-color: var(--accent); }
+.slider-val { min-width: 58px; font-size: 11px; color: var(--accent); }
+
+/* ---- right panel ---- */
+.hud-panel { top: 86px; right: 14px; width: 250px; padding: 14px 16px; }
+.panel-title { font-size: 10px; letter-spacing: 0.16em; color: var(--accent);
+  border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+
+.tm-grid { display: grid; grid-template-columns: 1fr auto; row-gap: 6px;
+  column-gap: 10px; padding-top: 10px; }
+.tm-grid .key { color: var(--dim); font-size: 11px; }
+.tm-grid .val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.val.los-ok { color: #4ade80; }
+.val.los-bad { color: #f87171; }
+
+.event-log { padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.evt { font-size: 11px; color: var(--dim); }
+.evt .evt-t { color: #475569; margin-right: 6px; }
+.evt-ok { color: #4ade80; }
+.evt-bad { color: #f87171; }
+.evt-ho { color: #38bdf8; }
+.evt-info { color: #c4b5fd; }
+
+.legend { padding-top: 8px; }
+.legend-bar { height: 10px; border-radius: 5px;
+  background: linear-gradient(90deg, #060830, #0c28be, #1e9ec2, #3aca82, #f6d632); }
+.legend-labels { display: flex; justify-content: space-between; color: #475569;
+  font-size: 10px; margin-top: 3px; }
+
+.hint { margin-top: 14px; color: #64748b; font-size: 11px; line-height: 1.55; }
+
+@media (max-width: 900px) {
+  .hud-panel { display: none; }
+  .sub { display: none; }
+}

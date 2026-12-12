@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RF Coverage Lab — AIRobotSim</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2307080f'/%3E%3Cpath d='M12 13v7M12 13l6-6M12 13L6 7' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./src/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/core": "./vendor/three.core.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- top bar -->
+  <header class="hud hud-top">
+    <div class="brand">
+      <span class="logo">A</span>
+      <span class="title">RF COVERAGE LAB</span>
+      <span class="sub">wireless 6G simulation · comm/ kernel models in your browser</span>
+    </div>
+    <div id="tech-bar" class="chip-row"></div>
+    <div class="chip-row">
+      <span class="row-label">MAP</span>
+      <span id="mode-bar" class="chip-row">
+        <button class="chip on" data-mode="heat">HEATMAP</button>
+        <button class="chip" data-mode="server">BEST SERVER</button>
+      </span>
+    </div>
+    <div class="sliders">
+      <label class="slider">
+        <span class="row-label">TX POWER</span>
+        <input id="tx-power" type="range" />
+        <span id="tx-power-val" class="slider-val"></span>
+      </label>
+      <label class="slider">
+        <span class="row-label">gNB HEIGHT</span>
+        <input id="bs-height" type="range" />
+        <span id="bs-height-val" class="slider-val"></span>
+      </label>
+    </div>
+    <div class="chip-row">
+      <button id="cam-orbit" class="chip">ORBIT</button>
+      <button id="cam-top" class="chip">TOP</button>
+      <button id="cam-street" class="chip">STREET</button>
+    </div>
+  </header>
+
+  <!-- right telemetry panel -->
+  <aside class="hud hud-panel">
+    <div class="panel-title">LINK TELEMETRY</div>
+    <div class="tm-grid">
+      <span class="key">Serving cell</span><span id="tm-cell" class="val">—</span>
+      <span class="key">RSRP</span><span id="tm-rsrp" class="val">—</span>
+      <span class="key">SNR</span><span id="tm-snr" class="val">—</span>
+      <span class="key">Capacity</span><span id="tm-cap" class="val">—</span>
+      <span class="key">Distance</span><span id="tm-dist" class="val">—</span>
+      <span class="key">State</span><span id="tm-los" class="val">—</span>
+    </div>
+    <div class="panel-title" style="margin-top:14px">EVENT LOG</div>
+    <div id="event-log" class="event-log"></div>
+    <div class="panel-title" style="margin-top:14px">RSRP SCALE</div>
+    <div class="legend">
+      <div class="legend-bar"></div>
+      <div class="legend-labels"><span>−135 dBm</span><span>−60 dBm</span></div>
+    </div>
+    <p class="hint">
+      Drag a gNB tower to re-site it · drag empty space to orbit · switch to
+      THz 140 GHz and watch the city go dark — that is the 6G coverage
+      problem in one picture.
+    </p>
+  </aside>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

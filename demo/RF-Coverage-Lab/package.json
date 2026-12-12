@@ -1,0 +1,13 @@
+{
+  "name": "rf-coverage-lab",
+  "private": true,
+  "version": "1.0.0",
+  "description": "RF Coverage Lab: wireless 6G simulation in the browser — the comm/ kernel's statistical channel models (5G NR sub-6 CI, mmWave with oxygen absorption, THz with molecular absorption), link budget (kTB noise / SNR / Shannon capacity) and a 2.5-D LoS blockage test, painted as a live city coverage heatmap. Three draggable gNBs, a patrolling robot with real-time handover/outage telemetry. No build — native ESM + import map with vendored Three.js.",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node scripts/headless.mjs",
+    "verify": "node scripts/verify_ui.cjs"
+  },
+  "license": "MIT"
+}
