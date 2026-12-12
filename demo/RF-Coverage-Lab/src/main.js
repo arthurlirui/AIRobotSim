@@ -10,6 +10,9 @@ import { renderCoverage, samplePoint, MAP_RES } from "./coverage.js";
 
 const container = document.getElementById("app");
 const e2e = new URLSearchParams(location.search).has("e2e");
+// ?capture=1: deterministic video mode — freeze the rAF loop, the capture
+// script drives everything (tech schedule, robot patrol, camera) via __setTime
+const capture = new URLSearchParams(location.search).has("capture");
 
 // ---------------------------------------------------------------------------
 // State
@@ -339,7 +342,40 @@ function frame() {
     coverageDirty = false;
   }
   view.renderer.render(view.scene, view.camera);
+  // ---- deterministic capture (?capture=1) ------------------------------------
+// Schedule: NR sub-6 → 60 GHz mmWave (oxygen absorption) → THz (city goes
+// dark) → back to NR. Robot patrol and the camera orbit are pure functions
+// of t, so a re-record is frame-for-frame reproducible.
+if (capture) {
+  let capClock = 0;
+  const capTech = (t) => (t < 9 ? "nr" : t < 18 ? "mmwave60" : t < 26 ? "thz" : "nr");
+  const capCam = (t) => {
+    const r = 265;
+    const theta = 0.11 * t;
+    view.camera.position.set(r * Math.cos(theta), 205, r * Math.sin(theta));
+    view.camera.lookAt(0, 0, 0);
+  };
+  window.__duration = 28;
+  window.__setTime = (t) => {
+    const want = capTech(t);
+    if (state.techId !== want) setTech(want);
+    if (coverageDirty) {
+      recomputeCoverage();
+      coverageDirty = false;
+      lastCoverageTime = performance.now();
+    }
+    const dt = 1 / 120;
+    while (capClock + dt <= t + 1e-9) {
+      advanceRobot(dt);
+      capClock += dt;
+    }
+    updateTelemetry();
+    capCam(t);
+    view.renderer.render(view.scene, view.camera);
+  };
+} else {
   requestAnimationFrame(frame);
+}
 }
 
 // ---------------------------------------------------------------------------
@@ -412,4 +448,37 @@ if (e2e) {
   })();
 }
 
-requestAnimationFrame(frame);
+// ---- deterministic capture (?capture=1) ------------------------------------
+// Schedule: NR sub-6 → 60 GHz mmWave (oxygen absorption) → THz (city goes
+// dark) → back to NR. Robot patrol and the camera orbit are pure functions
+// of t, so a re-record is frame-for-frame reproducible.
+if (capture) {
+  let capClock = 0;
+  const capTech = (t) => (t < 9 ? "nr" : t < 18 ? "mmwave60" : t < 26 ? "thz" : "nr");
+  const capCam = (t) => {
+    const r = 265;
+    const theta = 0.11 * t;
+    view.camera.position.set(r * Math.cos(theta), 205, r * Math.sin(theta));
+    view.camera.lookAt(0, 0, 0);
+  };
+  window.__duration = 28;
+  window.__setTime = (t) => {
+    const want = capTech(t);
+    if (state.techId !== want) setTech(want);
+    if (coverageDirty) {
+      recomputeCoverage();
+      coverageDirty = false;
+      lastCoverageTime = performance.now();
+    }
+    const dt = 1 / 120;
+    while (capClock + dt <= t + 1e-9) {
+      advanceRobot(dt);
+      capClock += dt;
+    }
+    updateTelemetry();
+    capCam(t);
+    view.renderer.render(view.scene, view.camera);
+  };
+} else {
+  requestAnimationFrame(frame);
+}
