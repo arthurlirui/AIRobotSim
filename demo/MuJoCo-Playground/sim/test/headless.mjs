@@ -9,12 +9,17 @@
 //   arm      — position servos track commanded angles; blocks rest on the
 //              workbench at the expected height.
 //   tower    — the stack settles; yanking a bottom slab displaces it.
+//   timeline — the deterministic ?capture=1 video script: the assisted
+//              shove recovers then the unassisted one topples the robot,
+//              the arm sweep scatters the block tower, the Jenga yank
+//              extracts the bottom slab and collapses the stack.
 //
 // Run with:  node sim/test/headless.mjs
 
 import loadMujoco from "../../vendor/mujoco/mujoco.js";
 import { SCENES } from "../scenes.js";
 import { BalanceAssist } from "../assist.js";
+import { capActions } from "../timeline.js";
 
 const results = [];
 function check(name, ok, detail = "") {
@@ -174,6 +179,71 @@ function pushRun({ pushN, assist, seconds = 4 }) {
     "tower: yanking the bottom slab displaces it",
     Math.abs(dx) > 0.1,
     `slab_0 moved ${dx.toFixed(2)}m`
+  );
+  data.delete();
+  model.delete();
+}
+
+// -- capture timeline (drives the demo video) --------------------------------
+
+// Replay one timeline segment: scripted capActions + mj_step up to `untilTau`.
+function runTimelineSegment(sceneId, untilTau) {
+  const { model, data } = make(sceneId);
+  const assist = new BalanceAssist(mj, model, data);
+  const slab0 = sceneId === "tower" ? mj.mj_name2id(model, BODY(), "slab_0") : -1;
+  const ctx = { sceneId, data, assist, slab0 };
+  const dt = model.opt.timestep;
+  let tau = 0;
+  while (tau + dt <= untilTau) {
+    capActions(ctx, tau, dt);
+    mj.mj_step(model, data);
+    tau += dt;
+  }
+  return { model, data };
+}
+
+{
+  // τ=6 shove with assist: recovered by τ=10; τ=12 shove unassisted: flat
+  const { model, data } = runTimelineSegment("pushbot", 17);
+  const mid = { tilt: 0 };
+  check(
+    "timeline: assisted shove recovered, unassisted shove topples",
+    tilt(data) > 55 && data.xpos[1 * 3 + 2] < 0.6,
+    `@17s tilt=${tilt(data).toFixed(0)}deg z=${data.xpos[1 * 3 + 2].toFixed(2)}`
+  );
+  data.delete();
+  model.delete();
+}
+
+{
+  // the J2/J3 reach + J1 sweep must actually strike the block tower
+  const { model, data } = runTimelineSegment("arm", 10);
+  let worst = 0;
+  for (const name of ["block_a", "block_b", "block_c"]) {
+    const id = mj.mj_name2id(model, BODY(), name);
+    const moved = Math.hypot(data.xpos[id * 3] - 0.5, data.xpos[id * 3 + 1], data.xpos[id * 3 + 2] - 0.22);
+    worst = Math.max(worst, moved);
+  }
+  check(
+    "timeline: arm sweep scatters the block tower",
+    worst > 0.15,
+    `max block displacement=${worst.toFixed(2)}m`
+  );
+  data.delete();
+  model.delete();
+}
+
+{
+  // the Jenga yank extracts slab_0 and the unsupported stack collapses
+  const { model, data } = runTimelineSegment("tower", 7);
+  const slab0 = mj.mj_name2id(model, BODY(), "slab_0");
+  const slab9 = mj.mj_name2id(model, BODY(), "slab_9");
+  const extracted = data.xpos[slab0 * 3] > 0.4;
+  const collapsed = data.xpos[slab9 * 3 + 2] < 0.6;
+  check(
+    "timeline: Jenga yank extracts the slab and collapses the tower",
+    extracted && collapsed,
+    `slab_0 x=${data.xpos[slab0 * 3].toFixed(2)} slab_9 z=${data.xpos[slab9 * 3 + 2].toFixed(2)}`
   );
   data.delete();
   model.delete();

@@ -108,19 +108,19 @@ const ARM_XML = `
     <light pos="2 2.5 3" dir="-.5 -.5 -1" diffuse=".5 .5 .55"/>
     <geom name="floor" type="plane" size="5 5 0.1" rgba=".93 .93 .95 1"/>
     <!-- workbench -->
-    <body name="table" pos=".55 0 .02">
+    <body name="table" pos=".45 0 .02">
       <geom name="tabletop" type="box" size=".45 .34 .02" rgba=".55 .42 .30 1" friction=".7"/>
     </body>
-    <!-- stack of blocks to knock over -->
-    <body name="block_a" pos=".55 .12 .12">
+    <!-- three blocks stacked into a tower, inside the arm's sweep radius -->
+    <body name="block_a" pos=".50 0 .10">
       <freejoint/>
       <geom type="box" size=".06 .06 .06" mass=".25" rgba=".91 .58 .10 1" friction=".6"/>
     </body>
-    <body name="block_b" pos=".55 -.10 .12">
+    <body name="block_b" pos=".50 0 .22">
       <freejoint/>
       <geom type="box" size=".06 .06 .06" mass=".25" rgba=".16 .66 .48 1" friction=".6"/>
     </body>
-    <body name="block_c" pos=".55 .01 .24">
+    <body name="block_c" pos=".50 0 .34">
       <freejoint/>
       <geom type="box" size=".06 .06 .06" mass=".25" rgba=".83 .25 .38 1" friction=".6"/>
     </body>

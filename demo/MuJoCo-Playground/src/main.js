@@ -11,11 +11,16 @@ import * as THREE from "three";
 import loadMujoco from "mujoco";
 import { SCENES } from "../sim/scenes.js";
 import { BalanceAssist } from "../sim/assist.js";
+import { CAP_SEGMENTS, CAP_TOTAL, capActions } from "../sim/timeline.js";
 import { MujocoView, mujocoToThree } from "../view/renderer.js";
 import { GrabController } from "../view/grab.js";
 import { createScene } from "../view/scene.js";
 
 const $ = (id) => document.getElementById(id);
+
+// ?capture=1: deterministic video mode — the realtime loop is frozen and the
+// capture script drives everything through window.__setTime(t)
+const CAPTURE = new URLSearchParams(location.search).has("capture");
 
 const state = {
   sceneId: "pushbot",
@@ -26,6 +31,8 @@ const state = {
   data: null,
   assist: null,
   sliders: [], // {actuator, range:[minDeg,maxDeg], input, label}
+  capTime: 0, // capture mode: scene-local physics clock
+  capSlab0: -1, // capture mode: tower bottom slab body id
 };
 
 let view, grab, shell;
@@ -67,6 +74,11 @@ function loadScene(id) {
     b.classList.toggle("active", b.dataset.scene === id);
   });
   simAccum = 0;
+  state.capTime = 0;
+  state.capSlab0 =
+    id === "tower"
+      ? state.mj.mj_name2id(state.model, state.mj.mjtObj.mjOBJ_BODY.value, "slab_0")
+      : -1;
 }
 
 // Per-scene side panel: assist toggle for the push bot, sliders for the arm.
@@ -187,6 +199,51 @@ function animate(now) {
   }
 }
 
+// ---- deterministic capture (?capture=1) ------------------------------------
+// Scene selection, scripted forces and the camera orbit are pure functions
+// of t, so a re-record is frame-for-frame reproducible. The physics itself
+// is the same capActions() the headless test asserts.
+
+function capCamera(tau) {
+  const sc = SCENES.find((s) => s.id === state.sceneId);
+  const target = mujocoToThree(sc.camera.target);
+  const offset = mujocoToThree(sc.camera.pos).sub(target);
+  // slow orbit: rotate the base view around the target (three.js Y-up)
+  const theta = 0.22 * tau;
+  const x = offset.x * Math.cos(theta) + offset.z * Math.sin(theta);
+  const z = -offset.x * Math.sin(theta) + offset.z * Math.cos(theta);
+  shell.camera.position.set(target.x + x, target.y + offset.y, target.z + z);
+  shell.camera.lookAt(target);
+}
+
+function installCaptureHooks() {
+  window.__setTime = (t) => {
+    let seg = CAP_SEGMENTS[0];
+    for (const s of CAP_SEGMENTS) if (t >= s.start) seg = s;
+    if (state.sceneId !== seg.scene) loadScene(seg.scene);
+    const tau = t - seg.start;
+
+    const dt = state.model.opt.timestep;
+    const ctx = {
+      sceneId: state.sceneId,
+      data: state.data,
+      assist: state.assist,
+      slab0: state.capSlab0,
+    };
+    while (state.capTime + dt <= tau + 1e-9) {
+      capActions(ctx, state.capTime, dt);
+      state.mj.mj_step(state.model, state.data);
+      state.capTime += dt;
+    }
+    capCamera(tau);
+    view.sync(state.data);
+    shell.renderer.render(shell.scene, shell.camera);
+    $("v-time").textContent = `${t.toFixed(1)} s`;
+    $("v-contacts").textContent = `${state.data.ncon}`;
+  };
+  window.__duration = CAP_TOTAL;
+}
+
 // ---- boot ------------------------------------------------------------------
 
 async function boot() {
@@ -211,6 +268,11 @@ async function boot() {
   loadScene("pushbot");
   $("loading").hidden = true;
   window.__ready = true; // deterministic-capture / e2e handshake
+  if (CAPTURE) {
+    // video mode: no realtime loop / UI wiring, the capture script drives
+    installCaptureHooks();
+    return;
+  }
   // minimal introspection for e2e tests / debugging (no UI coupling)
   window.__sim = {
     model: () => state.model,
