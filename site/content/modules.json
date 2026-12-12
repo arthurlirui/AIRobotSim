@@ -1,0 +1,138 @@
+{
+  "modules": [
+    {
+      "slug": "wireless",
+      "name": "无线 6G 模拟",
+      "name_en": "Wireless 6G Simulation",
+      "tagline": "从统计信道到射线追踪，从链路预算到多跳网络",
+      "tagline_en": "From statistical channels to ray tracing, from link budgets to multi-hop networks",
+      "description": "通信是集群机器人的生命线。内核 comm/ 模块以统一 ChannelModel 接口覆盖统计信道模型族——自由空间、对数距离、3G/4G 蜂窝、5G NR sub-6、mmWave——并面向 6G 提供 THz、自由空间光（FSO）与光纤信道，Sionna RT 射线追踪接口已就位。链路层逐帧计算 SNR / Shannon 容量 / BER，网络层仿真器维护动态拓扑与多跳 Dijkstra 路由，真实反映移动节点的链路中断。",
+      "description_en": "Communication is the lifeline of robot swarms. The kernel's comm/ module unifies a statistical channel family — free space, log-distance, 3G/4G cellular, 5G NR sub-6, mmWave — under one ChannelModel interface, and reaches toward 6G with THz, free-space-optical and fiber channels plus a Sionna RT ray-tracing bridge. The link layer computes SNR / Shannon capacity / BER frame by frame, while the network simulator maintains dynamic topologies with multi-hop Dijkstra routing that faithfully reflects link outages of mobile nodes.",
+      "capabilities": [
+        {
+          "title": "统计信道模型族",
+          "desc": "自由空间、对数距离、3G/4G 蜂窝、5G NR sub-6、mmWave，统一 ChannelModel 接口，可插拔替换。",
+          "title_en": "Statistical channel family",
+          "desc_en": "Free space, log-distance, 3G/4G cellular, 5G NR sub-6 and mmWave behind one pluggable ChannelModel interface."
+        },
+        {
+          "title": "THz / FSO / 光纤信道",
+          "desc": "面向 6G 的太赫兹、自由空间光与光纤链路模型，覆盖空天地一体通信场景。",
+          "title_en": "THz / FSO / fiber channels",
+          "desc_en": "Terahertz, free-space-optical and fiber link models aimed at 6G, covering space-air-ground scenarios."
+        },
+        {
+          "title": "Sionna RT 射线追踪",
+          "desc": "面向场景级电磁传播仿真的接口预留，可与城市白模联动做覆盖分析。",
+          "title_en": "Sionna RT ray tracing",
+          "desc_en": "A reserved bridge for scene-level electromagnetic propagation, ready for coverage analysis over city white models."
+        },
+        {
+          "title": "链路预算与网络仿真",
+          "desc": "SNR / Shannon 容量 / BER 逐帧计算；动态拓扑 + 多跳 Dijkstra 路由 + 链路事件流。",
+          "title_en": "Link budgets & network simulation",
+          "desc_en": "Per-frame SNR / Shannon capacity / BER, plus dynamic topologies, multi-hop Dijkstra routing and link event streams."
+        }
+      ]
+    },
+    {
+      "slug": "robotics",
+      "name": "机器人模拟",
+      "name_en": "Robot Simulation",
+      "tagline": "从关节伺服到步态控制，从单机到产线",
+      "tagline_en": "From joint servos to gaits, from single robots to production lines",
+      "description": "内核 robots/ 提供十种运动形态的真实 URDF 机器人库——四足、双足人形、六足、四旋翼、轮式与自行车模型；sensors/ 是物理级传感器族（单目/双目/iToF/热成像/LiDAR/GNSS/IMU，各带噪声模型）；control/ 内置双足/四足/六足步态规划与地形自适应运动控制；rl/ 提供 3DGS 场景内的 Gym 风格训练环境。浏览器端 demo 覆盖 FK/IK、MuJoCo/Rapier 刚体物理与数字孪生产线。",
+      "description_en": "The kernel's robots/ library carries real URDF models across ten locomotion morphologies — quadrupeds, bipedal humanoids, hexapods, quadrotors, wheeled platforms and bicycle models. sensors/ is a physics-grade sensor family (monocular/stereo/iToF/thermal/LiDAR/GNSS/IMU, each with noise models); control/ ships gait planning with terrain-adaptive locomotion; rl/ provides Gym-style training environments inside 3DGS scenes. Browser demos span FK/IK, MuJoCo/Rapier rigid bodies and digital-twin production lines.",
+      "capabilities": [
+        {
+          "title": "真实 URDF 机器人库",
+          "desc": "十种运动形态，含 Berkeley Humanoid Lite 等真实厂商模型直接加载。",
+          "title_en": "Real URDF robot library",
+          "desc_en": "Ten locomotion morphologies, with real vendor models like Berkeley Humanoid Lite loaded directly."
+        },
+        {
+          "title": "物理级传感器族",
+          "desc": "相机/双目/iToF/热成像/LiDAR/GNSS/IMU 全套模型，几何保真、外观近似地逐帧渲染。",
+          "title_en": "Physics-grade sensor family",
+          "desc_en": "Full camera/stereo/iToF/thermal/LiDAR/GNSS/IMU models, rendered per frame — geometrically faithful, appearance-approximate."
+        },
+        {
+          "title": "步态与运动控制",
+          "desc": "双足静态走、四足 walk/trot/bound、六足 tripod/wave 步态 + 地形自适应落脚。",
+          "title_en": "Gaits & locomotion control",
+          "desc_en": "Bipedal static walking, quadruped walk/trot/bound and hexapod tripod/wave gaits with terrain-adaptive footfalls."
+        },
+        {
+          "title": "RL 训练环境",
+          "desc": "3DGS 场景内 Gym 风格导航环境，零依赖 REINFORCE/PPO 风格训练器端到端可跑。",
+          "title_en": "RL training environments",
+          "desc_en": "Gym-style navigation inside 3DGS scenes with a dependency-free REINFORCE/PPO-style trainer, runnable end to end."
+        }
+      ]
+    },
+    {
+      "slug": "city",
+      "name": "城市级模拟",
+      "name_en": "City-Scale Simulation",
+      "tagline": "OSM 真实路网、程序化生成与数字孪生",
+      "tagline_en": "Real OSM networks, procedural generation and digital twins",
+      "description": "内核 citymap/ 把 OSM 路网变成城市级空间底座：有向路网图（含路由）、建筑挤出白模（射线/碰撞查询）与语义分区（禁飞区、无人机走廊、弱通信区）；citylab/ 在其上叠加内置微观交通流（Krauss 跟驰），并可耦合 SUMO / CARLA 做多层次孪生，TwinWorld 瓦片调度按需加载 3DGS 城市分块。浏览器端 demo 覆盖程序化生成、航拍影像重建与刚体物理城市。",
+      "description_en": "The kernel's citymap/ turns OSM networks into a city-scale spatial foundation: a directed road graph with routing, extruded building white models with ray/collision queries, and semantic zoning (no-fly zones, drone corridors, weak-comm areas). citylab/ layers built-in microscopic traffic (Krauss car-following) on top and couples SUMO / CARLA for multi-level twins, while TwinWorld tiles stream 3DGS city chunks on demand. Browser demos cover procedural generation, aerial-imagery reconstruction and rigid-body city physics.",
+      "capabilities": [
+        {
+          "title": "OSM 路网与建筑白模",
+          "desc": "有向路网图 + 路由、建筑挤出体量、射线/碰撞查询，无数据时程序化后备城市跑通全流程。",
+          "title_en": "OSM networks & building white models",
+          "desc_en": "Directed road graph with routing, extruded building masses and ray/collision queries — with a procedural fallback city when no data is present."
+        },
+        {
+          "title": "语义分区",
+          "desc": "禁飞区、无人机走廊、弱通信区随场景自动生成，供任务规划与通信仿真联动。",
+          "title_en": "Semantic zoning",
+          "desc_en": "No-fly zones, drone corridors and weak-comm areas generated with the scene, feeding mission planning and comm simulation."
+        },
+        {
+          "title": "交通与孪生编排",
+          "desc": "内置 Krauss 跟驰交通流；SUMO / CARLA 耦合器、TwinSync 数据注入与 CityKPI 聚合。",
+          "title_en": "Traffic & twin orchestration",
+          "desc_en": "Built-in Krauss car-following traffic, SUMO / CARLA couplers, TwinSync data injection and CityKPI aggregation."
+        },
+        {
+          "title": "3DGS 城市分块",
+          "desc": "照片级城市外观按瓦片调度加载，与白模底座同一套查询接口。",
+          "title_en": "Tiled 3DGS city",
+          "desc_en": "Photorealistic city chunks streamed by tile scheduler, sharing the same query interface as the white-model foundation."
+        }
+      ]
+    },
+    {
+      "slug": "home",
+      "name": "家庭居家模拟",
+      "name_en": "Home & Living Simulation",
+      "tagline": "把实验室与机器人搬进客厅",
+      "tagline_en": "The lab and the robot, moved into the living room",
+      "description": "居家场景是具身智能离生活最近的落地现场。3D 虚拟化学实验室把实验台搬进浏览器，器材、试剂与反应引擎纯前端运行；physics-lab 全学科物理实验台覆盖力/光/电/波/热，cannon-es 刚体与自研电路/波场求解器逐帧计算。下一步：家庭服务机器人仿真——在客厅场景里规划导航、避障与操作任务。",
+      "description_en": "The home is where embodied AI meets daily life. The 3D virtual chemistry lab moves the bench into the browser with apparatus, reagents and a reaction engine running purely frontend; the physics-lab covers mechanics/optics/electricity/waves/heat with cannon-es rigid bodies and in-house circuit and wave-field solvers computing frame by frame. Next up: home service robot simulation — navigation, obstacle avoidance and manipulation planned inside living-room scenes.",
+      "capabilities": [
+        {
+          "title": "3D 虚拟化学实验室",
+          "desc": "器材、试剂与化学反应引擎，Vite + Three.js 构建，纯前端零危险。",
+          "title_en": "3D virtual chemistry lab",
+          "desc_en": "Apparatus, reagents and a chemical reaction engine built with Vite + Three.js — purely frontend, zero hazards."
+        },
+        {
+          "title": "全学科物理实验台",
+          "desc": "力/光/电/波/热实验设备，cannon-es 刚体 + 自研 MNA 电路 / 干涉波场求解。",
+          "title_en": "All-subject physics lab",
+          "desc_en": "Mechanics/optics/electricity/waves/heat apparatus with cannon-es rigid bodies and in-house MNA circuit / interference wave solvers."
+        },
+        {
+          "title": "家庭服务机器人",
+          "desc": "规划中：客厅场景内的导航、避障与操作任务仿真。",
+          "title_en": "Home service robot",
+          "desc_en": "In planning: navigation, obstacle avoidance and manipulation simulated inside living-room scenes."
+        }
+      ]
+    }
+  ]
+}

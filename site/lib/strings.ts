@@ -14,6 +14,7 @@ const en = {
     demo: "Live demo",
     pipeline: "Architecture",
     faq: "FAQ",
+    modules: "Modules",
     menu: "Menu",
     switchLang: "Switch language",
   },
@@ -166,6 +167,18 @@ const en = {
     close: "Close",
     defaultHint: "Drag to rotate · scroll to zoom",
     defaultFootnote: "Three.js real-time rendering · runs entirely in your browser",
+    filterAll: "All",
+    modulePage: "Module page",
+  },
+  modulePage: {
+    kicker: "SIMULATION MODULE",
+    back: "Back to live demos",
+    demosKicker: "01 / LIVE DEMOS",
+    capabilitiesKicker: "02 / KERNEL CAPABILITIES",
+    demoCount: "{n} live demos",
+    emptyTitle: "Browser demo in the making",
+    emptyDesc:
+      "The kernel capabilities below are already running headless — an interactive browser demo for this module is on the roadmap.",
   },
   robotArmPage: {
     kicker: "INTERACTIVE DEMO / SIX-AXIS ROBOT ARM WORKBENCH",
@@ -256,6 +269,7 @@ const en = {
   },
   footer: {
     product: "Product",
+    modules: "Simulation modules",
     resources: "Resources",
     githubRepo: "GitHub repository",
     issues: "Issue tracker",
@@ -276,6 +290,7 @@ const zh: Strings = {
     demo: "在线体验",
     pipeline: "技术架构",
     faq: "常见问题",
+    modules: "仿真模块",
     menu: "菜单",
     switchLang: "切换语言",
   },
@@ -428,6 +443,18 @@ const zh: Strings = {
     close: "关闭",
     defaultHint: "拖拽旋转 · 滚轮缩放",
     defaultFootnote: "Three.js 实时渲染 · 纯浏览器运行",
+    filterAll: "全部",
+    modulePage: "模块详情页",
+  },
+  modulePage: {
+    kicker: "仿真模块",
+    back: "返回在线体验",
+    demosKicker: "01 / 在线体验",
+    capabilitiesKicker: "02 / 内核能力",
+    demoCount: "{n} 个实时 Demo",
+    emptyTitle: "浏览器 Demo 建设中",
+    emptyDesc:
+      "下方内核能力已可无头运行 —— 该模块的交互式浏览器 demo 已在规划中，敬请期待。",
   },
   robotArmPage: {
     kicker: "INTERACTIVE DEMO / 六轴机械臂仿真工作台",
@@ -517,6 +544,7 @@ const zh: Strings = {
   },
   footer: {
     product: "产品区块",
+    modules: "仿真模块",
     resources: "资源",
     githubRepo: "GitHub 仓库",
     issues: "问题反馈",

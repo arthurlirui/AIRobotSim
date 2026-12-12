@@ -1,12 +1,13 @@
 "use client";
 
-import { getMetadata, pick } from "@/lib/content";
+import { getMetadata, getModules, pick } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { GithubIcon } from "@/components/icons";
 
 export default function Footer() {
   const { lang, t } = useI18n();
   const meta = getMetadata();
+  const modules = getModules();
 
   const SECTION_LINKS = [
     { href: "#how", label: t.nav.how },
@@ -19,8 +20,8 @@ export default function Footer() {
   return (
     <footer className="border-t border-white/5 py-14">
       <div className="mx-auto max-w-6xl px-6">
-        {/* 三列：品牌 / 产品区块 / 资源 */}
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr,1fr,1fr]">
+        {/* 四列：品牌 / 产品区块 / 仿真模块 / 资源 */}
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr,1fr,1fr,1fr]">
           <div>
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-400 to-violet-500 font-mono text-xs font-bold text-black">
@@ -45,6 +46,22 @@ export default function Footer() {
                     className="text-sm text-zinc-400 transition-colors hover:text-white"
                   >
                     {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-mono text-xs tracking-widest text-zinc-500">{t.footer.modules}</h4>
+            <ul className="mt-4 flex flex-col gap-2.5">
+              {modules.map((m) => (
+                <li key={m.slug}>
+                  <a
+                    href={`/modules/${m.slug}`}
+                    className="text-sm text-zinc-400 transition-colors hover:text-white"
+                  >
+                    {pick(m, "name", lang)}
                   </a>
                 </li>
               ))}

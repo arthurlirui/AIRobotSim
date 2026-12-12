@@ -6,11 +6,12 @@ import DemoWall from "@/components/DemoWall";
 import DemoMatrix from "@/components/DemoMatrix";
 import Pipeline from "@/components/Pipeline";
 import Faq from "@/components/Faq";
-import { getDemos, getFaqs, getVideos } from "@/lib/content";
+import { getDemos, getFaqs, getModules, getVideos } from "@/lib/content";
 
 export default function Home() {
   const videos = getVideos();
   const demos = getDemos();
+  const modules = getModules();
   const faqs = getFaqs();
 
   return (
@@ -20,7 +21,7 @@ export default function Home() {
       <HowItWorks />
       <Features />
       <DemoWall videos={videos} />
-      <DemoMatrix demos={demos} />
+      <DemoMatrix demos={demos} modules={modules} />
       <Pipeline />
       <Faq faqs={faqs} />
     </main>

@@ -2,6 +2,7 @@
   "demos": [
     {
       "id": "threejs-city",
+      "category": "city",
       "title": "动态城市数字孪生",
       "title_en": "Dynamic City Digital Twin",
       "description": "程序化生成的动态城市：建筑风格分区、行道树、行人路径、路灯与车流，单文件自包含、离线可玩。",
@@ -25,6 +26,7 @@
     },
     {
       "id": "robot-arm",
+      "category": "robotics",
       "title": "六轴机械臂模拟器",
       "title_en": "Six-Axis Robot Arm Simulator",
       "description": "六轴工业机械臂工作台：关节滑块与键盘微调、逆运动学末端目标、自动抓取放置与模拟传感器遥测。",
@@ -48,6 +50,7 @@
     },
     {
       "id": "chemlab",
+      "category": "home",
       "title": "3D 虚拟化学实验室",
       "title_en": "3D Virtual Chemistry Lab",
       "description": "网页里的交互式化学实验台：3D 器材与试剂操作，随时进入做一组安全的虚拟实验。",
@@ -70,6 +73,7 @@
     },
     {
       "id": "smart-factory",
+      "category": "robotics",
       "title": "智能工厂渲染实验室",
       "title_en": "Smart Factory Rendering Lab",
       "description": "同一座工厂的两种渲染方式实时对比：InstancedMesh 实例化与逐 Mesh 绘制，拖动滑块瞬间切换数千个储罐，帧率说明一切。",
@@ -93,6 +97,7 @@
     },
     {
       "id": "smart-factory-twin",
+      "category": "robotics",
       "title": "数字孪生工厂",
       "title_en": "Smart Factory Twin",
       "description": "双六轴机械臂产线单元：传送带上料、FK/IK 抓取码垛、AGV 循环物流与实时产线遥测，还可一键注入故障观察告警联动。",
@@ -116,6 +121,7 @@
     },
     {
       "id": "procedural-city",
+      "category": "city",
       "title": "程序化城市生成器",
       "title_en": "Procedural City",
       "description": "一个种子生成一整座城镇：主街、街区、车道线、斑马线与建筑天际线，100 毫秒内重建，五种城镇形态随时切换。",
@@ -139,6 +145,7 @@
     },
     {
       "id": "hexapod-playground",
+      "category": "robotics",
       "title": "六足机器人实验台",
       "title_en": "Hexapod Playground",
       "description": "浏览器里摆姿势、学走路的 18 舵机六足机器人：逆运动学拖出任意姿态，三角/波纹步态一键播放，18 个关节角实时读数。",
@@ -162,6 +169,7 @@
     },
     {
       "id": "auto-drive-car",
+      "category": "robotics",
       "title": "模糊控制自动驾驶小车",
       "title_en": "Auto-Drive Car",
       "description": "三条射线感知、七条模糊规则驾驶：切到自动驾驶，看小车自己绕过弯道驶向终点线；也可手动抢过方向盘。",
@@ -185,6 +193,7 @@
     },
     {
       "id": "physics-city",
+      "category": "city",
       "title": "刚体物理城市",
       "title_en": "Physics City",
       "description": "开一辆真悬挂、真抓地的物理小车穿过街区，三十个布娃娃行人在人行道上行走——每个车轮、关节、肢体都是实时求解的刚体。",
@@ -208,6 +217,7 @@
     },
     {
       "id": "balance-bot",
+      "category": "robotics",
       "title": "推不倒的平衡机器人",
       "title_en": "Balance Bot",
       "description": "一台 58 公斤的铰接人形机器人站在你面前——推它一把，踝策略、髋策略、猫式手臂反射和捕获点跨步轮番上阵把它拉回来；猛推超过脚底握力极限，它会诚实地倒下。关节伺服、刚体、脚底锚定全部实时求解。",
@@ -227,6 +237,54 @@
         "Rapier",
         "Rigid Bodies",
         "Balance Control"
+      ]
+    },
+    {
+      "id": "mujoco-playground",
+      "category": "robotics",
+      "title": "MuJoCo 物理游乐场",
+      "title_en": "MuJoCo Playground",
+      "description": "Google DeepMind 的 MuJoCo 物理引擎编译成 WebAssembly 在浏览器里实时求解：推搡伺服立式人形（可开关踝+髋平衡反射）、六轴机械臂关节滑杆、可抽积木塔——任何刚体都能用鼠标直接抓起。",
+      "description_en": "Google DeepMind's MuJoCo physics engine compiled to WebAssembly and solved live in your browser: a servo-held humanoid you can shove (with a toggleable ankle+hip balance reflex), a six-axis arm with live joint sliders, and a Jenga-style block tower — grab any rigid body with the mouse.",
+      "src": "/demos/mujoco-playground/index.html",
+      "poster": "/posters/mujoco-playground.jpg",
+      "hint": "点击场景卡片切换 · 左键抓取刚体 · R 重置",
+      "hint_en": "Click scene cards · left-drag grabs bodies · R resets",
+      "footnote": "物理为官方 @mujoco/mujoco 4.1.0 WASM（Apache-2.0，DeepMind）单线程构建 · Three.js 渲染 · 无头物理断言 8/8",
+      "footnote_en": "Physics by the official @mujoco/mujoco 4.1.0 WASM (Apache-2.0, DeepMind), single-threaded build · Three.js rendering · 8/8 headless physics assertions",
+      "tags": [
+        "MuJoCo",
+        "WASM",
+        "刚体物理"
+      ],
+      "tags_en": [
+        "MuJoCo",
+        "WASM",
+        "Rigid Bodies"
+      ]
+    },
+    {
+      "id": "city-online",
+      "category": "city",
+      "title": "航拍影像 3D 城市重建",
+      "title_en": "Aerial-to-3D City",
+      "description": "一张航拍正射影像，浏览器里约 0.3 秒跑完整条 CV 管线——植被/道路/阴影分类、建筑足印轮廓追踪、阴影测高、骨架化路网——重建出带车流的 3D 城市，六种编辑工具随手改。",
+      "description_en": "One aerial orthophoto, a full CV pipeline in your browser in ~0.3 s — vegetation/road/shadow classification, footprint contour tracing, shadow-based height estimation and skeletonized road networks — rebuilt into a traffic-filled 3D city you can edit with six tools.",
+      "src": "/demos/city-online/index.html",
+      "poster": "/posters/city-online.jpg",
+      "hint": "Generate sample aerial 生成样例航拍 · 六种工具编辑城市 · undo/redo",
+      "hint_en": "Generate sample aerial · edit the city with six tools · undo/redo",
+      "footnote": "分类/形态学/轮廓追踪/阴影测高/Zhang–Suen 骨架化全部纯前端 JS，零后端 · Three.js",
+      "footnote_en": "Classification, morphology, contour tracing, shadow-based heights and Zhang–Suen skeletonization — all pure frontend JS, zero backend · Three.js",
+      "tags": [
+        "计算机视觉",
+        "航拍重建",
+        "阴影测高"
+      ],
+      "tags_en": [
+        "Computer Vision",
+        "Aerial Reconstruction",
+        "Shadow Heights"
       ]
     }
   ]

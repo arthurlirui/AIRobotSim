@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
+import { getModules, pick } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +41,8 @@ function LangToggle() {
 }
 
 export default function Navbar() {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
+  const modules = getModules();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -92,6 +94,37 @@ export default function Navbar() {
               {l.label}
             </a>
           ))}
+
+          {/* 四大仿真模块下拉 */}
+          <div className="group relative">
+            <button
+              type="button"
+              className="flex items-center gap-1 text-sm text-zinc-400 transition-colors hover:text-white"
+              aria-label={t.nav.modules}
+            >
+              {t.nav.modules}
+              <ChevronDown className="h-3 w-3 transition-transform group-hover:rotate-180" />
+            </button>
+            <div className="invisible absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              <div className="glass rounded-xl border border-white/10 p-2 shadow-2xl">
+                {modules.map((m) => (
+                  <a
+                    key={m.slug}
+                    href={`/modules/${m.slug}`}
+                    className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-white/5"
+                  >
+                    <span className="block text-sm text-zinc-200">
+                      {pick(m, "name", lang)}
+                    </span>
+                    <span className="block truncate text-xs text-zinc-500">
+                      {pick(m, "tagline", lang)}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <LangToggle />
           <a
             href="https://github.com/arthurlirui/AIRobotSim"
@@ -130,6 +163,21 @@ export default function Navbar() {
                 {l.label}
               </a>
             ))}
+            <div className="flex flex-col gap-3 border-t border-white/5 pt-4">
+              <span className="font-mono text-[10px] tracking-widest text-zinc-500">
+                {t.nav.modules}
+              </span>
+              {modules.map((m) => (
+                <a
+                  key={m.slug}
+                  href={`/modules/${m.slug}`}
+                  onClick={() => setOpen(false)}
+                  className="text-sm text-zinc-300"
+                >
+                  {pick(m, "name", lang)}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       )}

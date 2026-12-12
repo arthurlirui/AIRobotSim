@@ -1,5 +1,6 @@
 import videosJson from "@/content/videos.json";
 import demosJson from "@/content/demos.json";
+import modulesJson from "@/content/modules.json";
 import metadataJson from "@/content/metadata.json";
 import faqsJson from "@/content/faq.json";
 
@@ -31,6 +32,8 @@ export interface VideoItem {
 
 export interface DemoItem {
   id: string;
+  /** 所属模块 slug，对应 content/modules.json 中的 ModuleItem.slug */
+  category: string;
   title: string;
   description: string;
   src: string;
@@ -54,6 +57,25 @@ export interface FaqItem {
   a: string;
   q_en?: string;
   a_en?: string;
+}
+
+export interface ModuleCapability {
+  title: string;
+  desc: string;
+  title_en?: string;
+  desc_en?: string;
+}
+
+export interface ModuleItem {
+  /** 路由 slug（/modules/<slug>），同时是 DemoItem.category 的取值 */
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  capabilities: ModuleCapability[];
+  name_en?: string;
+  tagline_en?: string;
+  description_en?: string;
 }
 
 export interface SiteMetadata {
@@ -91,6 +113,10 @@ export function getVideos(): VideoItem[] {
 
 export function getDemos(): DemoItem[] {
   return demosJson.demos as DemoItem[];
+}
+
+export function getModules(): ModuleItem[] {
+  return modulesJson.modules as ModuleItem[];
 }
 
 export function getMetadata(): SiteMetadata {
