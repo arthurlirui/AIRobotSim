@@ -4,7 +4,19 @@
 //
 // Usage: node scripts/capture_shots.cjs
 
-const { spawn } = require('node:child_process');
+const { spawn, spawnSync } = require('node:child_process');
+
+// Windows 上 child.kill() 只能杀到直接子进程，node 孙进程会变成占着端口的
+// 僵尸服务器（taskkill 整树强杀，其他平台退回 kill）
+function stopServerTree(child) {
+  if (process.platform === "win32" && child.pid) {
+    try {
+      spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], { stdio: "ignore" });
+      return;
+    } catch { /* fall through */ }
+  }
+  child.kill();
+}
 const { mkdirSync } = require('node:fs');
 const { resolve } = require('node:path');
 // Reuse the puppeteer install from the sibling Robot-Arm-Simulator project.
@@ -28,7 +40,7 @@ function startServer() {
     stdio: 'ignore',
     detached: false,
   });
-  return () => child.kill();
+  return () => stopServerTree(child);
 }
 
 (async () => {
