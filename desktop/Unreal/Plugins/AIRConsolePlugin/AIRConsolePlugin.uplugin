@@ -1,0 +1,16 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "AIR Console (desktop UI)",
+	"Description": "Desktop experiment UI: scenario configuration, playback controls, plus an embedded WebSocket service that forwards the same frame stream to the existing Web console as remote mode.",
+	"Category": "AIRobotSim",
+	"CreatedBy": "AIRobotSim",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "AIRConsolePlugin",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

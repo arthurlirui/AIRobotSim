@@ -1,0 +1,210 @@
+// AIRBridge — AIRobotSim 桌面端内核 ↔ UE（CARLA 1.0 / UE 5.8 fork）帧同步协议
+//
+// 契约来源：server/app.py 的 WebSocket 消息（create / step / pause / reset）
+// 与 server/payloads.py 的帧负载。目标：桌面端 UE 进程与现有 Web 控制台
+// 消费同一套消息语义（docs/ue-desktop-design.md §3.3），proto 是权威定义。
+//
+// 编码注记：
+//  - payloads._finite() 把 NaN/Inf 映射为 None → 协议中对应字段使用
+//    proto3 `optional` 显式存在性，解码侧 absent 即还原为 None；
+//  - D1 起桌面端需要驱动 UE SkeletalMesh，RobotSnapshot 在现有
+//    position/yaw 之上补充 joint_angles / foot_positions / foot_contacts
+//    （来源 robots.robot_base.RobotState，与 animation_data.json 同构）；
+//  - 纯装饰/弱类型字典（city detail、算法指标、KPI、twin_sync）暂用
+//    google.protobuf.Struct 承载，强类型化按 D1 进度逐个收编。
+
+syntax = "proto3";
+
+package airsim.bridge.v1;
+
+import "google/protobuf/struct.proto";
+
+option csharp_namespace = "AirSim.Bridge.V1";
+
+// ---------------------------------------------------------------------------
+// 基础几何
+// ---------------------------------------------------------------------------
+
+message Vec2 {
+  double x = 1;
+  double y = 2;
+}
+
+message Vec3 {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+}
+
+// ---------------------------------------------------------------------------
+// 机器人快照（frame.robots[rid]）
+// ---------------------------------------------------------------------------
+
+message RobotSnapshot {
+  string id = 1;
+  string kind = 2;              // type(robot).__name__
+  Vec3 position = 3;            // base_position (ENU, m)
+  double yaw = 4;               // rad
+  // ---- D1 桌面端新增（UE 骨骼驱动；Web 帧流可省略）----
+  Vec3 base_orientation = 5;    // Euler (roll, pitch, yaw), rad
+  map<string, double> joint_angles = 6;    // joint name -> rad
+  map<string, Vec3> foot_positions = 7;    // foot name -> world pos
+  map<string, bool> foot_contacts = 8;     // support/swing 高亮用
+}
+
+// ---------------------------------------------------------------------------
+// 激光雷达（frame.lidar[rid]，单机器人一次扫描）
+// ---------------------------------------------------------------------------
+
+message LidarScan {
+  string robot_id = 1;
+  repeated Ray rays = 2;        // (angle, dist) 对
+  double max_range = 3;
+
+  message Ray {
+    double angle = 1;           // rad
+    double dist = 2;            // m
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 通信链路（frame.comm_links）
+// ---------------------------------------------------------------------------
+
+message CommLink {
+  string tx = 1;
+  string rx = 2;
+  bool up = 3;
+  optional double snr_db = 4;         // NaN/Inf → absent → None
+  optional double path_gain_db = 5;
+  optional double delay_ms = 6;
+  optional double capacity_bps = 7;
+  optional double distance_m = 8;
+  bool los = 9;
+}
+
+// ---------------------------------------------------------------------------
+// 交通代理（frame.traffic，BuiltinFlowCoupler.snapshot 契约）
+// ---------------------------------------------------------------------------
+
+message TrafficAgentState {
+  string id = 1;
+  Vec2 pos = 2;                 // ENU, m
+  double heading = 3;           // rad
+  double speed = 4;             // m/s
+}
+
+// ---------------------------------------------------------------------------
+// 静态场景描述（created 消息）
+// ---------------------------------------------------------------------------
+
+// 3DGS 地形块（payloads.terrain_payload.splats）
+message Splat {
+  Vec3 position = 1;
+  Vec3 scale = 2;
+  double opacity = 3;
+}
+
+message TerrainPayload {
+  repeated Splat splats = 1;
+  double ground_level = 2;
+}
+
+// 城市静态几何（payloads.city_payload；buildings/roads 强类型，detail 弱类型）
+message Building {
+  repeated Vec2 footprint = 1;
+  double height = 2;
+  google.protobuf.Struct style = 3;   // city_detail.building_styles 条目
+}
+
+message Road {
+  repeated Vec2 points = 1;           // 两端点
+  string road_type = 2;
+  double width = 3;
+}
+
+message CityPayload {
+  repeated Building buildings = 1;
+  repeated Road roads = 2;
+  google.protobuf.Struct detail = 3;  // 行道树 / 人行道 / 路灯（纯装饰）
+}
+
+// SimSession.describe()（app.py created 消息的顶层字段）
+message WorldDescription {
+  repeated RobotSnapshot robots = 1;  // id / kind / position
+  repeated string algorithms = 2;
+  double dt = 3;
+  bool has_comm = 4;
+  bool has_traffic = 5;
+  bool is_twin = 6;
+}
+
+message CreateWorld {
+  string type = 1;             // 恒为 "created"（与 WS 消息对齐）
+  WorldDescription desc = 2;
+  TerrainPayload terrain = 3;
+  CityPayload city = 4;        // 非城市会话为空（字段缺省）
+  google.protobuf.Struct twin_sync = 5;
+}
+
+// ---------------------------------------------------------------------------
+// 仿真帧（app.py step 应答的 "frame" 消息）
+// ---------------------------------------------------------------------------
+
+message SimFrame {
+  string type = 1;             // 恒为 "frame"
+  double t = 2;
+  uint64 step = 3;
+  repeated RobotSnapshot robots = 4;            // 有序（按 id 排序后编码）
+  map<string, LidarScan> lidar = 5;
+  repeated CommLink comm_links = 6;
+  repeated TrafficAgentState traffic = 7;
+  google.protobuf.Struct algorithms = 8;        // repr -> metrics dict
+  google.protobuf.Struct kpi = 9;               // {"latest": {...}, "steps": n}
+  google.protobuf.Struct actions = 10;          // rid -> action vector
+}
+
+// ---------------------------------------------------------------------------
+// 控制命令（客户端 → 内核；对齐 app.py 的 create/step/pause/reset）
+// ---------------------------------------------------------------------------
+
+message StepCommand {
+  uint32 n = 1;                // 1..MAX_STEP_FRAMES，内核侧夹紧
+}
+
+message CreateCommand {
+  google.protobuf.Struct config = 2;   // Scenario config（JSON 原样）
+}
+
+message ControlCommand {
+  string type = 1;             // "create" | "step" | "pause" | "reset"
+  CreateCommand create = 2;    // type == "create" 时有效
+  StepCommand step = 3;        // type == "step" 时有效
+}
+
+// ---------------------------------------------------------------------------
+// 错误应答（对齐 app.py {"type": "error", "message": ...}）
+// ---------------------------------------------------------------------------
+
+message ErrorReply {
+  string type = 1;             // 恒为 "error"
+  string message = 2;
+}
+
+message PausedReply {
+  string type = 1;             // 恒为 "paused"
+}
+
+// ---------------------------------------------------------------------------
+// 信封：单条桥消息（传输层无关——gRPC / WebSocket 二进制帧均可承载）
+// ---------------------------------------------------------------------------
+
+message BridgeMessage {
+  oneof body {
+    CreateWorld created = 1;   // 内核 → UE（create 应答）
+    SimFrame frame = 2;        // 内核 → UE（每步一帧）
+    ControlCommand command = 3;// UE → 内核
+    ErrorReply error = 4;
+    PausedReply paused = 5;
+  }
+}

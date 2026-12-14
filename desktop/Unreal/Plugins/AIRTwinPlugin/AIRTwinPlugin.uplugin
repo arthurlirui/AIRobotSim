@@ -1,0 +1,16 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "AIR Twin (digital twin)",
+	"Description": "TwinWorld mirror, CityKPI HUD and TwinSync injection panels. Twin state authority stays in citylab/.",
+	"Category": "AIRobotSim",
+	"CreatedBy": "AIRobotSim",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "AIRTwinPlugin",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

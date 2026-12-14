@@ -1,0 +1,16 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "AIR Comm (radio visualization)",
+	"Description": "Comm-link / RF-coverage visualization fed by kernel comm/ module. Physical channel models stay in comm/; UE only renders and optionally accelerates batch LOS queries.",
+	"Category": "AIRobotSim",
+	"CreatedBy": "AIRobotSim",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "AIRCommPlugin",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

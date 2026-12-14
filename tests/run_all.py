@@ -30,6 +30,7 @@ def main():
     from tests import test_citylab
     from tests import test_twin
     from tests import test_phase4
+    from tests import test_bridge_proto
 
     print("=" * 60)
     print("  AIRobotSim — 3D Gaussian Splatting Robot Simulation")
@@ -74,6 +75,7 @@ def main():
          test_twin.run),
         ("Phase 4 (Map Processing + City RL + CARLA Fallback)",
          test_phase4.run),
+        ("Desktop Bridge Proto (AIRBridge D0)", test_bridge_proto.run),
     ]
     failed = []
     for label, fn in modules:

@@ -1,0 +1,16 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "AIR Bridge (kernel RPC)",
+	"Description": "Kernel<->UE frame sync over AIRBridge proto (desktop/proto/airsim_bridge.proto). Frame authority stays in the Python kernel; UE applies poses per frame.",
+	"Category": "AIRobotSim",
+	"CreatedBy": "AIRobotSim",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "AIRBridgePlugin",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

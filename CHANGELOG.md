@@ -11,6 +11,15 @@
 ### 新增(设计)
 - **UE 桌面端总体设计**([docs/ue-desktop-design.md](docs/ue-desktop-design.md)):桌面端软件系统选定**路线 B**——以 CARLA 1.0(UE 5.8)fork 为宿主工程、自研代码收敛为 6 个 AIR* UE 插件,Python 内核保留为伴生进程与仿真权威(零重写);**3DGS 采用 `SplatBackend` 多插件共存架构**(XGRIDS LCC4Unreal 首选——UE 5.4–5.8 与 CARLA 1.0 引擎版本对齐、PLY/SPZ/SOG/LCC2 多格式、深度输出与碰撞网格、官方声明支持 CARLA;开源光栅化后端与 Mesh 兜底管线共存,按格式/规模/能力三级路由);覆盖 README 关键功能与主页 13 个 demo 能力域(三维环境地图加载 / 机器人模拟 / 无线电模拟 / 交通模拟 / 数字孪生);含 D0–D4 分期路线图(D0 为 LCC×CARLA 兼容性、Windows 构建、URDF Importer 三项风险消除实验)、8 项风险登记与 7 条 ADR
 
+### 新增(功能,桌面端 Phase D0 工程底座)
+- **`desktop/` 工作区**([desktop/README.md](desktop/README.md)):
+  - **AIRBridge 协议**(`desktop/proto/airsim_bridge.proto`):内核 ↔ UE 帧同步的权威契约,逐字段对齐 `server/app.py` WS 消息与 `server/payloads.py` 帧负载;`RobotSnapshot` 补充 `joint_angles/foot_positions/foot_contacts`(UE 骨骼驱动,与 `RobotState` 同构);`payloads._finite` 的 NaN/Inf→None 语义用 proto3 `optional` 显式存在性表达
+  - **Python 映射层**(`desktop/kernel/airsim_bridge/`):payload dict ↔ proto 双向编解码 + 生成的 pb2(protoc 产物随仓库提交)
+  - **冒烟入口**(`desktop/kernel/run_kernel.py`):SimSession → `1 created + N frame` 长度前缀二进制信封流,stdout 管道模式全链路可解码
+  - **6 个 AIR* UE 插件骨架**(`desktop/Unreal/Plugins/`):AIRSplatPlugin 含 `IAIRSplatBackend` 接口 + `FAIRSplatCapabilities` 能力声明 + `UAIRSplatRouterSubsystem` 三级路由(格式→规模→能力);AIRBridge/AIRRobotics/AIRComm/AIRTwin/AIRConsole 为模块骨架,全部零改动上游目录(保留 CARLA fork rebase 能力)
+  - **D0 实验手册**(`desktop/d0/runbook.md`):Linux 箱四项风险消除实验(源码构建+插件注入 / LCC×CARLA 兼容性 / URDF Importer 核验 / Windows 构建探针),每项含命令、通过判据与降级路径
+  - **测试**:`tests/test_bridge_proto.py`(合成帧往返 / NaN→None 语义 / 骨骼字段保真 / created+command 往返 / 真实 SimSession 集成),已并入 `tests.run_all`
+
 ---
 
 ## [1.0.0] — 2026-11-23:城市级智慧城市模拟器与数字孪生平台(Phase 1–4 全部交付)

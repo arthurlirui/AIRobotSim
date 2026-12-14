@@ -1,0 +1,16 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "AIR Robotics",
+	"Description": "URDF robot actors driven by kernel pose streams (joint_angles/foot_positions via AIRBridge). CARLA URDF Importer supplies SkeletalMeshes (D0-3 verifies availability).",
+	"Category": "AIRobotSim",
+	"CreatedBy": "AIRobotSim",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "AIRRoboticsPlugin",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

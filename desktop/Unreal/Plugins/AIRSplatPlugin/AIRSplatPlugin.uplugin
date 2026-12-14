@@ -1,0 +1,16 @@
+{
+	"FileVersion": 3,
+	"FriendlyName": "AIR Splat (3DGS multi-backend)",
+	"Description": "3DGS multi-backend rendering abstraction: SplatBackend interface, capabilities routing (LCC4Unreal / open-source / mesh fallback). Geometry authority stays in the kernel's citymap API.",
+	"Category": "AIRobotSim",
+	"CreatedBy": "AIRobotSim",
+	"CanContainContent": false,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "AIRSplatPlugin",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
