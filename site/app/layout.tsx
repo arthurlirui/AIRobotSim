@@ -9,13 +9,13 @@ import Footer from "@/components/Footer";
 import { LangProvider } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "AIRobotSim — Graphics × Vision Full-Stack Simulation System",
+  title: "AIRobotSim — Real World to Simulation: building a better world",
   description:
-    "An integrated software-hardware simulation system built on computer graphics and computer vision: high-precision environment reconstruction, dynamic reconstruction, wireless network optimization, camera-array optimization, robot simulation, city simulation and community simulation.",
+    "By capturing the real world, we build virtual ones — assisting robot design, city construction, wireless communication simulation, traffic management and beyond. Every real-world decision, verified in simulation first.",
   openGraph: {
-    title: "AIRobotSim — Graphics × Vision Full-Stack Simulation System",
+    title: "AIRobotSim — Real World to Simulation: building a better world",
     description:
-      "Graphics × vision as the core engine — from environment reconstruction and wireless optimization to robot, city and community simulation: one full-stack software-hardware system",
+      "Capture the real world, build virtual ones — robot design, city construction, wireless simulation and traffic management, verified in simulation first",
     type: "website",
   },
 };

@@ -23,10 +23,10 @@ const en = {
   },
   hero: {
     badge: "Open source · Graphics × Vision, the full stack",
-    titleA: "From pixels to worlds,",
-    titleB: "one full-stack system",
+    titleA: "Real World to Simulation:",
+    titleB: "building a better world",
     subtitle:
-      "Computer graphics and computer vision as the core engine — high-precision environment reconstruction, dynamic reconstruction, wireless network optimization, camera-array optimization, robot simulation, city simulation and community simulation: one integrated software-hardware system, from algorithm kernels down to the hardware.",
+      "By capturing the real world, we build virtual ones — assisting robot design, city construction, wireless communication simulation, traffic management and beyond. Every real-world decision, verified in simulation first.",
     watch: "Watch demos",
     tryLive: "Try it live",
     scrollDown: "Scroll down",
@@ -300,10 +300,10 @@ const zh: Strings = {
   },
   hero: {
     badge: "开源 · 图形学 × 视觉全栈系统",
-    titleA: "从像素到世界，",
-    titleB: "一整套软硬件仿真系统",
+    titleA: "从真实世界到仿真：",
+    titleB: "构建更好的世界",
     subtitle:
-      "以计算机图形学与计算机视觉为核心引擎，贯通高精度环境重建、动态重建、无线网络优化、相机阵列优化、机器人模拟、城市模拟与社区模拟七大领域——从算法内核到硬件部署，一整套软硬件系统。",
+      "通过采集真实世界的信息构建虚拟世界，辅助机器人设计、城市建设、无线通信仿真、交通管理等——让现实中的每一次决策，先在仿真世界里被验证。",
     watch: "观看演示",
     tryLive: "在线体验",
     scrollDown: "向下滚动",
