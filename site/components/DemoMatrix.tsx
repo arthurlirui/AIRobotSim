@@ -35,10 +35,7 @@ export default function DemoMatrix({
     <section id="demo" className="section-grid relative py-28">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
+          style={{ animation: "reveal-in 0.5s ease" }}
           className="mb-12 flex flex-wrap items-end justify-between gap-6"
         >
           <div className="max-w-2xl">

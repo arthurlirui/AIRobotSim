@@ -31,11 +31,8 @@ function VideoCard({
   return (
     <motion.button
       layout
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.94 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay: (index % 4) * 0.07 }}
+      style={{ animation: "reveal-in 0.5s ease" }}
       onClick={() => onPlay(video)}
       className={cn(
         "glass group relative overflow-hidden rounded-2xl text-left transition-all hover:border-cyan-400/30 hover:shadow-[0_0_50px_-18px_rgba(34,211,238,0.4)]",
@@ -111,10 +108,7 @@ export default function DemoWall({ videos }: { videos: VideoItem[] }) {
     <section id="videos" className="relative py-28">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
+          style={{ animation: "reveal-in 0.5s ease" }}
           className="mb-16 max-w-2xl"
         >
           <p className="mb-3 font-mono text-xs tracking-widest text-cyan-400">

@@ -89,10 +89,7 @@ function DemoTile({
   return (
     <motion.article
       ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay: (index % 3) * 0.08 }}
+      style={{ animation: "reveal-in 0.5s ease" }}
       onPointerEnter={() => setWarmed(true)}
       onFocus={() => setWarmed(true)}
       className="glass group relative flex flex-col overflow-hidden rounded-2xl transition-all hover:border-cyan-400/30 hover:shadow-[0_0_50px_-18px_rgba(34,211,238,0.4)]"

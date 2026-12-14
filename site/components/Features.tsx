@@ -30,10 +30,7 @@ export default function Features() {
     <section id="features" className="section-grid relative py-28">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
+          style={{ animation: "reveal-in 0.5s ease" }}
           className="mb-16 max-w-2xl"
         >
           <p className="mb-3 font-mono text-xs tracking-widest text-cyan-400">
@@ -52,10 +49,7 @@ export default function Features() {
             return (
               <motion.div
                 key={f.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: i * 0.06 }}
+                style={{ animation: "reveal-in 0.5s ease" }}
                 className={cn(
                   "glass group relative overflow-hidden rounded-2xl p-6 transition-colors hover:border-cyan-400/30",
                   FEATURE_CLASSES[i]

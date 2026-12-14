@@ -130,10 +130,7 @@ function StepItem({
     <motion.div
       ref={ref}
       onClick={() => onActive(index)}
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
+      style={{ animation: "reveal-in 0.5s ease" }}
       className={cn(
         "glass relative cursor-pointer rounded-2xl p-6 transition-colors duration-300",
         active
@@ -175,10 +172,7 @@ export default function HowItWorks() {
     <section id="how" className="relative py-28">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
+          style={{ animation: "reveal-in 0.5s ease" }}
           className="mb-16 max-w-2xl"
         >
           <p className="mb-3 font-mono text-xs tracking-widest text-cyan-400">
@@ -202,10 +196,7 @@ export default function HowItWorks() {
           {/* 右列粘性产品窗口 */}
           <div className="lg:sticky lg:top-24 lg:self-start">
             <motion.div
-              initial={{ opacity: 0, y: 32 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.7 }}
+              style={{ animation: "reveal-in 0.5s ease" }}
               className="glass overflow-hidden rounded-2xl bg-[#0a0a12]"
             >
               {/* 窗口 chrome */}

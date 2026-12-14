@@ -26,10 +26,7 @@ export default function Pipeline() {
     <section id="pipeline" className="section-grid relative py-28">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
+          style={{ animation: "reveal-in 0.5s ease" }}
           className="mb-16 max-w-2xl"
         >
           <p className="mb-3 font-mono text-xs tracking-widest text-cyan-400">
@@ -50,10 +47,7 @@ export default function Pipeline() {
             return (
               <motion.div
                 key={s.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: i * 0.12 }}
+                style={{ animation: "reveal-in 0.5s ease" }}
                 className="glass relative rounded-2xl p-6"
               >
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400/20 to-violet-500/20 ring-1 ring-cyan-400/30">
@@ -74,10 +68,7 @@ export default function Pipeline() {
 
         {/* 生态集成 hub-spoke 图 —— 借鉴 Sutro "Works in the tools you already use" */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, delay: 0.2 }}
+          style={{ animation: "reveal-in 0.5s ease" }}
           className="mt-20"
         >
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4">

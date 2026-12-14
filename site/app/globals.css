@@ -137,3 +137,16 @@ body {
   }
 }
 
+
+/* 入场动画（原 motion whileInView，改 CSS 以摆脱 IntersectionObserver/rAF 依赖：
+   部分嵌入式 webview 的 IO 回调、rAF、连 CSS 动画都会冻结在第一帧——
+   因此 keyframes 只动 transform 不动 opacity：动画冻结时元素最多下移
+   24px，内容始终可见，不会出现整页"黑屏"） */
+@keyframes reveal-in {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: none;
+  }
+}

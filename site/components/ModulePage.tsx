@@ -109,10 +109,7 @@ export default function ModulePage({
                   href={l.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ duration: 0.45, delay: (i % 2) * 0.08 }}
+                  style={{ animation: "reveal-in 0.5s ease" }}
                   className={cn(
                     "glass group flex items-start gap-4 rounded-2xl p-6 transition-all",
                     "hover:border-cyan-400/30 hover:shadow-[0_0_50px_-18px_rgba(34,211,238,0.4)]"
@@ -152,10 +149,7 @@ export default function ModulePage({
             {mod.capabilities.map((c, i) => (
               <motion.div
                 key={i}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.45, delay: (i % 2) * 0.08 }}
+                style={{ animation: "reveal-in 0.5s ease" }}
                 className="glass rounded-2xl p-6"
               >
                 <h3 className="text-sm font-semibold text-zinc-100">{pick(c, "title", lang)}</h3>

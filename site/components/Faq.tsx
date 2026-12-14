@@ -17,10 +17,7 @@ export default function Faq({ faqs }: { faqs: FaqItem[] }) {
     <section id="faq" className="relative py-28">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.6 }}
+          style={{ animation: "reveal-in 0.5s ease" }}
           className="mb-16 max-w-2xl"
         >
           <p className="mb-3 font-mono text-xs tracking-widest text-cyan-400">
@@ -39,10 +36,7 @@ export default function Faq({ faqs }: { faqs: FaqItem[] }) {
             return (
               <motion.div
                 key={f.id}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.4, delay: i * 0.04 }}
+                style={{ animation: "reveal-in 0.5s ease" }}
                 className={cn(
                   "glass overflow-hidden rounded-2xl transition-colors",
                   isOpen && "border-cyan-400/25"
@@ -91,10 +85,7 @@ export default function Faq({ faqs }: { faqs: FaqItem[] }) {
 
         {/* 尾部 CTA —— 借鉴 Sutro 的收束式问答 */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6 }}
+          style={{ animation: "reveal-in 0.5s ease" }}
           className="glass mt-16 flex flex-col items-center gap-5 rounded-2xl px-6 py-12 text-center"
         >
           <MessageSquareQuote className="h-6 w-6 text-cyan-300" />
