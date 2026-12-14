@@ -22,11 +22,11 @@ const en = {
     close: "Dismiss announcement",
   },
   hero: {
-    badge: "Open source · Digital twin platform",
-    titleA: "City-Scale",
-    titleB: "Embodied AI Simulation",
+    badge: "Open source · Graphics × Vision, the full stack",
+    titleA: "Graphics × Vision,",
+    titleB: "one full-stack system",
     subtitle:
-      "A 3DGS spatial foundation × real URDF robots × physics-grade sensors & communication. It runs, you observe — study multi-robot swarm coordination in a digital twin city.",
+      "Computer graphics and computer vision as the core engine — high-precision environment reconstruction, dynamic reconstruction, wireless network optimization, camera-array optimization, robot simulation, city simulation and community simulation: one integrated software-hardware system, from algorithm kernels down to the hardware.",
     watch: "Watch demos",
     tryLive: "Try it live",
     scrollDown: "Scroll down",
@@ -299,11 +299,11 @@ const zh: Strings = {
     close: "关闭公告",
   },
   hero: {
-    badge: "开源 · 数字孪生平台",
-    titleA: "城市级",
-    titleB: "具身智能仿真",
+    badge: "开源 · 图形学 × 视觉全栈系统",
+    titleA: "图形学 × 计算机视觉",
+    titleB: "软硬件全栈仿真系统",
     subtitle:
-      "3DGS 空间底座 × 真实 URDF 机器人 × 物理级传感器与通信。它运行，你观测 —— 在数字孪生城市中研究多机器人集群协同。",
+      "以计算机图形学与计算机视觉为核心引擎，贯通高精度环境重建、动态重建、无线网络优化、相机阵列优化、机器人模拟、城市模拟与社区模拟七大领域——从算法内核到硬件部署，一整套软硬件系统。",
     watch: "观看演示",
     tryLive: "在线体验",
     scrollDown: "向下滚动",

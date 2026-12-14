@@ -9,13 +9,13 @@ import Footer from "@/components/Footer";
 import { LangProvider } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "AIRobotSim — City-scale Embodied Intelligence Simulation Platform",
+  title: "AIRobotSim — Graphics × Vision Full-Stack Simulation System",
   description:
-    "A city-scale digital twin and multi-robot swarm simulation platform built on a 3D Gaussian Splatting spatial foundation, real URDF robots, and physics-grade sensor and communication models.",
+    "An integrated software-hardware simulation system built on computer graphics and computer vision: high-precision environment reconstruction, dynamic reconstruction, wireless network optimization, camera-array optimization, robot simulation, city simulation and community simulation.",
   openGraph: {
-    title: "AIRobotSim — City-scale Embodied Intelligence Simulation Platform",
+    title: "AIRobotSim — Graphics × Vision Full-Stack Simulation System",
     description:
-      "High-fidelity city digital twins × multi-robot swarm coordination × physics-grade sensing & communication simulation",
+      "Graphics × vision as the core engine — from environment reconstruction and wireless optimization to robot, city and community simulation: one full-stack software-hardware system",
     type: "website",
   },
 };

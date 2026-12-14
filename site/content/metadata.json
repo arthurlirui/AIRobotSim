@@ -1,15 +1,33 @@
 {
   "name": "AIRobotSim",
   "version": "v1.0.0",
-  "tagline": "城市级具身智能仿真平台",
-  "tagline_en": "City-scale embodied intelligence simulation platform",
-  "description": "以 3D Gaussian Splatting 高保真重建为空间底座、真实 URDF 机器人模型为行为主体、真实传感器物理模型为感知通道，研究多机器人集群协同、机间通信、个体-环境交互问题。",
-  "description_en": "A city-scale digital twin and multi-robot swarm simulation platform: 3D Gaussian Splatting high-fidelity reconstruction as the spatial foundation, real URDF robot models as actors, and physics-grade sensor models as perception channels — for studying multi-robot coordination, inter-robot communication, and agent-environment interaction.",
+  "tagline": "图形学 × 计算机视觉驱动的软硬件全栈仿真系统",
+  "tagline_en": "A graphics-and-vision driven, full-stack software-hardware simulation system",
+  "description": "以计算机图形学与计算机视觉技术为核心，覆盖高精度环境重建、动态重建、无线网络优化、相机阵列优化、机器人模拟、城市模拟与社区模拟的软硬件一体化仿真系统：3DGS 高保真重建作空间底座，真实 URDF 机器人作行为主体，物理级传感器与通信模型作感知通道。",
+  "description_en": "An integrated software-hardware simulation system built on computer graphics and computer vision: high-precision environment reconstruction, dynamic reconstruction, wireless network optimization, camera-array optimization, robot simulation, city simulation and community simulation — with 3DGS high-fidelity reconstruction as the spatial foundation, real URDF robots as actors, and physics-grade sensor and communication models as perception channels.",
   "stats": [
-    { "label": "机器人运动形态", "label_en": "Robot morphologies", "value": "10+" },
-    { "label": "深圳真实路网", "label_en": "Shenzhen road network", "value": "97.3 km" },
-    { "label": "能力演示视频", "label_en": "Capability demo videos", "value": "8 大场景", "value_en": "8 scenarios" },
-    { "label": "真实道路数据", "label_en": "Real road data records", "value": "62,088 条", "value_en": "62,088" }
+    {
+      "label": "机器人运动形态",
+      "label_en": "Robot morphologies",
+      "value": "10+"
+    },
+    {
+      "label": "深圳真实路网",
+      "label_en": "Shenzhen road network",
+      "value": "97.3 km"
+    },
+    {
+      "label": "能力演示视频",
+      "label_en": "Capability demo videos",
+      "value": "8 大场景",
+      "value_en": "8 scenarios"
+    },
+    {
+      "label": "真实道路数据",
+      "label_en": "Real road data records",
+      "value": "62,088 条",
+      "value_en": "62,088"
+    }
   ],
   "links": {
     "github": "https://github.com/arthurlirui/AIRobotSim"
