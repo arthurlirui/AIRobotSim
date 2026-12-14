@@ -18,12 +18,10 @@ function VideoCard({
   video,
   featured,
   onPlay,
-  index,
 }: {
   video: VideoItem;
   featured?: boolean;
   onPlay: (v: VideoItem) => void;
-  index: number;
 }) {
   const { lang } = useI18n();
   const tags = pick(video, "tags", lang) as string[];
@@ -161,11 +159,10 @@ export default function DemoWall({ videos }: { videos: VideoItem[] }) {
                 video={featured}
                 featured={!!featured.featured}
                 onPlay={setActive}
-                index={0}
-              />
+                              />
             )}
-            {rest.map((v, i) => (
-              <VideoCard key={v.id} video={v} onPlay={setActive} index={i + 1} />
+            {rest.map((v) => (
+              <VideoCard key={v.id} video={v} onPlay={setActive} />
             ))}
           </AnimatePresence>
         </motion.div>

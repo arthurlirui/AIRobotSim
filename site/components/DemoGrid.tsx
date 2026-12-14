@@ -66,12 +66,10 @@ function WindowDots() {
 
 function DemoTile({
   demo,
-  index,
   suspended,
   onOpen,
 }: {
   demo: DemoItem;
-  index: number;
   /** 全屏弹层打开时卸载小窗口 iframe，把 GPU 让给弹层里的 demo */
   suspended: boolean;
   onOpen: (d: DemoItem) => void;
@@ -226,8 +224,8 @@ export default function DemoGrid({ demos }: { demos: DemoItem[] }) {
     <>
       {/* demo 矩阵：每个小窗口都是一个正在运行的实时 demo */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-        {demos.map((d, i) => (
-          <DemoTile key={d.id} demo={d} index={i} suspended={!!active} onOpen={setActive} />
+        {demos.map((d) => (
+          <DemoTile key={d.id} demo={d} suspended={!!active} onOpen={setActive} />
         ))}
       </div>
 

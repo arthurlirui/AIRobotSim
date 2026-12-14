@@ -135,6 +135,11 @@ body {
   .spoke-line {
     animation: none;
   }
+
+  /* 入场动画对减少动效用户直接关闭（元素保持静态可见样式） */
+  [style*="reveal-in"] {
+    animation: none !important;
+  }
 }
 
 
