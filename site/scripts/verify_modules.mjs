@@ -83,7 +83,8 @@ const newPage = async () => {
 for (const m of modules) {
   const expected = countBy(m.slug);
   const { page, errors } = await newPage();
-  await page.goto(`${base}/modules/${m.slug}`, { waitUntil: "networkidle2", timeout: 120_000 });
+  // io-fallback 在无头环境会全量挂载 demo iframe，networkidle2 永不满足
+  await page.goto(`${base}/modules/${m.slug}`, { waitUntil: "domcontentloaded", timeout: 120_000 });
   await new Promise((r) => setTimeout(r, 1200));
   const h1 = await page.$eval("h1", (el) => el.textContent.trim()).catch(() => "");
   const tiles = (await page.$$("section article")).length;
@@ -109,7 +110,7 @@ for (const m of modules) {
 // ---------- 3. 首页 tab 筛选 ----------
 {
   const { page, errors } = await newPage();
-  await page.goto(`${base}/#demo`, { waitUntil: "networkidle2", timeout: 120_000 });
+  await page.goto(`${base}/#demo`, { waitUntil: "domcontentloaded", timeout: 120_000 });
   await page.waitForSelector("#demo", { timeout: 30_000 });
   const tabs = await page.$$eval("#demo .mb-8.flex > button", (els) =>
     els.map((e) => e.textContent.trim())
