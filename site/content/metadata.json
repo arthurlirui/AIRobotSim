@@ -1,6 +1,6 @@
 {
   "name": "AIRobotSim",
-  "version": "v1.0.0",
+  "version": "v1.1.0",
   "tagline": "图形学 × 计算机视觉驱动的软硬件全栈仿真系统",
   "tagline_en": "A graphics-and-vision driven, full-stack software-hardware simulation system",
   "description": "以计算机图形学与计算机视觉技术为核心，覆盖高精度环境重建、动态重建、无线网络优化、相机阵列优化、机器人模拟、城市模拟与社区模拟的软硬件一体化仿真系统：3DGS 高保真重建作空间底座，真实 URDF 机器人作行为主体，物理级传感器与通信模型作感知通道。",
