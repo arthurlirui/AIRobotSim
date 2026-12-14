@@ -31,6 +31,7 @@ AIRobotSim 不是一个通用物理引擎，而是一个**面向研究的实验�
 | 文档 | 内容 |
 |---|---|
 | [城市级数字孪生总体设计](docs/city-digital-twin-design.md) | **愿景与使命 · 总体架构 · 地图/传感器/算法/机器人模块设计 · 数字孪生编排 · 路线图** |
+| [UE 桌面端设计](docs/ue-desktop-design.md) | **路线 B：CARLA 1.0（UE 5.8）fork 宿主 · 3DGS 多插件共存（LCC4Unreal 首选）· 四大能力域映射 · D0–D4 路线图** |
 | [功能设计](docs/functional-design.md) | **API 级功能设计**：citymap / 传感器扩展 / 车辆 / 新算法族 / citylab / 控制台协议 + 验收断言 |
 | [开源工具调研](docs/opensource-tools-survey.md) | 城市地图 / 交通 / 自动驾驶仿真 / 三维渲染 / 3DGS 重建 / 机器人 / 感知算法选型（2026-11） |
 | [CARLA 环境运维手册](docs/carla-environment.md) | **本机 CARLA 0.9.16 测试环境**：安装记录 · 配置 · 使用指南 · 已知问题 · 维护清单 |

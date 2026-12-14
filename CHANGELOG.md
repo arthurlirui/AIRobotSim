@@ -6,6 +6,13 @@
 
 ---
 
+## [未发布] — 设计文档
+
+### 新增(设计)
+- **UE 桌面端总体设计**([docs/ue-desktop-design.md](docs/ue-desktop-design.md)):桌面端软件系统选定**路线 B**——以 CARLA 1.0(UE 5.8)fork 为宿主工程、自研代码收敛为 6 个 AIR* UE 插件,Python 内核保留为伴生进程与仿真权威(零重写);**3DGS 采用 `SplatBackend` 多插件共存架构**(XGRIDS LCC4Unreal 首选——UE 5.4–5.8 与 CARLA 1.0 引擎版本对齐、PLY/SPZ/SOG/LCC2 多格式、深度输出与碰撞网格、官方声明支持 CARLA;开源光栅化后端与 Mesh 兜底管线共存,按格式/规模/能力三级路由);覆盖 README 关键功能与主页 13 个 demo 能力域(三维环境地图加载 / 机器人模拟 / 无线电模拟 / 交通模拟 / 数字孪生);含 D0–D4 分期路线图(D0 为 LCC×CARLA 兼容性、Windows 构建、URDF Importer 三项风险消除实验)、8 项风险登记与 7 条 ADR
+
+---
+
 ## [1.0.0] — 2026-11-23:城市级智慧城市模拟器与数字孪生平台(Phase 1–4 全部交付)
 
 > 本条目合并了四个里程碑的实现记录(阶段划分见 [功能设计 §7](docs/functional-design.md),实现效果见 [功能截图](docs/screenshots/README.md)):v0.8.0 城市地图底座 → v0.9.0 行驶智能体与交通 → v0.10.0 数字孪生形态 → v1.0.0 智能与生态深化。
