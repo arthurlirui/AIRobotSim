@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" viewBox="0 0 640 160" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">AIRobotSim</title>
+  <desc id="desc">Real world to simulation. Primary horizontal logo for light backgrounds.</desc>
+  <defs>
+    <linearGradient id="twin" x1="48" y1="115" x2="211" y2="125" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/><stop offset="0.48" stop-color="#6366F1"/><stop offset="1" stop-color="#0891B2"/>
+    </linearGradient>
+    <linearGradient id="flow" x1="80" y1="150" x2="179" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/><stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="ai" x1="158" y1="66" x2="235" y2="101" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6"/><stop offset="1" stop-color="#0891B2"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(20 13) scale(.525)">
+    <path d="M53 194 112 57C120 38 136 38 144 57L203 194" stroke="url(#twin)" stroke-width="23" stroke-linecap="square" stroke-linejoin="round"/>
+    <path d="M80 150H175M160 136 176 150 160 164" stroke="url(#flow)" stroke-width="13" stroke-linecap="square" stroke-linejoin="miter"/>
+    <g fill="#8B5CF6"><rect x="25" y="182" width="13" height="13" rx="2"/><rect x="41" y="207" width="10" height="10" rx="1.5" opacity=".72"/><rect x="19" y="207" width="7" height="7" rx="1" opacity=".38"/></g>
+    <g fill="#0891B2"><rect x="218" y="182" width="13" height="13" rx="2"/><rect x="205" y="207" width="10" height="10" rx="1.5" opacity=".72"/><rect x="230" y="207" width="7" height="7" rx="1" opacity=".38"/></g>
+  </g>
+  <g font-family="Geist, 'Segoe UI', Arial, sans-serif">
+    <text x="158" y="91" font-size="62" font-weight="650" letter-spacing="-2.6"><tspan fill="url(#ai)">AI</tspan><tspan fill="#111827">RobotSim</tspan></text>
+    <text x="161" y="119" fill="#64748B" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="500" letter-spacing="3.1">REAL WORLD TO SIMULATION</text>
+  </g>
+</svg>

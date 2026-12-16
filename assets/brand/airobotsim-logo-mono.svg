@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="160" viewBox="0 0 640 160" fill="none" role="img" aria-labelledby="title">
+  <title id="title">AIRobotSim monochrome logo</title>
+  <!-- currentColor inherits the host document's foreground colour. -->
+  <g transform="translate(20 13) scale(.525)" stroke="currentColor" fill="currentColor">
+    <path d="M53 194 112 57C120 38 136 38 144 57L203 194" fill="none" stroke-width="23" stroke-linecap="square" stroke-linejoin="round"/>
+    <path d="M80 150H175M160 136 176 150 160 164" fill="none" stroke-width="13" stroke-linecap="square" stroke-linejoin="miter"/>
+    <rect x="25" y="182" width="13" height="13" rx="2" stroke="none"/>
+    <rect x="41" y="207" width="10" height="10" rx="1.5" stroke="none" opacity=".72"/>
+    <rect x="19" y="207" width="7" height="7" rx="1" stroke="none" opacity=".38"/>
+    <rect x="218" y="182" width="13" height="13" rx="2" stroke="none"/>
+    <rect x="205" y="207" width="10" height="10" rx="1.5" stroke="none" opacity=".72"/>
+    <rect x="230" y="207" width="7" height="7" rx="1" stroke="none" opacity=".38"/>
+  </g>
+  <text x="158" y="91" fill="currentColor" font-family="Geist, 'Segoe UI', Arial, sans-serif" font-size="62" font-weight="650" letter-spacing="-2.6">AIRobotSim</text>
+  <text x="161" y="119" fill="currentColor" opacity=".65" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="500" letter-spacing="3.1">REAL WORLD TO SIMULATION</text>
+</svg>
