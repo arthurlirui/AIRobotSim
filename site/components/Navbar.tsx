@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { GithubIcon } from "@/components/icons";
+import { GithubIcon, LogoMark } from "@/components/icons";
 import { getModules, pick } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -73,9 +73,7 @@ export default function Navbar() {
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <a href="#top" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-400 to-violet-500 font-mono text-sm font-bold text-black">
-            A
-          </span>
+          <LogoMark className="h-8 w-8 shrink-0" />
           <span className="font-mono text-sm font-semibold tracking-wide">
             AIRobotSim
             <span className="ml-1.5 rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-cyan-300">

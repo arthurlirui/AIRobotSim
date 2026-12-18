@@ -1,10 +1,10 @@
 {
   "name": "AIRobotSim",
   "version": "v1.1.0",
-  "tagline": "从真实世界到仿真：构建更好的世界",
-  "tagline_en": "Real World to Simulation: building a better world",
-  "description": "通过采集真实世界的信息构建虚拟世界，辅助机器人设计、城市建设、无线通信仿真、交通管理等——以计算机图形学与计算机视觉为核心引擎，3DGS 高保真重建作空间底座，真实 URDF 机器人作行为主体，物理级传感器与通信模型作感知通道。",
-  "description_en": "By capturing the real world, we build virtual ones — assisting robot design, city construction, wireless communication simulation, traffic management and beyond. Computer graphics and vision as the core engine: 3DGS high-fidelity reconstruction as the spatial foundation, real URDF robots as actors, physics-grade sensor and communication models as perception channels.",
+  "tagline": "把真实世界交给仿真",
+  "tagline_en": "Real world to simulation",
+  "description": "街道、机器人与无线链路，都被重建为可计算的世界。以计算机图形学与计算机视觉为核心引擎，3DGS 高保真重建作空间底座，真实 URDF 机器人作行为主体，物理级传感器与通信模型作感知通道，让每一次决策先在仿真中排练，再走进现实。",
+  "description_en": "Streets, robots and radio links become computable worlds. Computer graphics and vision drive the core engine: 3DGS high-fidelity reconstruction as the spatial foundation, real URDF robots as actors, and physics-grade sensor and communication models as perception channels. Every decision is rehearsed in simulation before it meets reality.",
   "stats": [
     {
       "label": "机器人运动形态",

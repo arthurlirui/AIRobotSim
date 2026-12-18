@@ -22,11 +22,11 @@ const en = {
     close: "Dismiss announcement",
   },
   hero: {
-    badge: "Open source · Graphics × Vision, the full stack",
-    titleA: "Real World to Simulation:",
-    titleB: "building a better world",
+    badge: "Open source · Graphics × Vision, full stack",
+    titleA: "Real world",
+    titleB: "to simulation",
     subtitle:
-      "By capturing the real world, we build virtual ones — assisting robot design, city construction, wireless communication simulation, traffic management and beyond. Every real-world decision, verified in simulation first.",
+      "Streets, robots and radio links become computable worlds. Every decision is rehearsed in simulation before it meets reality.",
     watch: "Watch demos",
     tryLive: "Try it live",
     scrollDown: "Scroll down",
@@ -36,22 +36,22 @@ const en = {
     titleA: "It runs, ",
     titleB: "you observe",
     lead:
-      "From a one-line task description to an auditable simulation run — build the scene, launch the kernel, watch it execute step by step, with sensitive operations paused for approval. The window on the right follows each step.",
+      "A one-line task becomes an auditable experiment. The scene is generated, the kernel starts, and every step is recorded; sensitive operations pause for approval.",
     steps: [
       {
         title: "Build the scene",
         tech: "Agent orchestration · citymap · OSM",
-        desc: "Describe the task in one sentence, or plug in a real OSM road network — city white model, building masses, robot fleets and environment conditions are all generated procedurally.",
+        desc: "Describe the task in one sentence or load a real OSM road network. City masses, robot fleets and environment conditions are generated procedurally.",
       },
       {
         title: "Launch the simulation",
         tech: "Data contracts · JSON / WebSocket",
-        desc: "The simulation kernel and rendering frontend are decoupled. Batch runs consume JSON animation data; interactive sessions stream live frames over WebSocket. Both ends evolve independently.",
+        desc: "The kernel and the renderer stay decoupled. Batch runs consume JSON animation data; interactive sessions stream live frames over WebSocket.",
       },
       {
         title: "Observe execution",
         tech: "Context observation surface · per-step logs",
-        desc: "What the agent read, what it decided, what it changed — every step is on the record and exportable for audit at any time.",
+        desc: "What the agent read, what it decided and what it changed are logged with their source frames, ready for audit at any time.",
       },
       {
         title: "Human confirmation",
@@ -81,7 +81,7 @@ const en = {
           ["09:41:09", "NR channel ready: 3 base stations · multi-hop relay routing"],
           ["09:41:10", "WebSocket frame stream connected → ws://localhost:8765"],
         ],
-        note: "Kernel and rendering scale independently — close the browser, the simulation keeps running.",
+        note: "Kernel and rendering scale independently. Close the browser and the simulation keeps running.",
       },
       run: {
         title: "Context observation surface · task log",
@@ -93,18 +93,18 @@ const en = {
           ["09:44:30", "Arrived at base station #3 · starting orbit capture"],
           ["09:45:11", "Streamed 24 frames · link SNR 18.4 dB"],
         ],
-        note: "Every log line traces back to a source data frame — written at runtime, never after the fact.",
+        note: "Every log line traces back to a source data frame. It is written at runtime, never after the fact.",
       },
       approval: {
         title: "Approval queue",
         waiting: "Awaiting human confirmation",
         card: {
           title: "Drone requests entry into a boundary no-fly zone",
-          desc: "40 m east of base station #3, wind force 5. Outside the preset safety envelope — paused and waiting.",
+          desc: "40 m east of base station #3, wind force 5. Outside the preset safety envelope, paused and waiting.",
           approve: "Approve detour",
           pause: "Pause task",
         },
-        note: "Once approved it consolidates into a skill: station-inspection-03 · auto-reused in the same scene next time",
+        note: "Once approved, it consolidates into a skill: station-inspection-03. The same scene reuses it next time",
       },
       windowTitle: "airobotsim · simulation observation surface",
       mockNote: "UI shown is a mock · the real observation surface streams live from simulation sessions",
@@ -115,31 +115,31 @@ const en = {
     titleA: "Real-world fidelity ×",
     titleB: " reproducible simulation",
     lead:
-      "Every capability maps to a reproducible experiment: every on-screen metric — link quality, sensor readings, task state — comes from real computation, not hand-drawn artwork.",
+      "Each capability maps to a reproducible experiment. On-screen metrics come from real computation, not hand-drawn artwork.",
     items: [
       {
         title: "3DGS high-fidelity spatial foundation",
-        desc: "Real scenes reconstructed with 3D Gaussian Splatting serve as simulation environments, replacing low-fidelity white models — train and validate perception and interaction algorithms in a photorealistic world.",
+        desc: "Real scenes reconstructed with 3D Gaussian Splatting become simulation environments, replacing low-fidelity white models. Perception and interaction algorithms train in a photorealistic world.",
       },
       {
         title: "Real URDF robots",
-        desc: "Load real robot models directly — Unitree series and more, with 10 locomotion morphologies: quadrupeds, bipedal humanoids, quadrotors, wheeled platforms…",
+        desc: "Load real robot models directly, from the Unitree series and beyond, across 10 locomotion morphologies: quadrupeds, humanoids, quadrotors and wheeled platforms.",
       },
       {
         title: "Physics-grade sensor models",
-        desc: "Camera / LiDAR / GNSS sensor physics: RGB, point clouds, depth and semantic segmentation aligned frame by frame.",
+        desc: "Camera, LiDAR and GNSS sensor physics produce RGB, point clouds, depth and semantic segmentation aligned frame by frame.",
       },
       {
         title: "Swarm communication simulation",
-        desc: "NR statistical channels + multi-hop relay routing; link quality computed per frame from SNR, faithfully reflecting link outages of mobile nodes.",
+        desc: "NR statistical channels and multi-hop relay routing compute link quality per frame from SNR, faithfully reflecting outages of mobile nodes.",
       },
       {
         title: "Real city road networks",
-        desc: "OSM-derived Shenzhen network (392 roads / 97.3 km) loaded at runtime via OpenDRIVE, with 1,080 real building masses.",
+        desc: "An OSM-derived Shenzhen network of 392 roads and 97.3 km loads at runtime through OpenDRIVE, with 1,080 real building masses.",
       },
       {
         title: "Agent orchestration",
-        desc: "Conversational agents orchestrate simulation workflows + a skill system (M1–M6) — drive scene construction and experiments in natural language.",
+        desc: "Conversational agents orchestrate simulation workflows with a skill system from M1 to M6, driving scene construction and experiments in natural language.",
       },
     ],
   },
@@ -148,7 +148,7 @@ const en = {
     titleA: "Every capability,",
     titleB: " a reproducible experiment",
     lead:
-      "From city fleets to inter-city relays, from night driving in heavy rain to a ten-robot mission panorama — all recorded automatically by the simulation pipeline, with HUD metrics computed in real time.",
+      "From city fleets to inter-city relays, from night driving in heavy rain to a ten-robot mission panorama, every video is recorded automatically with HUD metrics computed in real time.",
     all: "All",
     close: "Close",
   },
@@ -157,7 +157,7 @@ const en = {
     titleA: "A wall of windows,",
     titleB: " each one live",
     lead:
-      "Every tile below is a real demo running right now in your browser — click any window to expand it fullscreen and take the controls.",
+      "Every tile is a real demo running in your browser. Click any window to expand it fullscreen and take the controls.",
     live: "LIVE",
     count: "{n} live demos",
     open: "Open fullscreen",
@@ -179,13 +179,13 @@ const en = {
     demoCount: "{n} live demos",
     emptyTitle: "Browser demo in the making",
     emptyDesc:
-      "The kernel capabilities below are already running headless — an interactive browser demo for this module is on the roadmap.",
+      "The kernel capabilities below are already running headless. An interactive browser demo for this module is on the roadmap.",
   },
   robotArmPage: {
     kicker: "INTERACTIVE DEMO / SIX-AXIS ROBOT ARM WORKBENCH",
     titleA: "Robot Arm Simulator",
     titleB: " · full interactive edition",
-    lead: "The full-page edition of the demo embedded in the homepage live section: drag the joint sliders, type an IK target, launch the pick-and-place task — or switch the whole palette from the THEME dropdown in the top bar.",
+    lead: "The full-page edition of the demo embedded in the homepage live section: drag the joint sliders, type an IK target, launch the pick-and-place task, or switch the whole palette from the THEME dropdown in the top bar.",
     back: "Back to home",
     fullscreen: "Open fullscreen",
     features: [
@@ -201,7 +201,7 @@ const en = {
     kicker: "INTERACTIVE DEMO / SMART FACTORY DIGITAL TWIN",
     titleA: "Smart Factory Twin",
     titleB: " · full interactive edition",
-    lead: "The full-page edition of the factory demo embedded in the homepage live section: two six-axis robot cells run FK/IK pick-and-place on conveyors, AGVs loop the finished crates into the warehouse — and INJECT FAULT lets you break a cell and watch the alarms, OEE and line interlock react in real time.",
+    lead: "The full-page edition of the factory demo embedded in the homepage live section: two six-axis robot cells run FK/IK pick-and-place on conveyors, AGVs loop the finished crates into the warehouse, and INJECT FAULT lets you break a cell and watch the alarms, OEE and line interlock react in real time.",
     back: "Back to home",
     fullscreen: "Open fullscreen",
     features: [
@@ -218,33 +218,33 @@ const en = {
     titleA: "From simulation kernel to",
     titleB: " digital twin frontend",
     lead:
-      "The Python simulation kernel and the web frontend are decoupled through data contracts — the same kernel drives batch experiments and the live browser twin alike.",
+      "The Python simulation kernel and the web frontend are decoupled through data contracts. The same kernel drives batch experiments and the live browser twin.",
     steps: [
       {
         title: "Simulation kernel",
         tech: "Python · core/ · robots/ · sensors/ · comm/",
-        desc: "3DGS environments, URDF robot gaits and control, real sensor physics, NR channels and multi-hop relays — heavyweight engines optional, with graceful degradation.",
+        desc: "3DGS environments, URDF robot gaits and control, real sensor physics, NR channels and multi-hop relays. Heavyweight engines are optional and degrade gracefully.",
       },
       {
         title: "Data contracts",
         tech: "JSON animation data · WebSocket frame streams",
-        desc: "Simulation and rendering fully decoupled: batch runs use JSON animation data, interactive sessions stream live frames over WebSocket — both ends evolve independently.",
+        desc: "Simulation and rendering are fully decoupled. Batch runs use JSON animation data; interactive sessions stream live frames over WebSocket.",
       },
       {
         title: "Digital twin frontend",
         tech: "Vue 3 + Three.js + Vite · FastAPI",
-        desc: "The web console renders terrain, robots, lidar point clouds and comm links in real time; FastAPI serves the REST API and WebSocket in one process.",
+        desc: "The web console renders terrain, robots, lidar point clouds and comm links in real time. FastAPI serves the REST API and WebSocket in one process.",
       },
       {
         title: "Intelligent orchestration",
         tech: "Conversational agents · skill system M1–M6",
-        desc: "Natural language drives scene construction and experiment execution; the skill system consolidates reusable operations, with a fully auditable context observation surface.",
+        desc: "Natural language drives scene construction and experiment execution. The skill system consolidates reusable operations with a fully auditable context observation surface.",
       },
     ],
     ecoTitleA: "Built on",
     ecoTitleB: " tools from the ecosystem",
     ecoLead:
-      "No reinventing wheels: engines, models, road networks and channels each have mature components — AIRobotSim wires them into one pipeline with data contracts.",
+      "No reinventing wheels. Engines, models, road networks and channels each have mature components; AIRobotSim wires them into one pipeline with data contracts.",
     ecoBadge: "7 ecosystem components · 1 data contract",
     hubSub: "Simulation kernel · data contracts",
     spokes: {
@@ -261,11 +261,12 @@ const en = {
     kicker: "06 / FAQ",
     titleA: "Think it through",
     titleB: " before you dive in",
-    lead: "Hardware requirements, deployment, the relationship with CARLA — straight answers, no detours.",
+    lead:
+      "Hardware requirements, deployment, and the relationship with CARLA. Straight answers, no detours.",
     ctaTitleA: "Didn't find your answer?",
     ctaTitleB: " Just ask",
     ctaLead:
-      "Open an issue on GitHub — if the answer reveals a gap in the docs, we'll fill it in.",
+      "Open an issue on GitHub. If the answer reveals a gap in the docs, we will fill it in.",
     ctaButton: "Open an Issue",
   },
   footer: {
@@ -299,11 +300,11 @@ const zh: Strings = {
     close: "关闭公告",
   },
   hero: {
-    badge: "开源 · 图形学 × 视觉全栈系统",
-    titleA: "从真实世界到仿真：",
-    titleB: "构建更好的世界",
+    badge: "开源 · 图形学 × 视觉全栈",
+    titleA: "把真实世界",
+    titleB: "交给仿真",
     subtitle:
-      "通过采集真实世界的信息构建虚拟世界，辅助机器人设计、城市建设、无线通信仿真、交通管理等——让现实中的每一次决策，先在仿真世界里被验证。",
+      "街道、机器人与无线链路，都被重建为可计算的世界。每一次决策，先在仿真中排练，再走进现实。",
     watch: "观看演示",
     tryLive: "在线体验",
     scrollDown: "向下滚动",
@@ -313,27 +314,27 @@ const zh: Strings = {
     titleA: "它运行，",
     titleB: "你观测",
     lead:
-      "从一句话任务描述到一次可审计的仿真实验 —— 场景构建、内核启动、逐步执行、敏感操作停下等批准。右侧窗口随每一步切换。",
+      "一句话任务会变成一次可审计的实验。场景生成、内核启动、逐步执行，敏感操作会暂停等待批准。",
     steps: [
       {
         title: "构建场景",
         tech: "Agent 编排 · citymap · OSM",
-        desc: "一句话描述任务，或直接接入 OSM 真实路网 —— 城市白模、建筑体量、机器人编队、环境条件全部程序化生成。",
+        desc: "一句话描述任务，或直接接入 OSM 真实路网。城市白模、机器人编队与环境条件全部程序化生成。",
       },
       {
         title: "启动仿真",
         tech: "数据契约 · JSON / WebSocket",
-        desc: "仿真内核与渲染前端解耦。批处理走 JSON 动画数据，交互式会话走 WebSocket 实时帧流，两端独立演进。",
+        desc: "内核与渲染保持解耦。批处理消费 JSON 动画数据；交互式会话通过 WebSocket 流式传输实时帧。",
       },
       {
         title: "观测执行",
         tech: "上下文观测面 · 逐条日志",
-        desc: "智能体读取了什么、决定了什么、改变了什么 —— 每一步都记录在案，随时导出审计。",
+        desc: "智能体读了什么、决定了什么、改了什么，都会连同来源帧记录在案，随时可以审计。",
       },
       {
         title: "人工确认",
         tech: "审批 · 技能系统 M1–M6",
-        desc: "敏感操作停下等待批准，批准后继续执行并沉淀为可复用技能。机器干活，人守关口。",
+        desc: "敏感操作暂停等待批准，批准后继续执行并沉淀为可复用技能。机器干活，人守关口。",
       },
     ],
     panel: {
@@ -358,7 +359,7 @@ const zh: Strings = {
           ["09:41:09", "NR 信道就绪：3 基站 · 多跳中继路由"],
           ["09:41:10", "WebSocket 帧流已连接 → ws://localhost:8765"],
         ],
-        note: "内核与渲染各自独立扩缩容 —— 关掉浏览器，仿真照常推进。",
+        note: "内核与渲染独立扩缩容。关掉浏览器，仿真仍在推进。",
       },
       run: {
         title: "上下文观测面 · 任务日志",
@@ -370,7 +371,7 @@ const zh: Strings = {
           ["09:44:30", "抵达 3 号基站 · 开始盘旋拍摄"],
           ["09:45:11", "回传画面 24 帧 · 链路 SNR 18.4 dB"],
         ],
-        note: "每条日志可回溯到源数据帧 —— 不是事后补写，是运行时记下的。",
+        note: "每条日志都能回溯到源数据帧。它在运行时写下，不是事后补写。",
       },
       approval: {
         title: "审批队列",
@@ -381,7 +382,7 @@ const zh: Strings = {
           approve: "批准绕行",
           pause: "暂停任务",
         },
-        note: "批准后将沉淀为技能：基站巡检-03 · 下次同场景自动复用",
+        note: "批准后会沉淀为技能：基站巡检-03。同一场景下次自动复用",
       },
       windowTitle: "airobotsim · 仿真观测面",
       mockNote: "界面为演示模拟 · 实际观测面随仿真会话实时输出",
@@ -392,31 +393,31 @@ const zh: Strings = {
     titleA: "真实世界保真度 ×",
     titleB: " 可复现仿真",
     lead:
-      "每一项能力都对应一个可复现实验：画面上的每个指标 —— 链路质量、传感器读数、任务状态 —— 都来自真实计算，而非美术绘制。",
+      "每一项能力都对应一个可复现实验。画面上的指标来自真实计算，而不是美术绘制。",
     items: [
       {
         title: "3DGS 高保真空间底座",
-        desc: "以 3D Gaussian Splatting 重建真实场景作为仿真环境，替代低保真白模，让感知与交互算法在照片级世界中训练验证。",
+        desc: "以 3D Gaussian Splatting 重建的真实场景直接作为仿真环境，替代低保真白模，让感知与交互算法在照片级世界中训练验证。",
       },
       {
         title: "真实 URDF 机器人",
-        desc: "Unitree 系列等真实机器人模型直接加载，10 种运动形态：四足、双足人形、四旋翼、轮式……",
+        desc: "直接加载 Unitree 系列等真实机器人模型，覆盖 10 种运动形态：四足、人形、四旋翼与轮式平台。",
       },
       {
         title: "物理级传感器模型",
-        desc: "相机 / LiDAR / GNSS 真实传感器物理模型，RGB、点云、深度、语义分割同帧对齐。",
+        desc: "相机、LiDAR 与 GNSS 的物理模型逐帧输出 RGB、点云、深度和语义分割，并对齐到同一时间轴。",
       },
       {
         title: "集群通信仿真",
-        desc: "NR 统计信道 + 多跳中继路由，链路质量按 SNR 逐帧计算，真实反映移动节点的链路中断。",
+        desc: "NR 统计信道与多跳中继路由按 SNR 逐帧计算链路质量，真实反映移动节点的中断与恢复。",
       },
       {
         title: "真实城市路网接入",
-        desc: "OSM 衍生深圳路网（392 条道路 / 97.3 km）经 OpenDRIVE 运行时加载，1,080 栋真实建筑体量。",
+        desc: "OSM 衍生的深圳路网包含 392 条道路与 97.3 km，经 OpenDRIVE 在运行时加载，并带有 1,080 栋真实建筑体量。",
       },
       {
         title: "智能体编排",
-        desc: "对话式 Agent 编排仿真流程 + 技能系统（M1–M6），用自然语言驱动场景构建与实验。",
+        desc: "对话式 Agent 与 M1 到 M6 的技能系统编排仿真流程，用自然语言驱动场景构建与实验执行。",
       },
     ],
   },
@@ -425,7 +426,7 @@ const zh: Strings = {
     titleA: "每个能力，",
     titleB: "一个可复现实验",
     lead:
-      "从城市编队到城际中继，从暴雨夜间驾驶到十类机器人任务全景 —— 全部由仿真管线自动录制，HUD 指标实时计算。",
+      "从城市编队到城际中继，从暴雨夜间驾驶到十类机器人任务全景，每一段视频都由仿真管线自动录制，HUD 指标实时计算。",
     all: "全部",
     close: "关闭",
   },
@@ -434,7 +435,7 @@ const zh: Strings = {
     titleA: "一整面小窗口，",
     titleB: "每个都在实时运行",
     lead:
-      "下方每个小窗口都是一个正在浏览器中实时运行的 demo —— 点击任意窗口全屏展开，亲自上手操作。",
+      "每个小窗口都是一个正在浏览器中实时运行的 Demo。点击任意窗口即可全屏展开，亲自上手操作。",
     live: "实时",
     count: "{n} 个实时 Demo",
     open: "全屏打开",
@@ -456,7 +457,7 @@ const zh: Strings = {
     demoCount: "{n} 个实时 Demo",
     emptyTitle: "浏览器 Demo 建设中",
     emptyDesc:
-      "下方内核能力已可无头运行 —— 该模块的交互式浏览器 demo 已在规划中，敬请期待。",
+      "下方内核能力已可无头运行。该模块的交互式浏览器 demo 已在规划中，敬请期待。",
   },
   robotArmPage: {
     kicker: "INTERACTIVE DEMO / 六轴机械臂仿真工作台",
@@ -478,7 +479,7 @@ const zh: Strings = {
     kicker: "INTERACTIVE DEMO / 智慧工厂数字孪生",
     titleA: "Smart Factory Twin",
     titleB: " · 可交互全功能版",
-    lead: "与主页在线体验区同一个 demo 的完整页面：两台六轴机械臂单元在传送带上执行 FK/IK 抓取码垛，AGV 环线把成品送进仓库 —— 点 INJECT FAULT 还能注入故障，实时观察告警、OEE 与产线互锁的联动。",
+    lead: "与主页在线体验区同一个 demo 的完整页面：两台六轴机械臂单元在传送带上执行 FK/IK 抓取码垛，AGV 环线把成品送进仓库。点 INJECT FAULT 还能注入故障，实时观察告警、OEE 与产线互锁的联动。",
     back: "返回主页",
     fullscreen: "全屏打开",
     features: [
@@ -495,22 +496,22 @@ const zh: Strings = {
     titleA: "从仿真内核到",
     titleB: " 数字孪生前端",
     lead:
-      "Python 仿真内核与 Web 前端通过数据契约解耦 —— 同一套内核既驱动批处理实验，也驱动浏览器里的实时孪生。",
+      "Python 仿真内核与 Web 前端通过数据契约解耦。同一套内核既驱动批处理实验，也驱动浏览器中的实时孪生。",
     steps: [
       {
         title: "仿真内核",
         tech: "Python · core/ · robots/ · sensors/ · comm/",
-        desc: "3DGS 高保真环境、URDF 机器人步态与控制、真实传感器物理、NR 信道与多跳中继 —— 重型引擎可选、优雅降级。",
+        desc: "3DGS 高保真环境、URDF 机器人步态与控制、真实传感器物理、NR 信道与多跳中继。重型引擎可选，并支持优雅降级。",
       },
       {
         title: "数据契约",
         tech: "JSON 动画数据 · WebSocket 帧流",
-        desc: "仿真与渲染彻底解耦：批处理走 JSON 动画数据，交互式会话走 WebSocket 实时帧流，两端独立演进。",
+        desc: "仿真与渲染彻底解耦。批处理使用 JSON 动画数据；交互式会话通过 WebSocket 传输实时帧流。",
       },
       {
         title: "数字孪生前端",
         tech: "Vue 3 + Three.js + Vite · FastAPI",
-        desc: "Web 控制台实时渲染地形、机器人、激光点云与通信链路；FastAPI 同进程托管 REST API 与 WebSocket。",
+        desc: "Web 控制台实时渲染地形、机器人、激光点云与通信链路；FastAPI 在同一进程中托管 REST API 与 WebSocket。",
       },
       {
         title: "智能编排",
@@ -521,7 +522,7 @@ const zh: Strings = {
     ecoTitleA: "用的都是",
     ecoTitleB: " 生态里现成的工具",
     ecoLead:
-      "不另起炉灶：引擎、模型、路网、信道各有成熟组件，AIRobotSim 用数据契约把它们接成一条管线。",
+      "不另起炉灶。引擎、模型、路网与信道各有成熟组件，AIRobotSim 用数据契约把它们接成一条完整管线。",
     ecoBadge: "7 个生态组件 · 1 条数据契约",
     hubSub: "仿真内核 · 数据契约",
     spokes: {
@@ -538,10 +539,12 @@ const zh: Strings = {
     kicker: "06 / 常见问题",
     titleA: "想清楚了",
     titleB: "再上手",
-    lead: "硬件门槛、部署方式、与 CARLA 的关系 —— 直接回答，不绕弯子。",
+    lead:
+      "硬件门槛、部署方式，以及与 CARLA 的关系。直接回答，不绕弯子。",
     ctaTitleA: "没找到答案？",
     ctaTitleB: " 直接来问",
-    ctaLead: "在 GitHub Issues 提出你的问题 —— 如果答案是文档缺了一块，我们会补上。",
+    ctaLead:
+      "在 GitHub Issues 提出你的问题。如果答案是文档缺了一块，我们会补上。",
     ctaButton: "提交 Issue",
   },
   footer: {

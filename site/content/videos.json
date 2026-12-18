@@ -9,7 +9,7 @@
       "subtitle": "程序化城市 × 六机位电影感编排",
       "subtitle_en": "Procedural city × six-shot cinematic sequence",
       "description": "由城市白模与程序化细节层（建筑风格、行道树、行人路径、路灯、车流）实时生成的动态城市，38 秒完成鸟瞰→俯冲→街道→行人视角→楼宇→天际线六机位编排。本站在线体验区即为此场景的可交互版本。",
-      "description_en": "A dynamic city generated in real time from the white model plus procedural detail layers (building styles, street trees, pedestrian paths, streetlights, traffic). Six camera moves — bird's-eye, dive, street level, pedestrian view, buildings, skyline — in 38 seconds. The live demo section of this site is the interactive version of this scene.",
+      "description_en": "A dynamic city generated in real time from the white model plus procedural detail layers (building styles, street trees, pedestrian paths, streetlights, traffic). Six camera moves cover bird's-eye, dive, street level, pedestrian view, buildings and skyline in 38 seconds. The live demo section of this site is the interactive version of this scene.",
       "tags": [
         "Three.js",
         "数字孪生",
@@ -108,7 +108,7 @@
       "subtitle": "任务队列调度 × 行人混行",
       "subtitle_en": "Task-queue scheduling × pedestrian traffic",
       "description": "配送机器人完成快递驿站→社区超市→居民楼下 3 个配送任务：行驶、停靠执行、继续上路的全流程 autonomy，10 名行人 AI 游走模拟人流。",
-      "description_en": "A delivery robot completes three drop-offs — parcel station → community supermarket → residential block — with full autonomy for driving, stopping, executing and resuming, while 10 AI pedestrians simulate foot traffic.",
+      "description_en": "A delivery robot completes three drop-offs: parcel station, community supermarket and residential block, with full autonomy for driving, stopping, executing and resuming, while 10 AI pedestrians simulate foot traffic.",
       "tags": [
         "任务调度",
         "服务机器人"
@@ -228,8 +228,8 @@
       "title_en": "Ten Robot Morphologies, One Mission Panorama",
       "subtitle": "城市 / 社区 / 家庭三类空间尺度",
       "subtitle_en": "Across city, community and home scales",
-      "description": "10 种运动形态机器人完成各自任务：乘用、重货、轻货、应急、消防、警务、微型四轮、两轮、双足人形、四旋翼。家庭段由 AIRobotSim 原生内核驱动——G1 人形 biped IK 步态 + 室内巡检无人机。",
-      "description_en": "Ten locomotion morphologies each perform their mission: passenger, heavy-cargo, light-cargo, emergency, fire-fighting, police, micro four-wheeler, two-wheeler, bipedal humanoid and quadrotor. The home segment is driven by the native AIRobotSim kernel — a G1 humanoid biped IK gait plus an indoor inspection drone.",
+      "description": "10 种运动形态机器人完成各自任务：乘用、重货、轻货、应急、消防、警务、微型四轮、两轮、双足人形、四旋翼。家庭段由 AIRobotSim 原生内核驱动，包含 G1 人形 biped IK 步态 + 室内巡检无人机。",
+      "description_en": "Ten locomotion morphologies each perform their mission: passenger, heavy-cargo, light-cargo, emergency, fire-fighting, police, micro four-wheeler, two-wheeler, bipedal humanoid and quadrotor. The home segment is driven by the native AIRobotSim kernel, combining a G1 humanoid biped IK gait plus an indoor inspection drone.",
       "tags": [
         "人形机器人",
         "任务全景",
@@ -278,7 +278,7 @@
       "subtitle": "DeepMind 引擎 WASM 化 × 三幕推搡剧场",
       "subtitle_en": "DeepMind's engine in WASM × a three-act shove theatre",
       "description": "Google DeepMind 的 MuJoCo 编译成 WebAssembly 在浏览器里实时求解：伺服立式人形先扛住 60 N 推搡（踝+髋平衡反射），关掉辅助后被 150 N 推倒；六轴机械臂按轨迹挥出、扫飞桌面方块塔；最后一把抽走积木塔的底板。在线体验区即为此场景的可交互版本。",
-      "description_en": "Google DeepMind's MuJoCo compiled to WebAssembly and solved live in your browser: a servo-held humanoid first shrugs off a 60 N shove (ankle+hip balance reflex), then — assist off — goes down flat under 150 N; a six-axis arm sweeps a block tower clean off the workbench; and finally the bottom slab of a Jenga stack gets yanked out. The live demo section is the interactive version of this scene.",
+      "description_en": "Google DeepMind's MuJoCo compiled to WebAssembly and solved live in your browser: a servo-held humanoid first shrugs off a 60 N shove (ankle+hip balance reflex), then goes down flat under 150 N with assist off; a six-axis arm sweeps a block tower clean off the workbench; and finally the bottom slab of a Jenga stack gets yanked out. The live demo section is the interactive version of this scene.",
       "tags": [
         "MuJoCo",
         "WASM",
@@ -305,8 +305,8 @@
       "title_en": "RF Coverage Lab",
       "subtitle": "频段爬梯 × 一座城市的明暗",
       "subtitle_en": "Climbing the carrier ladder × a city's lights out",
-      "description": "comm/ 内核的统计信道模型逐像素绘制城市覆盖热力图：5G NR sub-6 满城通明，切到 60 GHz mmWave 氧吸收峰覆盖开始收缩，THz 分子吸收下整座城市暗下去——巡逻机器人的切换与掉线遥测全程直播，最后切回 NR 城市重新点亮。在线体验区即为此场景的可交互版本。",
-      "description_en": "The comm/ kernel's statistical channel models paint a city coverage heatmap pixel by pixel: 5G NR sub-6 keeps the whole town lit, 60 GHz mmWave (oxygen absorption peak) shrinks the map, and under THz molecular absorption the city goes dark — with the patrol robot's handover and outage telemetry streaming throughout, before a switch back to NR relights everything. The live demo section is the interactive version of this scene.",
+      "description": "comm/ 内核的统计信道模型逐像素绘制城市覆盖热力图：5G NR sub-6 满城通明，切到 60 GHz mmWave 氧吸收峰覆盖开始收缩，THz 分子吸收下整座城市暗下去。巡逻机器人的切换与掉线遥测全程直播，最后切回 NR 城市重新点亮。在线体验区即为此场景的可交互版本。",
+      "description_en": "The comm/ kernel's statistical channel models paint a city coverage heatmap pixel by pixel: 5G NR sub-6 keeps the whole town lit, 60 GHz mmWave (oxygen absorption peak) shrinks the map, and under THz molecular absorption the city goes dark. The patrol robot's handover and outage telemetry streaming throughout, before a switch back to NR relights everything. The live demo section is the interactive version of this scene.",
       "tags": [
         "6G",
         "信道模型",

@@ -11,3 +11,65 @@ export function GithubIcon({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** AIRobotSim 品牌标识：左侧像素代表真实世界采样，右侧光路代表仿真世界。 */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 256 256"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <defs>
+        <linearGradient
+          id="airs-twin"
+          x1="48"
+          y1="115"
+          x2="211"
+          y2="125"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#A78BFA" />
+          <stop offset="0.48" stopColor="#818CF8" />
+          <stop offset="1" stopColor="#22D3EE" />
+        </linearGradient>
+        <linearGradient
+          id="airs-flow"
+          x1="80"
+          y1="150"
+          x2="179"
+          y2="150"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#C4B5FD" />
+          <stop offset="1" stopColor="#67E8F9" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M53 194 112 57C120 38 136 38 144 57L203 194"
+        stroke="url(#airs-twin)"
+        strokeWidth="23"
+        strokeLinecap="square"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M80 150H175M160 136 176 150 160 164"
+        stroke="url(#airs-flow)"
+        strokeWidth="13"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+      />
+      <g fill="#A78BFA">
+        <rect x="25" y="182" width="13" height="13" rx="2" />
+        <rect x="41" y="207" width="10" height="10" rx="1.5" opacity=".72" />
+        <rect x="19" y="207" width="7" height="7" rx="1" opacity=".38" />
+      </g>
+      <g fill="#22D3EE">
+        <rect x="218" y="182" width="13" height="13" rx="2" />
+        <rect x="205" y="207" width="10" height="10" rx="1.5" opacity=".72" />
+        <rect x="230" y="207" width="7" height="7" rx="1" opacity=".38" />
+      </g>
+    </svg>
+  );
+}

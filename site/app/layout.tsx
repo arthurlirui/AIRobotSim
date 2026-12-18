@@ -9,13 +9,13 @@ import Footer from "@/components/Footer";
 import { LangProvider } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "AIRobotSim — Real World to Simulation: building a better world",
+  title: "AIRobotSim · Real world to simulation",
   description:
-    "By capturing the real world, we build virtual ones — assisting robot design, city construction, wireless communication simulation, traffic management and beyond. Every real-world decision, verified in simulation first.",
+    "Streets, robots and radio links become computable worlds. Every decision is rehearsed in simulation before it meets reality.",
   openGraph: {
-    title: "AIRobotSim — Real World to Simulation: building a better world",
+    title: "AIRobotSim · Real world to simulation",
     description:
-      "Capture the real world, build virtual ones — robot design, city construction, wireless simulation and traffic management, verified in simulation first",
+      "Streets, robots and radio links become computable worlds. Every decision is rehearsed in simulation before it meets reality.",
     type: "website",
   },
 };

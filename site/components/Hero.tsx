@@ -44,10 +44,10 @@ export default function Hero() {
         <motion.h1
           {...fadeUp}
           transition={{ duration: 0.7, delay: 0.25 }}
-          className="max-w-4xl text-5xl font-bold leading-[1.15] tracking-tight sm:text-6xl md:text-7xl"
+          className="max-w-4xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl md:whitespace-nowrap md:text-6xl"
         >
           {t.hero.titleA}
-          <br />
+          {" "}
           <span className="text-gradient">{t.hero.titleB}</span>
         </motion.h1>
 
