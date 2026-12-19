@@ -281,10 +281,12 @@ class GaussianSplatEnv:
             t_hit = (-b - sq) / (2.0 * np.where(a > 0, a, 1.0))
             valid = ok & (t_hit >= 0.0) & (t_hit <= max_dist)
             t = np.where(valid, t_hit, np.inf)
-            # 起点在椭球内：第一交点为负，取射出椭球的第二交点。
-            # 必须在 valid 收合成 t 之后写回，否则会被 np.where 覆盖
-            # （旧实现把修复结果整个丢掉，内部起点恒 miss）。
-            inside = ok & (t_hit < 0.0)
+            # 起点在椭球内（c < 0，两根异号）：取射出椭球的第二交点。
+            # 注意不能用 t_hit < 0 判"在内"——那会把"椭球整体在射线
+            # 后方"（两根皆负，应判 miss）也写成负距离命中（对照
+            # test_gs_ply 的镜像射线回归）。必须在 valid 收合成 t 之后
+            # 写回，否则会被 np.where 覆盖。
+            inside = ok & (c < 0.0)
             if inside.any():
                 t2 = (-b[inside] + np.sqrt(disc[inside])) / \
                     (2.0 * a[inside])

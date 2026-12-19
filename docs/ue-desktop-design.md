@@ -212,7 +212,7 @@ UE 渲染（LCC/开源/Mesh 后端） ──只负责画──→ 视口 / Scene
 | 能力域 | 现有资产（复用） | 桌面端增量（UE 侧） | 阶段 |
 | --- | --- | --- | --- |
 | **三维环境地图加载** | `citymap/`（OSM→白模、路网、语义、gs_city LoD）、`shenzhen-road-network` OSM→OpenDRIVE 管线 | 白模→StaticMesh 批量导入；OSM 路网→`netconvert`→OpenDRIVE→CARLA 原生路网；语义区域（禁飞区等）→ UE 体积/贴花叠加；3DGS→LCC/开源后端（§4） | D1 |
-| **机器人模拟** | `robots/`（10 形态 URDF）+ `control/` 步态 + `interaction/` 地形适应 | URDF→CARLA URDF Importer（D0 核验 1.0 包内可用性）→ SkeletalMesh；`AIRRoboticsPlugin` 每帧应用内核位姿（第一阶段）；第二阶段可选 Chaos 物理通道 | D2 |
+| **机器人模拟** | `robots/`（10 形态 URDF）+ `control/` 步态 + `interaction/` 地形适应 | URDF→SkeletalMesh 走**离线管线** `desktop/tools/urdf_to_fbx.py`（D0-3 实证：CARLA 1.0 已移除 URDF Importer；Blender headless 建骨骼链 + 关节映射 sidecar，Go2 已验证 42 骨骼/12 关节）；`AIRRoboticsPlugin` 每帧应用内核位姿（第一阶段）；第二阶段可选 Chaos 物理通道 | D2 |
 | **传感器模拟** | `sensors/`（相机族/LiDAR/IMU/GNSS 物理噪声模型） | CARLA 传感器做**成像**（RGB/深度/语义/LiDAR 点云），内核噪声模型叠加在 CARLA 数据上做**测量**（对照验证，README 既定待办）——两层叠加而非二选一 | D2 |
 | **无线电模拟** | `comm/`（Layer 0/1/2 信道 + Sionna RT + THz/FSO + 集群网络） | `AIRCommPlugin`：链路可视化（线/锥）、RF 覆盖热图（把 rf-coverage-lab 的 mean-SNR 阶梯渲染到城市场景）、LOS 批量射线查询桥（UE ray tracing 加速可选） | D2 |
 | **交通模拟** | `algorithms/traffic`（配时/路由/V2X）+ `citylab.TrafficCoupler` Layer 0/1 | CARLA TM 为 Layer 2 宿主；SUMO 经 TraCI 继续走内核（重用 `sumo` 通道）；`algorithms.traffic` 配时算法经 AIRBridge 写回 CARLA 信号灯 | D2 |
@@ -245,7 +245,7 @@ UE 没有现成的电磁传播仿真，**也不需要**——`comm/` 的分层�
 
 - **D2（内核权威）**：内核 `World.step` 产出全机体位姿序列 → `AIRRoboticsPlugin` 逐帧设置 SkeletalMesh 关节（与现有 `preview.html` 回放、`server` WS 帧流同构，仅换传输与渲染端）。步态、地形适应、碰撞响应、交互事件的**全部实验指标在内核**，与 Web 形态可交叉验证。
 - **D3+（可选 Chaos 通道）**：对轮式/车辆/推挤类交互开放 Chaos 物理仿真，作为"视觉级/交互级"增强；足式接触动力学的物理级对照仍以 Isaac Lab 为参考基准（[调研 §6](opensource-tools-survey.md) 既有分工：Isaac 训练、本平台 sim-to-sim 验证）。
-- **URDF 管线**：CARLA 自带 URDF Importer（自 0.9.12 起用于 ROS2 机器人导入，1.0 包内可用性列入 D0 核验）；`assets/external/unitree_ros` 等 URDF 库直接消费，视觉材质在 UE 侧二次修饰。
+- **URDF 管线**：CARLA 1.0 **已移除 URDF Importer**（D0-3 全树核验；官方骨骼级控制走 walker skeleton API）——改用离线管线 `desktop/tools/urdf_to_fbx.py`：Blender headless 解析 URDF（零位姿 FK）→ 骨骼链（骨骼名 = link 名）+ `<collision>` 代理网格 → FBX SkeletalMesh + 关节映射 JSON（joint → child bone / axis / limits），Go2 已实测通过（42 骨骼 / 12 驱动关节）；`assets/external/unitree_ros` 等 URDF 库直接消费，视觉材质在 UE 侧二次修饰。
 - **传感器挂载**：`sensors/rig.py` 的外参标定数据驱动 CARLA sensor.spawn 变换；相机族噪声模型叠加在 CARLA 成像上（两层模型：CARLA 管成像几何，内核管测量物理）。
 
 验收：Go2 在 3DGS 街区地形上 trot 步态行走的桌面端画面与 `preview.html` 回放帧序一致（同一内核数据双端渲染）；双端 LiDAR 点云几何一致（噪声实现不同属预期，差异写入文档）。
@@ -316,7 +316,7 @@ AIRTwinPlugin（KPI HUD / TwinSync 面板 / 工厂孪生场景）；RL 观测后
 | # | 风险 | 等级 | 对策 |
 | --- | --- | --- | --- |
 | R1 | **LCC 插件与 CARLA 定制引擎构建不兼容**（发行包针对 Epic 官方引擎编译；修改过源码的引擎需定制适配——CARLA 属此类，尽管 LCC 官方列出 CARLA 支持） | 高 | D0-2 前置实测；备选顺序：LCC 定制适配咨询 → 开源 3DGS 后端（PLY 中小场景）→ Mesh 兜底（永远可用） |
-| R2 | **CARLA 服务端 Windows 源码构建无官方支持**，Win 发行版受阻 | 高 | 首发锁定 Linux；D0-4 探针；Windows 用户过渡方案 = WSL2 + GPU 半虚拟化（CARLA 官方 WSL 路径）或路线 C 远程渲染 |
+| R2 | ~~CARLA 服务端 Windows 源码构建无官方支持~~ **D0-4 已证伪**：CARLA 1.0 官方文档化 Windows 构建（`Docs/build_windows_ue5.md` + `CarlaSetup.bat`），但 CI 仅 Linux、无 Windows 流水线证据 | 中（降级） | Windows 发行版升级为 D4 计划项；发行前必须真机冒烟构建 + 打包启动；WSL2 降为用户侧备选 |
 | R3 | **足式机器人接触动力学在 Chaos 上的保真不足** | 中 | 第一二阶段内核权威物理，Chaos 仅视觉级；物理级对照永远保留 Isaac Lab 基准（既有分工） |
 | R4 | LCC 免费版功能边界（Tiled/物理重打光为专业版且限时免费）、闭源许可变化 | 中 | `SplatBackend` 抽象保证可整体替换；商用前法务确认；开源后端保持同步可用 |
 | R5 | 双进程（UE + 内核）帧同步延迟与抖动 | 中 | 本机 IPC（127.0.0.1 gRPC）+ 定长步长锁步；延迟预算写入 D1 验收（位姿流 60 Hz） |

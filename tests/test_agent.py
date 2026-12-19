@@ -12,7 +12,10 @@ import sys
 import tempfile
 
 import numpy as np
-import pytest  # noqa: F401  (run_all 兼容：本文件用自写断言，pytest 仅可选)
+try:
+    import pytest  # noqa: F401  (run_all 兼容：本文件用自写断言，pytest 仅可选)
+except ImportError:  # 缺 pytest 时其余断言仍可在 run_all 下执行
+    pass
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 

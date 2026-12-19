@@ -25,7 +25,12 @@ desktop/
       AIRTwinPlugin/             TwinWorld 镜像 + CityKPI HUD
       AIRConsolePlugin/          桌面 UI + 远程 WS 服务
   d0/
-    runbook.md                 Linux 箱 D0-1..D0-4 实验手册（下一步执行）
+    runbook.md                 Linux 箱 D0-1..D0-4 实验手册（含 2026-12-15 执行结论）
+    build_carla_d0.sh          D0-1 构建驱动（Epic 绑定解除后执行）
+  tools/
+    urdf_to_fbx.py             URDF → FBX SkeletalMesh 离线管线（D0-3 决策落地：
+                               CARLA 1.0 已移除 URDF Importer；Blender headless
+                               骨骼链 + collision 代理网格 + 关节映射 sidecar JSON）
 ```
 
 ## AIRBridge 协议
@@ -78,6 +83,14 @@ py desktop/kernel/run_kernel.py --config desktop/kernel/demo_config.json --frame
 
 ## 下一步
 
-按 [d0/runbook.md](d0/runbook.md) 在 Linux 箱（Ubuntu 24.04 + RTX 5090）
-执行 D0-1..D0-4 四项风险消除实验；全部出结论后进入 D1
-（LCC 后端接入 + 白模/OpenDRIVE 进 CARLA + AIRBridge 帧同步跑通）。
+D0 四项实验静态结论已出（见 [d0/runbook.md](d0/runbook.md) 结论栏，2026-12-15）：
+URDF Importer 移除 → 离线管线已落地（`tools/urdf_to_fbx.py`，Go2 实测通过）；
+Windows 构建官方文档化（R2 降级）。剩余两项待用户动作后自动推进：
+
+1. **GitHub 绑定 Epic Games**（[ue-on-github](https://www.unrealengine.com/ue-on-github)）
+   → 跑 `bash d0/build_carla_d0.sh` 完成 D0-1 引擎构建与 AIR* 插件编译验证；
+2. **注册 XGRIDS 开发者账号** → 下载 LCC4Unreal UE 5.8 Linux 插件包
+   → 完成 D0-2 运行时实测。
+
+两项完成后进入 D1（LCC 后端接入 + 白模/OpenDRIVE 进 CARLA +
+AIRBridge 帧同步跑通）。
