@@ -130,10 +130,133 @@ body {
   }
 }
 
+/* HOW IT WORKS 技术路线图：DOM 承载语义与文字，SVG 只负责流向 */
+.route-grid {
+  background-image:
+    linear-gradient(rgba(103, 232, 249, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 232, 249, 0.025) 1px, transparent 1px),
+    radial-gradient(circle at 50% 42%, rgba(99, 102, 241, 0.09), transparent 44%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+  mask-image: linear-gradient(to bottom, black, transparent 96%);
+}
+
+.route-node {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background:
+    linear-gradient(135deg, rgba(18, 24, 38, 0.97), rgba(9, 10, 18, 0.98)),
+    #0a0a12;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+  transition: border-color 240ms ease, box-shadow 240ms ease, transform 240ms ease;
+}
+
+.route-node::before {
+  content: "";
+  position: absolute;
+  inset: 0 12% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.25), transparent);
+}
+
+.route-node:hover {
+  border-color: rgba(103, 232, 249, 0.22);
+  box-shadow: 0 18px 50px -28px rgba(34, 211, 238, 0.25);
+  transform: translateY(-2px);
+}
+
+.route-node-icon {
+  color: #67e8f9;
+  border: 1px solid rgba(103, 232, 249, 0.16);
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.12), rgba(139, 92, 246, 0.09));
+}
+
+.route-track,
+.route-flow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.route-track {
+  stroke: rgba(148, 163, 184, 0.1);
+  stroke-width: 1.5;
+}
+
+.route-flow {
+  stroke-width: 1.8;
+  stroke-dasharray: 3 15;
+  opacity: 0.65;
+  animation: route-flow 10s linear infinite;
+}
+
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: -180;
+  }
+}
+
+.route-ai-link {
+  stroke: rgba(167, 139, 250, 0.38);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 5;
+  animation: route-ai-flow 3.5s linear infinite;
+}
+
+@keyframes route-ai-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+.route-arrows {
+  opacity: 0.65;
+}
+
+.route-packet {
+  opacity: 0.85;
+}
+
+.route-ai-layer {
+  background:
+    radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.14), transparent 40%),
+    linear-gradient(105deg, rgba(31, 23, 54, 0.95), rgba(9, 17, 29, 0.97));
+  box-shadow: inset 0 1px 0 rgba(196, 181, 253, 0.06), 0 15px 55px -30px rgba(139, 92, 246, 0.3);
+}
+
+.route-ai-layer::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 15% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.4), rgba(103, 232, 249, 0.35), transparent);
+}
+
+.route-mobile-track {
+  background: linear-gradient(to bottom, transparent, rgba(34, 211, 238, 0.45), rgba(168, 85, 247, 0.45), transparent);
+  background-size: 100% 200%;
+  animation: route-mobile-flow 7s linear infinite;
+}
+
+@keyframes route-mobile-flow {
+  from {
+    background-position-y: 0%;
+  }
+  to {
+    background-position-y: 200%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .status-running::before,
-  .spoke-line {
+  .spoke-line,
+  .route-flow,
+  .route-ai-link,
+  .route-mobile-track {
     animation: none;
+  }
+
+  .route-packet {
+    display: none;
   }
 
   /* 入场动画对减少动效用户直接关闭（元素保持静态可见样式） */
