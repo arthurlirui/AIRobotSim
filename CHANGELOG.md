@@ -6,6 +6,20 @@
 
 ---
 
+## [1.2.0] — 2026-12-21:技术路线巡览与站点体验升级
+
+### 新增(站点)
+- **技术路线巡览**(`site/components/RouteExplainerDemo.tsx`、`site/content/route-demo.json`、`site/lib/use-video-playback.ts`):六个真实 Demo 片段串成一条 27 秒技术路线,支持章节跳转、双语解说、真实媒体控制、可见性暂停、自动播放失败兜底和移动端触控尺寸;训练段明确标注为“已记录实验结果”,不伪装成现场训练
+- **巡览视频生产与验证**(`site/scripts/build_route_demo.py`、`site/scripts/verify_route_demo.mjs`、`demo/City-Online/scripts/capture_route_demo.cjs`):同一 JSON 驱动合成与页面章节;Chromium 真实媒体管线验证覆盖播放、暂停、离屏保留进度、章节跳转、语言切换、移动端无横向溢出、重播、媒体失败与降级路径
+- **视频准备脚本**(`site/scripts/prepare_videos.py`)新增 `route-explainer` 与 `--only` 过滤
+
+### 变更
+- 版本号统一升级到 **1.2.0**:`VERSION`、`site/package.json`、`site/package-lock.json`、站点元数据、导航徽标与 README
+- 站点公告更新为 v1.2.0
+- `site/lib/io-fallback.ts` 暴露 `window.__airobotsimIOFallback`,供媒体播放器区分真实可见性与兜底可见性
+
+---
+
 ## [未发布] — 设计文档
 
 ### 新增(设计)

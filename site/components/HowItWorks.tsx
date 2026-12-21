@@ -2,8 +2,10 @@
 
 import { useI18n } from "@/lib/i18n";
 import TechnicalRouteDiagram from "@/components/TechnicalRouteDiagram";
+import RouteExplainerDemo from "@/components/RouteExplainerDemo";
+import type { RouteDemoItem } from "@/lib/content";
 
-export default function HowItWorks() {
+export default function HowItWorks({ demo }: { demo: RouteDemoItem }) {
   const { t } = useI18n();
 
   return (
@@ -18,6 +20,7 @@ export default function HowItWorks() {
           <p className="mt-4 leading-7 text-zinc-400">{t.how.lead}</p>
         </div>
         <TechnicalRouteDiagram />
+        <RouteExplainerDemo demo={demo} />
       </div>
     </section>
   );

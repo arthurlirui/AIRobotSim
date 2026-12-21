@@ -3,6 +3,7 @@ import demosJson from "@/content/demos.json";
 import modulesJson from "@/content/modules.json";
 import metadataJson from "@/content/metadata.json";
 import faqsJson from "@/content/faq.json";
+import routeDemoJson from "@/content/route-demo.json";
 
 /**
  * 内容数据双语约定：中文字段为原始键（title / description / ...），
@@ -28,6 +29,33 @@ export interface VideoItem {
   description_en?: string;
   tags_en?: string[];
   engine_en?: string;
+}
+
+export interface RouteDemoChapter {
+  step: number;
+  start: number;
+  end: number;
+  title: string;
+  description: string;
+  source: string;
+  badge: string;
+  title_en?: string;
+  description_en?: string;
+  badge_en?: string;
+  /** Build-only provenance used by the route video composer. */
+  sourceClip?: {
+    path: string;
+    start: number;
+    end: number;
+    kind?: "image" | "video";
+  };
+}
+
+export interface RouteDemoItem extends VideoItem {
+  /** Shared `start` timestamps and `sourceClip` fields drive both rendering and player seek. */
+  width: number;
+  height: number;
+  chapters: RouteDemoChapter[];
 }
 
 export interface DemoItem {
@@ -139,4 +167,8 @@ export function getMetadata(): SiteMetadata {
 
 export function getFaqs(): FaqItem[] {
   return faqsJson.faqs as FaqItem[];
+}
+
+export function getRouteDemo(): RouteDemoItem {
+  return routeDemoJson as RouteDemoItem;
 }

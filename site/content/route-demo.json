@@ -1,0 +1,125 @@
+{
+  "id": "route-explainer",
+  "category": "Technical tour",
+  "category_en": "Technical tour",
+  "title": "看见一个可计算的世界",
+  "title_en": "See a world become computable",
+  "subtitle": "六个镜头读懂 AIRobotSim",
+  "subtitle_en": "Six moments inside AIRobotSim",
+  "description": "真实模型、城市重建、物理仿真、训练评测、任务执行和仿真遥测，串成同一条技术路线。",
+  "description_en": "Real models, city reconstruction, physical simulation, measured learning, task execution and simulation telemetry form one continuous route.",
+  "tags": ["城市重建", "物理仿真", "训练评测", "任务执行"],
+  "tags_en": ["City reconstruction", "Physical simulation", "Measured learning", "Task execution"],
+  "src": "/videos/route-explainer.mp4",
+  "poster": "/posters/route-explainer.jpg",
+  "duration": 27,
+  "engine": "真实 DEMO / 六章技术巡览",
+  "engine_en": "REAL DEMOS / SIX CHAPTERS",
+  "width": 1280,
+  "height": 720,
+  "chapters": [
+    {
+      "step": 0,
+      "start": 0,
+      "end": 3,
+      "title": "真实机器人模型进入世界",
+      "title_en": "Real robot models enter the world",
+      "description": "URDF 提供真实的连杆尺寸与关节结构，让机器人的仿真动作建立在真实构型之上。",
+      "description_en": "URDF supplies real link dimensions and joint structure, grounding simulated motion in the robot's actual morphology.",
+      "source": "URDF / BERKELEY HUMANOID LITE",
+      "badge": "真实构型",
+      "badge_en": "REAL MORPHOLOGY",
+      "sourceClip": {
+        "path": "assets/demo_berkeley_humanoid_lite.mp4",
+        "start": 1,
+        "end": 4
+      }
+    },
+    {
+      "step": 1,
+      "start": 3,
+      "end": 8,
+      "title": "从影像到可计算场景",
+      "title_en": "From imagery to a computable scene",
+      "description": "合成航拍样例经过分类、足迹提取和路网生成，成为可编辑的三维城市。输入与算法过程都清楚可见。",
+      "description_en": "A synthetic aerial sample becomes an editable 3D city through classification, footprint tracing and road generation, with both input and process visible.",
+      "source": "CITY ONLINE / SYNTHETIC AERIAL SAMPLE",
+      "badge": "合成航拍 · CV 重建",
+      "badge_en": "SYNTHETIC AERIAL · CV",
+      "sourceClip": {
+        "path": "demo/City-Online/output_demos/route_explainer/city-online-sequence.mp4",
+        "start": 0,
+        "end": 5
+      }
+    },
+    {
+      "step": 2,
+      "start": 8,
+      "end": 12,
+      "title": "物理世界逐帧运转",
+      "title_en": "A physical world, advanced frame by frame",
+      "description": "MuJoCo 推进刚体世界。外力与平衡反射产生可观测的动作响应，仿真不再只是播放一段预设影片。",
+      "description_en": "MuJoCo advances rigid bodies step by step. An external shove meets the balance reflex, producing a measurable physical response rather than a canned animation.",
+      "source": "MUJOCO WASM / DETERMINISTIC CAPTURE",
+      "badge": "真实物理步进",
+      "badge_en": "ACTUAL PHYSICS STEPS",
+      "sourceClip": {
+        "path": "demo/MuJoCo-Playground/output_demos/mujoco_playground_demo.mp4",
+        "start": 5.5,
+        "end": 9.5
+      }
+    },
+    {
+      "step": 3,
+      "start": 12,
+      "end": 17,
+      "title": "训练，然后和基线对照",
+      "title_en": "Learn, then compare against a baseline",
+      "description": "已记录的城市 REINFORCE 实验，把学习到的交通信号策略与固定周期放在变化的需求下比较。这里是结果回放，不是现场训练的伪装。",
+      "description_en": "This recorded city-level REINFORCE experiment compares a learned traffic-signal policy with a fixed cycle under shifting demand. These are measured results, not a staged live-training view.",
+      "source": "CITY RL / RECORDED RESULTS · NOT LIVE TRAINING",
+      "badge": "已记录实验结果",
+      "badge_en": "RECORDED RESULTS",
+      "sourceClip": {
+        "path": "docs/screenshots/city_rl_training.png",
+        "start": 0,
+        "end": 5,
+        "kind": "image"
+      }
+    },
+    {
+      "step": 4,
+      "start": 17,
+      "end": 22,
+      "title": "从任务意图到执行链",
+      "title_en": "From task intent to an executable chain",
+      "description": "机械臂按 scan、move、grab、place 推进任务，姿态与遥测逐步可读。Agent 通过结构化场景描述编排实验，而不是直接驱动关节。",
+      "description_en": "The arm progresses through scan, move, grab and place, exposing pose and telemetry at each step. Agents orchestrate experiments through structured scenario descriptions rather than direct joint commands.",
+      "source": "ROBOT ARM / TASK STATE MACHINE",
+      "badge": "任务级编排",
+      "badge_en": "TASK-LEVEL ORCHESTRATION",
+      "sourceClip": {
+        "path": "demo/Robot-Arm-Simulator/output_demos/robot_arm_demo.mp4",
+        "start": 22,
+        "end": 27
+      }
+    },
+    {
+      "step": 5,
+      "start": 22,
+      "end": 27,
+      "title": "在孪生世界里观察反馈",
+      "title_en": "Observe feedback inside the twin",
+      "description": "覆盖、SNR 和中继状态随机器人移动改变。切回 NR 后，仿真链路恢复，变化直接出现在观测面上；不是实体设备数据回流。",
+      "description_en": "Coverage, SNR and relay state respond as the robot moves. Returning to NR restores the simulated link, with the change visible in the twin rather than an implied hardware backhaul.",
+      "source": "RF COVERAGE LAB / SIMULATED TELEMETRY",
+      "badge": "仿真遥测",
+      "badge_en": "SIMULATED TELEMETRY",
+      "sourceClip": {
+        "path": "demo/RF-Coverage-Lab/output_demos/rf_coverage_lab_demo.mp4",
+        "start": 23,
+        "end": 28
+      }
+    }
+  ]
+}

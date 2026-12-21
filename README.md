@@ -54,7 +54,7 @@ AIRobotSim 不是一个通用物理引擎，而是一个**面向研究的实验�
 
 ## 版本与当前进展
 
-当前版本：**v1.0.0（Phase 1–4 全部交付）**（版本号见 [VERSION](VERSION)，变更历史见 [CHANGELOG](CHANGELOG.md)，版本与功能对照表见 [功能设计 §7](docs/functional-design.md)）。
+当前版本：**v1.2.0（技术路线巡览与站点体验升级）**（版本号见 [VERSION](VERSION)，变更历史见 [CHANGELOG](CHANGELOG.md)，版本与功能对照表见 [功能设计 §7](docs/functional-design.md)）。
 
 | 版本 | 里程碑 | 状态 |
 |---|---|---|
@@ -68,7 +68,8 @@ AIRobotSim 不是一个通用物理引擎，而是一个**面向研究的实验�
 | v0.8.0 | Phase 1 城市地图底座：citymap/ 全模块 + 城市传感器 + 交通流 + 前端城市模式 | ✅ |
 | v0.9.0 | Phase 2 行驶智能体与交通：车辆 + 驾驶栈 + 交通算法族 + 传感器套件 + SUMO 耦合层 + 前端 ego 驾驶 | ✅ |
 | v0.10.0 | Phase 3 数字孪生形态：TwinWorld/TwinSync/CityKPI + sensorplan/vision + 控制台孪生模式 | ✅ |
-| **v1.0.0** | **Phase 4 智能与生态深化：CG 地图处理 + CARLA L2 实机耦合 + 城市级 RL** | ✅ **当前** |
+| v1.0.0 | Phase 4 智能与生态深化：CG 地图处理 + CARLA L2 实机耦合 + 城市级 RL | ✅ |
+| **v1.2.0** | **技术路线巡览与站点体验升级：真实 Demo 巡览 + 版本体系统一** | ✅ **当前** |
 
 ### 功能截图（v1.0.0 已实现功能）
 
@@ -733,7 +734,7 @@ cd physics-lab                                # 纯静态 vendor，可直接用�
 
 The full blueprint (architecture, map / sensor / algorithm / robot module designs, digital-twin orchestration, roadmap) is in [docs/city-digital-twin-design.md](docs/city-digital-twin-design.md) (Chinese), with the open-source tool survey in [docs/opensource-tools-survey.md](docs/opensource-tools-survey.md).
 
-As of **v1.0.0** the full blueprint is delivered across four phases (see [CHANGELOG](CHANGELOG.md) and [docs/functional-design.md §7](docs/functional-design.md)):
+As of **v1.2.0** the full blueprint is delivered across four phases, and the site now includes a technical route tour built from real demo recordings (see [CHANGELOG](CHANGELOG.md) and [docs/functional-design.md §7](docs/functional-design.md)):
 
 * **Phase 1 — city foundation**: `citymap/` (OSM loading, road-network routing, extruded white models, block-wise 3DGS, semantic zones) + city sensor models (LiDAR / IMU / GNSS / sensor rig) + a city mode in the web console.
 * **Phase 2 — driving agents & traffic**: kinematic `BicycleVehicle` + Pure-Pursuit driving stacks, a five-algorithm traffic-planning family, layered traffic coupling (built-in flow → SUMO export/TraCI → live **CARLA** mirroring) and ego-vehicle driving in the console.

@@ -246,6 +246,28 @@ body {
   }
 }
 
+/* Route explainer playback keeps real media controls and a thin, readable progress rail. */
+.route-tour-progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.route-tour-progress::-webkit-progress-bar {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.route-tour-progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #67e8f9, #a78bfa);
+}
+
+.route-tour-progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #67e8f9, #a78bfa);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .status-running::before,
   .spoke-line,

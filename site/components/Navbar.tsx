@@ -77,7 +77,7 @@ export default function Navbar() {
           <span className="font-mono text-sm font-semibold tracking-wide">
             AIRobotSim
             <span className="ml-1.5 rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-cyan-300">
-              v1.0.0
+              v1.2.0
             </span>
           </span>
         </a>

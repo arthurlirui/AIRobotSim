@@ -5,7 +5,7 @@ Transcodes the mp4v-encoded demo videos from examples/demos/output_demos to
 browser-friendly H.264 (yuv420p, +faststart), extracts poster frames, and
 prints a duration manifest to paste into content/videos.json.
 
-Usage:  python3 scripts/prepare_videos.py [--force]
+Usage:  python3 scripts/prepare_videos.py [--force] [--only=id1,id2]
 """
 
 import json
@@ -50,9 +50,17 @@ VIDEOS = [
     ("humanoid-walk", "assets/demo_berkeley_humanoid_lite.mp4", 1),
     ("mujoco-playground", "demo/MuJoCo-Playground/output_demos/mujoco_playground_demo.mp4", 8),
     ("rf-coverage-lab", "demo/RF-Coverage-Lab/output_demos/rf_coverage_lab_demo.mp4", 4),
+    ("route-explainer", "examples/demos/output_demos/route_explainer.mp4", 4.5),
 ]
 
 force = "--force" in sys.argv
+requested_ids = {
+    part.strip()
+    for arg in sys.argv
+    if arg.startswith("--only=")
+    for part in arg.split("=", 1)[1].split(",")
+    if part.strip()
+}
 videos_dir = SITE / "public" / "videos"
 posters_dir = SITE / "public" / "posters"
 videos_dir.mkdir(parents=True, exist_ok=True)
@@ -72,6 +80,8 @@ def duration(path: Path) -> float:
 
 manifest = {}
 for vid, rel, poster_at in VIDEOS:
+    if requested_ids and vid not in requested_ids:
+        continue
     src = REPO / rel
     dst = videos_dir / f"{vid}.mp4"
     poster = posters_dir / f"{vid}.jpg"

@@ -1,6 +1,6 @@
 {
   "name": "AIRobotSim",
-  "version": "v1.1.0",
+  "version": "v1.2.0",
   "tagline": "把真实世界交给仿真",
   "tagline_en": "Real world to simulation",
   "description": "街道、机器人与无线链路，都被重建为可计算的世界。以计算机图形学与计算机视觉为核心引擎，3DGS 高保真重建作空间底座，真实 URDF 机器人作行为主体，物理级传感器与通信模型作感知通道，让每一次决策先在仿真中排练，再走进现实。",
@@ -33,8 +33,8 @@
     "github": "https://github.com/arthurlirui/AIRobotSim"
   },
   "announcement": {
-    "text": "v1.0.0 发布：技能系统 M5–M6 与上下文观测面",
-    "text_en": "v1.0.0 released: M5–M6 skill system & context observation surface",
+    "text": "v1.2.0 发布：技术路线巡览与站点体验升级",
+    "text_en": "v1.2.0 released: technical route tour and site experience upgrades",
     "href": "https://github.com/arthurlirui/AIRobotSim/releases"
   }
 }
