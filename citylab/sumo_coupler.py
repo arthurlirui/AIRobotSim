@@ -227,6 +227,12 @@ def create_traffic_coupler(prefer: str = "auto",
     built-in Layer 0 flow.  ``prefer="builtin"`` forces Layer 0.
     """
     if prefer == "auto" and SumoCoupler.available():
-        return SumoCoupler(**kwargs)
+        # SumoCoupler 只接受它 __init__ 声明的参数；此前 **kwargs 全量
+        # 转发让 create_traffic_coupler(desired_speed=...) 在装了
+        # SUMO 的机器上反而 TypeError
+        import inspect
+        accepted = inspect.signature(SumoCoupler.__init__).parameters
+        filtered = {k: v for k, v in kwargs.items() if k in accepted}
+        return SumoCoupler(**filtered)
     return BuiltinFlowCoupler(
         desired_speed=kwargs.get("desired_speed", 8.0))

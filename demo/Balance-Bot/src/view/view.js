@@ -95,7 +95,9 @@ export class DebugView {
     const polyGeo = new THREE.BufferGeometry();
     polyGeo.setAttribute(
       "position",
-      new THREE.BufferAttribute(new Float32Array(4 * 2 * 3 + 6), 3)
+      // 最多 2 个矩形 × 4 条边 × 2 端点 × 3 分量 + 3 分量收尾 = 51；
+      // 旧值 30 在双脚着地（常见站姿）时越界写入被静默丢弃，多边形画错
+      new THREE.BufferAttribute(new Float32Array(2 * 4 * 2 * 3 + 3), 3)
     );
     this.poly = new THREE.LineSegments(
       polyGeo,

@@ -2,7 +2,8 @@
 
 契约（所有技能一致，§6.2）::
 
-    python run.py --params '<json>' --outdir <产物目录>
+    python run.py --params-file <params.json> --outdir <产物目录>
+    （兼容旧形式 --params '<json>'，但大参数必须走文件——见下）
     stdout: 单个 JSON（成功）
     exit != 0: stderr 最后一行须为 JSON 错误 {code, message}
 
@@ -14,20 +15,27 @@ RLIMIT_AS 限的是**虚拟**内存：OpenBLAS 会按线程数预留大块虚拟
 空间，上限过小（≤1GB）会把 numpy/scipy 直接打死（实测 "Memory
 allocation still failed after 10 retries"）。因此默认上限取 4GB 且
 子进程强制单线程 BLAS（顺带避免技能抢宿主 CPU 的线程爆炸）。
+
+平台注意：``preexec_fn`` 在 Windows 上由 CPython 直接抛 ValueError
+（不是回调里的 resource 缺失），且在多线程宿主进程里是 POSIX 死锁
+风险点——因此仅 POSIX 传入；参数走临时文件以避开 OS argv 上限
+（Windows ~32K 字符，Linux 单参数 128KiB，run_series 大序列必超）。
 """
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from typing import Optional
 
 from .registry import Skill
 
-try:  # POSIX only（Windows 无 resource 模块，_rlimit 会静默跳过）
+try:  # POSIX only（Windows 无 resource 模块，内存上限在该平台不可用）
     import resource
 except ImportError:  # pragma: no cover - Windows
     resource = None  # type: ignore[assignment]
@@ -56,23 +64,36 @@ class SkillSandbox:
         if workdir:
             os.makedirs(workdir, exist_ok=True)
         timeout_s = min(int(skill.timeout_s), MAX_TIMEOUT_S)
-        cmd = [sys.executable, skill.entry,
-               "--params", json.dumps(params, ensure_ascii=False),
-               "--outdir", outdir]
-        t0 = time.perf_counter()
+        # 参数经临时文件传递：run_series 的序列可达 20 万元素（数 MB JSON），
+        # 放命令行会超出 OS argv 上限，大参数场景必然 SKILL_LAUNCH_FAILED。
+        fd, params_path = tempfile.mkstemp(suffix=".json",
+                                           prefix="airobotsim_params_")
         try:
-            proc = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=timeout_s,
-                cwd=workdir or outdir, env=_SUBPROC_ENV,
-                preexec_fn=self._rlimit)
-        except subprocess.TimeoutExpired:
-            return {"ok": False, "code": "SKILL_TIMEOUT",
-                    "error": f"技能 {skill.name} 超过 {timeout_s}s 被终止",
-                    "elapsed_s": round(time.perf_counter() - t0, 3)}
-        except OSError as exc:
-            return {"ok": False, "code": "SKILL_LAUNCH_FAILED",
-                    "error": f"无法启动技能进程: {exc}",
-                    "elapsed_s": round(time.perf_counter() - t0, 3)}
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(params, f, ensure_ascii=False)
+            cmd = [sys.executable, skill.entry,
+                   "--params-file", params_path,
+                   "--outdir", outdir]
+            popen_kwargs = {}
+            if resource is not None:
+                popen_kwargs["preexec_fn"] = self._rlimit
+            t0 = time.perf_counter()
+            try:
+                proc = subprocess.run(
+                    cmd, capture_output=True, text=True, timeout=timeout_s,
+                    cwd=workdir or outdir, env=_SUBPROC_ENV,
+                    **popen_kwargs)
+            except subprocess.TimeoutExpired:
+                return {"ok": False, "code": "SKILL_TIMEOUT",
+                        "error": f"技能 {skill.name} 超过 {timeout_s}s 被终止",
+                        "elapsed_s": round(time.perf_counter() - t0, 3)}
+            except (OSError, ValueError) as exc:
+                return {"ok": False, "code": "SKILL_LAUNCH_FAILED",
+                        "error": f"无法启动技能进程: {exc}",
+                        "elapsed_s": round(time.perf_counter() - t0, 3)}
+        finally:
+            with contextlib.suppress(OSError):
+                os.unlink(params_path)
         elapsed = round(time.perf_counter() - t0, 3)
 
         if proc.returncode != 0:

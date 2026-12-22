@@ -91,14 +91,21 @@ def test_free_space_frequency_scaling():
 
 
 def test_free_space_doppler():
-    """f_d = v * f_c / c for purely radial motion."""
+    """f_d = -v * f_c / c（物理约定：靠近为正，远离为负）。
+
+    rx 沿 +x（远离 tx 方向）以 10 m/s 运动 → 负频移。
+    """
     ch = FreeSpaceChannel(carrier_hz=2.4e9)
     tx = _pose_at(0)
     rx = _pose_at(10.0, vx=10.0)  # moving away at 10 m/s
     st = ch.generate(tx, rx)
-    expected = 10.0 * 2.4e9 / 2.99792458e8
+    expected = -10.0 * 2.4e9 / 2.99792458e8
     assert abs(st.doppler_hz - expected) < 1.0, (
         f"Expected Doppler {expected:.2f} Hz, got {st.doppler_hz:.2f}")
+    # 反向运动（靠近）应为正频移
+    rx2 = _pose_at(10.0, vx=-10.0)
+    st2 = ch.generate(tx, rx2)
+    assert st2.doppler_hz > 0.0
     print(f"  [PASS] free_space Doppler: {st.doppler_hz:.2f} Hz (expected {expected:.2f})")
 
 

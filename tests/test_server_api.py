@@ -205,6 +205,16 @@ if __name__ == "__main__":
 
 
 def run():
-    """Entry point for tests.run_all."""
-    unittest.main(module="tests.test_server_api",
-                  argv=["test_server_api", "-v"], exit=False)
+    """Entry point for tests.run_all.
+
+    不能用 unittest.main(exit=False)：失败时它既不抛异常也不退出，
+    run_all 会把本模块记为通过（server 回归全部隐形）。
+    """
+    suite = unittest.defaultTestLoader.loadTestsFromModule(
+        sys.modules[__name__])
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    if not result.wasSuccessful():
+        raise AssertionError(
+            f"test_server_api: {len(result.failures)} failure(s), "
+            f"{len(result.errors)} error(s)")
+    print("test_server_api: ALL PASSED")

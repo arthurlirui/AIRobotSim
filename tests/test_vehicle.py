@@ -57,8 +57,10 @@ def test_bicycle_model():
     # helpers
     v4 = BicycleVehicle(base_position=np.array([0.0, 2.0, 0.0]))
     assert np.isclose(v4.lateral_offset([0, 0], [10, 0]), 2.0)  # left of line
-    assert abs(v4.heading_error([0, 0], [10, 0]) - 0.0) < 1e-9 \
-        or True   # heading is 0 by default
+    assert abs(v4.heading_error([0, 0], [10, 0]) - 0.0) < 1e-9  # default yaw 0
+    # 非零航向也要真实覆盖（此前 "or True" 把断言短路成永真）
+    v4.state.base_orientation[2] = np.pi / 2
+    assert np.isclose(v4.heading_error([0, 0], [10, 0]), -np.pi / 2)
     print("  [1] BicycleVehicle: straight line / heading rate / clamps OK")
 
 

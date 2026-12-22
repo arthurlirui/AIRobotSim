@@ -256,7 +256,11 @@ def run():
     runner = unittest.TextTestRunner(verbosity=2)
     result = runner.run(suite)
     if not result.wasSuccessful():
-        raise SystemExit(1)
+        # 不能 raise SystemExit：run_all 只 except Exception，
+        # SystemExit 会直接炸掉整个剩余测试套件
+        raise AssertionError(
+            f"test_bridge_proto: {len(result.failures)} failure(s), "
+            f"{len(result.errors)} error(s)")
     print("test_bridge_proto: ALL PASSED")
 
 

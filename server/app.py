@@ -31,8 +31,9 @@ from typing import Any, Optional
 
 import numpy as np
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -62,7 +63,10 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    # 本地控制台：只放行本机来源（SPA 走 Vite/nginx 同源代理，无需跨域）。
+    # 之前的 allow_origins=["*"] 让本机任意网页都能跨域调用全部端点
+    # （含 skill 子进程执行），与"零鉴权"叠加风险过高。
+    allow_origin_regex=r"https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?",
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -71,25 +75,33 @@ app.add_middleware(
 # Agent 对话式编排（docs/ai-agent-interaction-design.md）
 # ---------------------------------------------------------------------------
 from server.agent.router import router as _agent_api_router  # noqa: E402
+from server.agent.store import InvalidSessionId  # noqa: E402
 
 app.include_router(_agent_api_router)
+
+
+@app.exception_handler(InvalidSessionId)
+async def _invalid_session_id_handler(request: Request, exc: InvalidSessionId):
+    return JSONResponse(status_code=400, content={"error": str(exc)})
 
 
 # ---------------------------------------------------------------------------
 # Catalog endpoint — everything the frontend needs to build forms/menus.
 # ---------------------------------------------------------------------------
 
-ALGORITHM_KINDS = ["slam", "navigation", "detection", "swarm",
-                    "driving"]
-
 
 @app.get("/api/catalog")
 def get_catalog() -> dict:
-    """One-stop catalog: robots, terrains, algorithms, comm channel models."""
+    """One-stop catalog: robots, terrains, algorithms, comm channel models.
+
+    算法类别与信道名单从注册表派生（与 agent spec 校验同源），
+    避免目录喂给 LLM 的选项被 spec 拒收。
+    """
     from robots.urdf_robot import list_available_robots
+    from comm.channel import known_channel_names
 
     algos: dict[str, list[dict]] = {}
-    for kind in ALGORITHM_KINDS:
+    for kind in sorted({k for k, _ in registry.list()}):
         algos[kind] = [
             {"kind": k, "name": n} for (k, n) in registry.list(kind)
         ]
@@ -100,10 +112,7 @@ def get_catalog() -> dict:
         },
         "terrains": list(TERRAIN_FUNCTIONS),
         "algorithms": algos,
-        "comm_channels": [
-            "free_space", "log_distance", "three_g", "four_g",
-            "five_g_nr", "mmwave", "geometric_los", "fiber",
-        ],
+        "comm_channels": sorted(known_channel_names()),
     }
 
 
@@ -261,17 +270,23 @@ async def ws_sim(ws: WebSocket) -> None:
                 await ws.send_json({"type": "error",
                                     "message": "invalid JSON"})
                 continue
+            if not isinstance(msg, dict):
+                await ws.send_json({"type": "error",
+                                    "message": "message must be a JSON object"})
+                continue
             mtype = msg.get("type")
 
             if mtype == "create":
                 cfg = msg.get("config", {})
                 try:
-                    session = SimSession(cfg)
+                    # 地形/城市生成是 CPU 密集的，放线程池执行，
+                    # 否则一个 create 就能阻塞所有 HTTP/WS 客户端
+                    session = await asyncio.to_thread(SimSession, cfg)
                 except Exception as e:
                     await ws.send_json({"type": "error",
                                         "message": f"create failed: {e}"})
                     continue
-                info = session.describe()
+                info = await asyncio.to_thread(session.describe)
                 await ws.send_json({"type": "created", **info,
                                     "terrain": terrain_payload(session.env),
                                     "city": city_payload(session.env),
@@ -289,24 +304,30 @@ async def ws_sim(ws: WebSocket) -> None:
                                         "message": "'n' must be an integer"})
                     continue
                 n = max(1, min(n, MAX_STEP_FRAMES))
+
+                def _step_frame() -> dict:
+                    """单帧：物理推进 + 快照序列化（CPU 密集，跑在线程池）。"""
+                    outputs = session.world.step()
+                    frame = {
+                        "type": "frame",
+                        "t": session.world.t,
+                        "step": session.step_index,
+                        "robots": snapshot_payload(session.world),
+                        "lidar": {rid: lidar_payload(rid, session.world)
+                                  for rid in session.world.robots},
+                        "comm_links": comm_links_payload(session.world),
+                        "algorithms": algorithm_metrics_payload(session.world),
+                        "traffic": session.step_traffic(),
+                        "kpi": session.kpi_payload(),
+                        "actions": {rid: _jsonable([float(x) for x in out.actions.get(rid, [])])
+                                    for out in outputs for rid in out.actions},
+                    }
+                    session.step_index += 1
+                    return frame
+
                 try:
                     for _ in range(n):
-                        outputs = session.world.step()
-                        await ws.send_json({
-                            "type": "frame",
-                            "t": session.world.t,
-                            "step": session.step_index,
-                            "robots": snapshot_payload(session.world),
-                            "lidar": {rid: lidar_payload(rid, session.world)
-                                      for rid in session.world.robots},
-                            "comm_links": comm_links_payload(session.world),
-                            "algorithms": algorithm_metrics_payload(session.world),
-                            "traffic": session.step_traffic(),
-                            "kpi": session.kpi_payload(),
-                            "actions": {rid: _jsonable([float(x) for x in out.actions.get(rid, [])])
-                                        for out in outputs for rid in out.actions},
-                        })
-                        session.step_index += 1
+                        await ws.send_json(await asyncio.to_thread(_step_frame))
                 except Exception as e:
                     # A failed step must not kill the connection — report
                     # it and let the client decide (recreate / disconnect).
@@ -322,7 +343,7 @@ async def ws_sim(ws: WebSocket) -> None:
                 if session is not None:
                     try:
                         cfg = session.config
-                        session = SimSession(cfg)
+                        session = await asyncio.to_thread(SimSession, cfg)
                     except Exception as e:
                         await ws.send_json({"type": "error",
                                             "message": f"reset failed: {e}"})

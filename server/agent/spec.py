@@ -19,10 +19,24 @@ BOUNDS = {
 }
 
 ROBOT_TYPES = {"wheeled", "uav", "vehicle"}
-ALGORITHM_KINDS = {"navigation", "swarm", "detection", "slam"}
-KNOWN_CHANNELS = {"free_space", "log_distance", "three_g", "four_g",
-                  "five_g_nr", "mmwave", "nr", "thz", "fso", "fiber",
-                  "geometric_los", "cellular"}
+
+
+def algorithm_kinds() -> set[str]:
+    """从 simlab 注册表取实际注册的算法类别。
+
+    /api/catalog 与 prompts 注入给 LLM 的清单来自同一注册表——
+    spec 校验若硬编码旧集合（曾漏掉 driving），LLM 按目录选择
+    就会撞 SPEC_INVALID。懒加载以避免 import 顺序依赖。
+    """
+    import algorithms  # noqa: F401  — 触发全部内置算法注册
+    from simlab.registry import registry
+    return {k for k, _ in registry.list()}
+
+
+def known_channels() -> set[str]:
+    """/api/catalog 同源的信道名单（comm.channel 注册表 + 别名）。"""
+    from comm.channel import known_channel_names
+    return known_channel_names()
 
 
 def empty_spec() -> dict:
@@ -78,9 +92,10 @@ def validate(spec: dict) -> list[str]:
                           f"{BOUNDS['max_speed']}")
 
     for i, a in enumerate(spec.get("algorithms", [])):
-        if a.get("kind") not in ALGORITHM_KINDS:
+        kinds = algorithm_kinds()
+        if a.get("kind") not in kinds:
             errors.append(f"/algorithms/{i}/kind: {a.get('kind')!r} 未知"
-                          f"（可选 {sorted(ALGORITHM_KINDS)}）")
+                          f"（可选 {sorted(kinds)}）")
         if not a.get("name"):
             errors.append(f"/algorithms/{i}/name: 缺少算法名")
         rid = a.get("config", {}).get("robot_id")
@@ -95,9 +110,11 @@ def validate(spec: dict) -> list[str]:
                                   f"{x} 不存在的机器人 id")
 
     comm = spec.get("comm")
-    if comm and comm.get("channel") not in KNOWN_CHANNELS:
-        errors.append(f"/comm/channel: {comm.get('channel')!r} 未知"
-                      f"（可选 {sorted(KNOWN_CHANNELS)}）")
+    if comm:
+        channels = known_channels()
+        if comm.get("channel") not in channels:
+            errors.append(f"/comm/channel: {comm.get('channel')!r} 未知"
+                          f"（可选 {sorted(channels)}）")
     run = spec.get("run", {})
     _int_in(run.get("steps", 200), *BOUNDS["steps"], "/run/steps")
     if "seed" not in run:

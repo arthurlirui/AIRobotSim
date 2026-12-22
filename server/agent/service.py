@@ -201,6 +201,12 @@ class AgentOrchestrator:
             emit("answer", {"text": "只有一次运行记录，先按当前配置再跑"
                                     "一次用于对比。"})
             self._run({"run": {}}, emit)
+        # _run 可能有 pending patch/skill 而提前返回（未追加新记录），
+        # 此时不足两条，不能盲取 runs[-2]
+        if len(self.session.runs) < 2:
+            emit("answer", {"text": "对比需要两次运行记录；先「确认」"
+                                    "或「取消」待处理变更后再试。"})
+            return
         a, b = self.session.runs[-2], self.session.runs[-1]
         if not (a.get("ok") and b.get("ok")):
             emit("answer", {"text": "两次运行中至少一次失败，无法对比。"})

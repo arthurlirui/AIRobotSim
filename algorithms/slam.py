@@ -84,12 +84,20 @@ class OccupancyGridSLAM(SLAMBase):
                 cy += sy
 
     def _integrate_scan(self, origin_xy: np.ndarray, lidar: np.ndarray,
-                        max_range: float) -> None:
+                        max_range: float, yaw: float = 0.0) -> None:
+        """把一帧激光积分进占据栅格。
+
+        ``lidar`` 的方位角是**机体系**量测（simlab/world.py 的约定），
+        必须先加上机体世界航向 ``yaw`` 再投到世界系——与
+        detection/navigation/sensor_planning 一致（审查 H12 同族修复；
+        漏掉时地图会随机器人航向整体旋转，IoU 指标随之失真）。
+        """
         ox, oy = self._to_cell(origin_xy[0], origin_xy[1])
         for ang, rng in lidar:
             r = float(min(rng, max_range))
-            hx = origin_xy[0] + r * np.cos(ang)
-            hy = origin_xy[1] + r * np.sin(ang)
+            wa = float(ang) + yaw
+            hx = origin_xy[0] + r * np.cos(wa)
+            hy = origin_xy[1] + r * np.sin(wa)
             ex, ey = self._to_cell(hx, hy)
             for cx, cy in self._bresenham(ox, oy, ex, ey):
                 if (cx, cy) == (ex, ey) and rng < max_range:
@@ -112,7 +120,8 @@ class OccupancyGridSLAM(SLAMBase):
         lidar = obs.get("lidar")
         max_range = float(obs.get("lidar_max_range", 5.0))
         if lidar is not None and len(lidar) > 0:
-            self._integrate_scan(self.pose_est[:2], lidar, max_range)
+            self._integrate_scan(self.pose_est[:2], lidar, max_range,
+                                 yaw=float(obs.get("yaw", 0.0)))
 
         # evaluation metrics
         self._ate.append(float(np.linalg.norm(truth[:2] - self.pose_est[:2])))

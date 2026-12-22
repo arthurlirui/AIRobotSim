@@ -211,7 +211,14 @@ class OsmLoader:
                 speed = 0.0
         if speed <= 0:
             speed = DEFAULT_SPEED.get(rtype, 8.3)
-        lanes = int(tags.get("lanes", 1) or 1)
+        # OSM 的 lanes 合法地可以是 "2;1"（分方向多值）或非数字
+        # （"none"/"unmarked"）——取第一个可解析的值，全失败按 1 车道
+        try:
+            lanes = int(str(tags.get("lanes", 1)).split(";")[0])
+        except ValueError:
+            lanes = 1
+        if lanes <= 0:
+            lanes = 1
         return OsmRoad(id=int(way.get("id")), points=pts, node_ids=list(refs),
                        road_type=rtype, oneway=oneway, speed_limit=speed,
                        name=tags.get("name", ""), lanes=lanes)

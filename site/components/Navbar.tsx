@@ -47,12 +47,12 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   const LINKS = [
-    { href: "#how", label: t.nav.how },
-    { href: "#features", label: t.nav.features },
-    { href: "#videos", label: t.nav.videos },
-    { href: "#demo", label: t.nav.demo },
-    { href: "#pipeline", label: t.nav.pipeline },
-    { href: "#faq", label: t.nav.faq },
+    { href: "/#how", label: t.nav.how },
+    { href: "/#features", label: t.nav.features },
+    { href: "/#videos", label: t.nav.videos },
+    { href: "/#demo", label: t.nav.demo },
+    { href: "/#pipeline", label: t.nav.pipeline },
+    { href: "/#faq", label: t.nav.faq },
   ];
 
   useEffect(() => {
@@ -72,7 +72,7 @@ export default function Navbar() {
       )}
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <a href="#top" className="flex items-center gap-2.5">
+        <a href="/" className="flex items-center gap-2.5">
           <LogoMark className="h-8 w-8 shrink-0" />
           <span className="font-mono text-sm font-semibold tracking-wide">
             AIRobotSim

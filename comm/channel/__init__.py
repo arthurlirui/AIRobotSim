@@ -68,6 +68,15 @@ _ALIASES = {
 }
 
 
+def known_channel_names() -> set[str]:
+    """create_channel 可接受的全部名称（注册表键 + 别名）。
+
+    spec 校验与 /api/catalog 共用此函数，保证"喂给 LLM 的清单"和
+    "后端接受的清单"永不漂移。
+    """
+    return set(_CHANNEL_REGISTRY) | set(_ALIASES)
+
+
 def create_channel(name: str, **kwargs) -> ChannelModel:
     """
     Construct a channel model by name.

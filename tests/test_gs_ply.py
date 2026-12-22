@@ -57,10 +57,16 @@ def _write_3dgs_ply(path, positions, scales, opacities,
             cols.append(row.astype(np.float32))
         data = np.stack(cols)
         # permute only the position columns for the requested up-axis
-        # convention (exact here: isotropic scales + identity quaternions)
+        # convention (exact here: isotropic scales + identity quaternions).
+        # 合成数据必须用 loader remap 的**逆置换**：loader 对 up≠2 用
+        # 偶置换 perm = [(up+1)%3, (up+2)%3, up]（保手性；旧的
+        # [非up轴, up] 在 up=1 时是奇置换，会把场景镜像）。
         if up_axis != 2:
-            perm = [a for a in (0, 1, 2) if a != up_axis] + [up_axis]
-            data[:, :3] = data[:, perm]
+            loader_perm = [(up_axis + 1) % 3, (up_axis + 2) % 3, up_axis]
+            inv = [0, 0, 0]
+            for i, p in enumerate(loader_perm):
+                inv[p] = i
+            data[:, :3] = data[:, inv]
         f.write(data.tobytes())
 
 

@@ -44,7 +44,6 @@ def build_mjcf(prop: SimReadyProp, drop_height: float = 0.5,
     verts = prop.vertices
     faces = prop.faces
     com = prop.center_of_mass
-    quat = prop.principal_axes  # USD wxyz == MuJoCo wxyz
 
     # recenter mesh on the COM so the freejoint frame *is* the COM frame
     verts_c = verts - com
@@ -54,11 +53,13 @@ def build_mjcf(prop: SimReadyProp, drop_height: float = 0.5,
     vert_txt = " ".join(f"{v:.6g}" for v in verts_c.reshape(-1))
     face_txt = " ".join(str(int(i)) for i in faces.reshape(-1))
 
-    # MuJoCo fullinertia: (ixx, iyy, izz, ixy, ixz, iyz) about the COM.
-    # MuJoCo's products of inertia use the opposite sign convention of
-    # the classic tensor, hence the negated off-diagonals.
+    # MuJoCo fullinertia: (ixx, iyy, izz, ixy, ixz, iyz) 是完整惯量
+    # 张量本身的 6 个独立分量（MuJoCo 内部对其做特征分解），不是
+    # "符号相反的惯量积"。USD 的 (diagonal, principalAxes) 已经通过
+    # R·diag·R^T 给出真实张量，直接传分量即可——旧实现取负会在
+    # 惯量积非零时得到特征值都不同的错误张量。
     full_inertia = " ".join(f"{v:.8g}" for v in (
-        I[0, 0], I[1, 1], I[2, 2], -I[0, 1], -I[0, 2], -I[1, 2]))
+        I[0, 0], I[1, 1], I[2, 2], I[0, 1], I[0, 2], I[1, 2]))
 
     return f"""<mujoco model="simready_{name}">
   <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
@@ -78,8 +79,7 @@ def build_mjcf(prop: SimReadyProp, drop_height: float = 0.5,
       <geom name="{name}_mesh" type="mesh" mesh="{name}"
             friction="{prop.static_friction:.4g} 0.005 0.0001"
             solref="0.02 1" solimp="0.9 0.95 0.001"
-            rgba="0.85 0.55 0.25 1"
-            quat="{quat[0]:.8g} {quat[1]:.8g} {quat[2]:.8g} {quat[3]:.8g}"/>
+            rgba="0.85 0.55 0.25 1"/>
     </body>
   </worldbody>
 </mujoco>

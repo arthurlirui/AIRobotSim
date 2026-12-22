@@ -16,13 +16,21 @@ def _fail(code: str, message: str) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--params", required=True)
+    ap.add_argument("--params", help="参数 JSON（小参数兼容旧契约）")
+    ap.add_argument("--params-file",
+                    help="参数 JSON 文件（大参数/序列必须走文件，避开 argv 上限）")
     ap.add_argument("--outdir", required=True)
     args = ap.parse_args()
+    if bool(args.params) == bool(args.params_file):
+        _fail("BAD_PARAMS", "--params 与 --params-file 必须二选一")
     try:
-        params = json.loads(args.params)
-    except json.JSONDecodeError as exc:
-        _fail("BAD_PARAMS", f"--params 不是合法 JSON: {exc}")
+        if args.params_file:
+            with open(args.params_file, encoding="utf-8") as f:
+                params = json.load(f)
+        else:
+            params = json.loads(args.params)
+    except (json.JSONDecodeError, OSError) as exc:
+        _fail("BAD_PARAMS", f"参数不是合法 JSON: {exc}")
     if not isinstance(params, dict) or "values" not in params:
         _fail("BAD_PARAMS", "缺少必填参数 values")
     import numpy as np

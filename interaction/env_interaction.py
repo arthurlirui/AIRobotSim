@@ -134,12 +134,20 @@ class EnvironmentInteraction:
         """
         Simulate a 360° lidar scan from the robot's base position.
         Returns an (n_rays, 2) array of (angle, distance).
+
+        方位角为**机体系**量测（0 = 机头方向），与 simlab/world.py
+        的 lidar 约定一致——下游算法（detection/SLAM）会加上世界系
+        yaw 使用；旧实现按世界系固定方向发射，两套 lidar 语义不一致
+        （审查 H12 同族）。
         """
         origin = self.robot.state.base_position + np.array([0, 0, height_offset])
+        from core.math_utils import rot_z
+        yaw = self.robot.state.base_orientation[2]
         results = np.zeros((n_rays, 2))
         for i in range(n_rays):
             angle = 2 * np.pi * i / n_rays
-            direction = np.array([np.cos(angle), np.sin(angle), 0.0])
+            direction = rot_z(yaw) @ np.array(
+                [np.cos(angle), np.sin(angle), 0.0])
             dist = self.env.ray_cast(origin, direction, max_range)
             results[i] = [angle, dist if dist is not None else max_range]
         return results

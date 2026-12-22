@@ -151,9 +151,12 @@ class ChannelModel(ABC):
     @staticmethod
     def _doppler(tx_pose: Pose, rx_pose: Pose, carrier_hz: float) -> float:
         """
-        Doppler shift from relative radial velocity.
+        Doppler shift from relative radial velocity（物理约定：靠近为正，
+        远离为负——f_d = -(v_rel · r_hat) * f_c / c）。
 
-        f_d = (v_rel · r_hat) * f_c / c
+        r_hat 指向 tx→rx：rx 沿 r_hat 运动 = 远离（径向距离增大），
+        物理上应为负频移。旧实现符号相反，任何按符号判断接近/远离
+        的消费方都会得到颠倒的结果。
         """
         delta = rx_pose.position - tx_pose.position
         dist = np.linalg.norm(delta)
@@ -162,4 +165,4 @@ class ChannelModel(ABC):
         r_hat = delta / dist
         v_rel = rx_pose.velocity - tx_pose.velocity
         radial = float(np.dot(v_rel, r_hat))
-        return radial * carrier_hz / 2.99792458e8
+        return -radial * carrier_hz / 2.99792458e8

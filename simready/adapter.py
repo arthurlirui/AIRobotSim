@@ -71,14 +71,18 @@ class SimReadyProp:
     def passed_features(self) -> tuple[int, int]:
         """(passed, total) over the latest validation features, all runtimes."""
         feats = self.validation.get("profiles", {})
-        latest = max(feats.values(), key=lambda p: p.get("validated_features", {}), default={})
-        results = latest.get("validated_features", {})
-        latest_date = max(results) if results else None
-        if latest_date is None:
-            return 0, 0
-        entries = results[latest_date].values()
-        return (sum(1 for e in entries if e.get("passed")),
-                sum(1 for e in entries))
+        # 逐 profile 聚合各自最新一轮验证结果（docstring 的 "all
+        # runtimes"）。旧写法 max(..., key=返回 dict) 在多 profile 资产
+        # 上直接 TypeError（dict 之间不可比较）。
+        passed = total = 0
+        for prof in feats.values():
+            results = prof.get("validated_features", {})
+            if not results:
+                continue
+            entries = results[max(results)].values()
+            passed += sum(1 for e in entries if e.get("passed"))
+            total += sum(1 for e in entries)
+        return passed, total
 
     def summary(self) -> str:
         """Human-readable one-line-per-field report."""

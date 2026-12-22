@@ -186,7 +186,7 @@ export class CameraController {
      */
     protected completePolarAdj() : void{
         if( this.bPolarAdj ){
-            this.camera.position.y - this.targetHeight;
+            this.camera.position.y = this.targetHeight;
             this.camera.lookAt( (this.controls as OrbitControls).target );
             this.lockVerticalRotation();
         }

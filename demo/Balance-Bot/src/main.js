@@ -25,6 +25,9 @@ let renderer, scene, camera;
 
 function buildSim() {
   world = new R.World({ x: 0, y: -9.81, z: 0 });
+  // Rapier 默认 timestep=1/60，而下方累加器按 DT=1/120 消耗 ——
+  // 不显式设置的话仿真以 2 倍实时速度跑，控制器 dt 与物理步长错位
+  world.timestep = DT;
   world.numSolverIterations = 16;
   const ground = world.createRigidBody(R.RigidBodyDesc.fixed());
   world.createCollider(
@@ -49,6 +52,11 @@ function resetSim() {
     world.removeRigidBody(robot.bodies[name]);
   }
   buildSim();
+  // buildSim 重建了 robotView，必须重新打标 bodyName，
+  // 否则此后的 clickPush 全部回退到躯干
+  for (const [name, mesh] of Object.entries(robotView.meshes)) {
+    mesh.userData.bodyName = name;
+  }
 }
 
 // ---- interactions ------------------------------------------------------------

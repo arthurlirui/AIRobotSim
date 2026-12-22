@@ -77,6 +77,8 @@ const WALL_WIDTH = 1;
 const car = {
   posX: 0,
   posY: 0,
+  prevX: 0,
+  prevY: 0,
   rotX: 0,
   rotY: 0,
   angleWheel: 0,
@@ -95,6 +97,9 @@ let activeMap = MAPS.map1;
 let firstPerson = false;
 
 function stepMotion() {
+  // 记录移动前位置：终点判定需要真正的"越线"而非半平面落点
+  car.prevX = car.posX;
+  car.prevY = car.posY;
   let phi = degreeToRadian(car.angleCar);
   const delta = degreeToRadian(car.angleWheel);
   const deltaX = (Math.cos(phi + delta) + Math.sin(delta) * Math.sin(phi)) * 0.1;
@@ -338,6 +343,8 @@ function reset() {
   Object.assign(car, {
     posX: 0,
     posY: 0,
+    prevX: 0,
+    prevY: 0,
     rotX: 0,
     rotY: 0,
     angleWheel: autopilot ? 0 : 0,
@@ -356,6 +363,24 @@ function reset() {
   document.getElementById('out-steering').textContent = '0°';
 }
 
+// 有向线段穿越判定：n=(end[4],end[5]) 是越过终点线的方向。
+// 旧的四分支半平面判断在 map3（自绘地图，无墙体收束）会把起点区
+// 也算进"已过线"范围 —— 车没到终点线就判完赛。真实穿越要求：
+// 前一帧在出发侧（d<0）、当前帧在过线侧（d>=0），且交点落在线段上。
+function crossedFinish(prevX, prevY, curX, curY, end) {
+  const [x0, y0, x1, y1, nx, ny] = end;
+  const dPrev = (prevX - x0) * nx + (prevY - y0) * ny;
+  const dCur = (curX - x0) * nx + (curY - y0) * ny;
+  if (!(dPrev < 0 && dCur >= 0)) return false;
+  const t = dPrev / (dPrev - dCur);
+  const cx = prevX + (curX - prevX) * t;
+  const cy = prevY + (curY - prevY) * t;
+  const sx = x1 - x0;
+  const sy = y1 - y0;
+  const along = (cx - x0) * sx + (cy - y0) * sy;
+  return along >= -1e-9 && along <= sx * sx + sy * sy + 1e-9;
+}
+
 function checkStatus() {
   const end = activeMap.end;
   if (failure || car.distanceCenter < 0.05 || car.distanceRight < 0.05 || car.distanceLeft < 0.05) {
@@ -363,12 +388,7 @@ function checkStatus() {
     document.getElementById('banner-failure').hidden = false;
     document.getElementById('banner-success').hidden = true;
     setRunning(false);
-  } else if (
-    (end[4] > 0 && car.posX >= end[0] && car.posY >= end[1] && car.posY <= end[3]) ||
-    (end[4] < 0 && car.posX <= end[0] && car.posY >= end[1] && car.posY <= end[3]) ||
-    (end[5] > 0 && car.posY >= end[1] && car.posX >= end[0] && car.posX <= end[2]) ||
-    (end[5] < 0 && car.posY <= end[1] && car.posX >= end[0] && car.posX <= end[2])
-  ) {
+  } else if (crossedFinish(car.prevX, car.prevY, car.posX, car.posY, end)) {
     finished = true;
     document.getElementById('banner-success').hidden = false;
     document.getElementById('banner-failure').hidden = true;

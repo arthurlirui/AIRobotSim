@@ -229,9 +229,19 @@ class LeggedRobot(ABC):
 
         # Apply joint limits
         angles = [j0, j1, j2]
+        clipped = False
         for i, (a, joint) in enumerate(zip(angles, leg.joints)):
             lo, hi = joint.limits
-            angles[i] = np.clip(a, lo, hi)
+            ca = float(np.clip(a, lo, hi))
+            if abs(ca - a) > 1e-9:
+                clipped = True
+            angles[i] = ca
+
+        if clipped:
+            # 解析解超出关节限位：静默裁剪会返回一个落点偏离目标
+            # （实测可达 0.17 m）的"成功"解，调用方无从得知。
+            # 交给限位约束下的数值 IK——它能收敛就给真解，不能则 None。
+            return self._numeric_ik(leg_name, foot_target_world)
 
         return angles
 

@@ -90,7 +90,12 @@ class TwinSync:
         except ImportError:
             return False
 
-        client = mqtt.Client()
+        # paho-mqtt ≥2.0 要求显式 CallbackAPIVersion；1.x 没有该参数
+        try:
+            client = mqtt.Client(
+                callback_api_version=mqtt.CallbackAPIVersion.VERSION1)
+        except (AttributeError, TypeError):
+            client = mqtt.Client()
 
         def _on_message(_c, _u, msg):
             import json
@@ -98,17 +103,29 @@ class TwinSync:
                 payload = json.loads(msg.payload)
             except ValueError:
                 return
+            if not isinstance(payload, dict):
+                return
             topic = msg.topic
-            if topic == topics.get("traffic"):
-                self.update_traffic_state(**payload)
-            elif topic == topics.get("environment"):
-                self.inject_environment(payload)
-            elif topic == topics.get("demand"):
-                self.calibrate_demand(payload)
+            try:
+                if topic == topics.get("traffic"):
+                    self.update_traffic_state(**payload)
+                elif topic == topics.get("environment"):
+                    self.inject_environment(payload)
+                elif topic == topics.get("demand"):
+                    self.calibrate_demand(payload)
+            except TypeError:
+                # 消息体带了未知字段（**payload 展开）：丢帧而不是
+                # 让回调线程崩掉整个网络循环
+                return
 
         client.on_message = _on_message
-        for t in topics.values():
-            client.subscribe(t)
+        # subscribe 必须在 on_connect 回调里做：connect 之前 subscribe
+        # 会被 paho 直接丢弃（返回 MQTT_ERR_NO_CONN），此前订阅静默失效
+        def _on_connect(_c, _userdata, _flags, rc, _properties=None):
+            if rc == 0:
+                for t in topics.values():
+                    client.subscribe(t)
+        client.on_connect = _on_connect
         try:
             client.connect(url.split("//")[-1].split(":")[0],
                            int(url.split(":")[-1]) if ":" in url else 1883)

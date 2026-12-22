@@ -694,6 +694,10 @@ export function createEditor(ctx) {
     if (selection.type === 'tree') {
       const t = model.trees.find((x) => x.id === selection.id);
       if (!t) return null;
+      // 与 building/road 相同的模式：before 必须在第一次预览拖动时
+      // 捕获 —— commit 时 t.heightM 已被预览 input 改成 h，此时再取
+      // "before" 等于没有，undo 变成空操作
+      let treeHeightBefore = null;
       return {
         type: 'tree',
         title: `${t.type} tree`,
@@ -702,11 +706,10 @@ export function createEditor(ctx) {
         crownM: t.crownM,
         onHeight: (h, commit) => {
           if (commit) {
-            const before = t.heightM;
             history.push({
               label: 'set tree height',
               undo: () => {
-                t.heightM = before;
+                t.heightM = treeHeightBefore;
                 city.handles.rebuildTrees();
               },
               redo: () => {
@@ -714,6 +717,9 @@ export function createEditor(ctx) {
                 city.handles.rebuildTrees();
               },
             });
+            treeHeightBefore = null;
+          } else {
+            if (treeHeightBefore === null) treeHeightBefore = t.heightM;
           }
           t.heightM = h;
           city.handles.rebuildTrees();

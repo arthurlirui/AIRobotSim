@@ -94,8 +94,10 @@ body frame，多边形做扇形三角化。
 ### mujoco_bridge：保真合同
 
 MJCF 显式写 `<inertial>`：mass / COM / fullinertia 全部来自 USD authored 值
-（USD 的 (diagonal, principalAxes) 旋成完整张量，MuJoCo fullinertia 的惯量积
-符号约定取反）。摩擦映射：MuJoCo sliding := USD static friction。凸包碰撞
+（USD 的 (diagonal, principalAxes) 旋成完整张量后，MuJoCo fullinertia 直接
+接收该张量的 6 个独立分量——它是张量本身而非"符号相反的惯量积"；principal
+axes 只用于惯性，不施加到 mesh geom：顶点已在 COM/机体坐标系中）。摩擦映射：
+MuJoCo sliding := USD static friction。凸包碰撞
 按 SimReady 提示交给 MuJoCo（等价 `mjc:inertia="convex"`）。
 
 drop test 的 settle 判据用**位姿稳定性**（50 步窗口内位置漂移 < 1 mm）而非速度：

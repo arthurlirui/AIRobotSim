@@ -10,11 +10,11 @@ export default function Footer() {
   const modules = getModules();
 
   const SECTION_LINKS = [
-    { href: "#how", label: t.nav.how },
-    { href: "#features", label: t.nav.features },
-    { href: "#videos", label: t.nav.videos },
-    { href: "#pipeline", label: t.nav.pipeline },
-    { href: "#faq", label: t.nav.faq },
+    { href: "/#how", label: t.nav.how },
+    { href: "/#features", label: t.nav.features },
+    { href: "/#videos", label: t.nav.videos },
+    { href: "/#pipeline", label: t.nav.pipeline },
+    { href: "/#faq", label: t.nav.faq },
   ];
 
   return (
@@ -103,7 +103,7 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#demo" className="text-sm text-zinc-400 transition-colors hover:text-white">
+                <a href="/#demo" className="text-sm text-zinc-400 transition-colors hover:text-white">
                   {t.footer.liveDemo}
                 </a>
               </li>

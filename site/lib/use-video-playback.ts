@@ -80,11 +80,29 @@ export function useVideoPlayback() {
       navigator as Navigator & { connection?: { saveData?: boolean } }
     ).connection?.saveData;
     const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    const autoplayTimer = window.setTimeout(() => {
+    const decideAutoplay = () => {
       if (!reduceMotion && !saveData && !coarsePointer && !window.__airobotsimIOFallback) {
         setWantsPlayback(true);
       }
-    }, 0);
+    };
+    // __airobotsimIOFallback 要等 io-fallback.ts 的 600ms 探针才有结论
+    //（无原生 IO 时才同步置位）。在 t=0 读它永远 undefined，守卫恰好
+    // 在它要保护的降级 webview 里失效 —— 所以等探针落地再决策。
+    let autoplayTimer = 0;
+    let autoplayPoll = 0;
+    if (typeof window.__airobotsimIOFallback === "boolean") {
+      autoplayTimer = window.setTimeout(decideAutoplay, 0);
+    } else {
+      let waited = 0;
+      autoplayPoll = window.setInterval(() => {
+        waited += 100;
+        if (typeof window.__airobotsimIOFallback === "boolean" || waited >= 1500) {
+          window.clearInterval(autoplayPoll);
+          autoplayPoll = 0;
+          decideAutoplay();
+        }
+      }, 100);
+    }
 
     const measure = () => {
       const rect = container.getBoundingClientRect();
@@ -122,6 +140,7 @@ export function useVideoPlayback() {
 
     return () => {
       clearTimeout(autoplayTimer);
+      if (autoplayPoll) clearInterval(autoplayPoll);
       observer.disconnect();
       window.removeEventListener("scroll", measure);
       window.removeEventListener("resize", measure);

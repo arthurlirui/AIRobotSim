@@ -127,7 +127,10 @@ def load_splats_from_ply(
 
     up = _pick_up_axis(xyz) if up_axis is None else up_axis
     if up != 2:
-        perm = [a for a in (0, 1, 2) if a != up] + [up]
+        # 偶置换（det=+1）把 up 轴换到末位：up=0 → [1,2,0]，up=1 →
+        # [2,0,1]。此前 "[0,2,1]"（up=1）是奇置换，Y-up 场景会被镜像
+        # 加载（左右手性翻转）。
+        perm = [(up + 1) % 3, (up + 2) % 3, up]
         xyz = xyz[:, perm]
         scales = scales[:, perm]
         R = R[:, perm, :][:, :, perm]

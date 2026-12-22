@@ -131,13 +131,16 @@ class SionnaRTChannel(ChannelModel):
             [cx-hx, cy-hy, cz+hz], [cx+hx, cy-hy, cz+hz],
             [cx+hx, cy+hy, cz+hz], [cx-hx, cy+hy, cz+hz],
         ], dtype=np.float32)
+        # 三角形绕向使面法线（右手定则）指向盒体**外**——Sionna/
+        # Mitsuba 按 face_normals 判内外，旧绕向全部朝内（几何体内外
+        # 翻转），会翻转 ITU 材质板与射线求交的朝向语义。
         f = np.array([
-            [0,1,2], [0,2,3],   # bottom (-z)
-            [4,6,5], [4,7,6],   # top (+z)
-            [0,4,5], [0,5,1],   # front (-y)
-            [2,6,7], [2,7,3],   # back (+y)
-            [1,5,6], [1,6,2],   # right (+x)
-            [3,7,4], [3,4,0],   # left (-x)
+            [0,2,1], [0,3,2],   # bottom (-z)
+            [4,5,6], [4,6,7],   # top (+z)
+            [0,1,5], [0,5,4],   # front (-y)
+            [2,3,7], [2,7,6],   # back (+y)
+            [1,2,6], [1,6,5],   # right (+x)
+            [3,0,4], [3,4,7],   # left (-x)
         ], dtype=np.int32)
 
         header = (

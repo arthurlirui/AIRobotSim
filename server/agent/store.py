@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import uuid
 from typing import Optional
@@ -14,12 +15,26 @@ DATA_ROOT = os.environ.get(
     "AGENT_DATA_ROOT",
     os.path.join(os.path.dirname(__file__), "..", "data", "agent_sessions"))
 
+# 会话 id 直接拼进文件系统路径（__init__ 里 os.path.join），必须先白名单校验，
+# 否则 "/api/agent/sessions/.." 之类的 sid 可以在数据根目录之外建目录写文件。
+_SESSION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+
+
+class InvalidSessionId(ValueError):
+    """sid 含路径分隔符、通配符或其他不安全字符。"""
+
+
+def validate_session_id(session_id: str) -> str:
+    if not _SESSION_ID_RE.match(session_id):
+        raise InvalidSessionId(f"非法会话 id: {session_id!r}")
+    return session_id
+
 
 class AgentSession:
     """一个对话编排会话：版本链 + 消息流 + pending patch + 运行历史。"""
 
     def __init__(self, session_id: str, data_root: str = DATA_ROOT):
-        self.id = session_id
+        self.id = validate_session_id(session_id)
         self.dir = os.path.join(data_root, session_id)
         os.makedirs(self.dir, exist_ok=True)
         os.makedirs(os.path.join(self.dir, "runs"), exist_ok=True)
@@ -157,7 +172,10 @@ def list_sessions() -> list[dict]:
     out = []
     if os.path.isdir(DATA_ROOT):
         for sid in sorted(os.listdir(DATA_ROOT)):
-            s = get_session(sid)
+            try:
+                s = get_session(sid)
+            except InvalidSessionId:
+                continue  # 数据根里混入的异常目录名直接跳过
             out.append({"session_id": sid, "version": s.version,
                         "n_messages": len(s.messages),
                         "n_runs": len(s.runs)})

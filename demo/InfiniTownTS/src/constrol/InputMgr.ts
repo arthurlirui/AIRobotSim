@@ -35,7 +35,9 @@ export class InputMgr {
             this.trigger("startdrag", e);
         });
         window.addEventListener("mouseup", (evt : any)=> {
-            if( evt.button != 2) return;
+            // 拖拽由左键开启（见上方 mousedown），结束也必须认左键；
+            // 旧代码 != 2 让 bIsDragging 永远无法清除
+            if( evt.button != 0) return;
             this.bIsDragging = false;
             var e = {
                 x: evt.pageX,
@@ -53,7 +55,7 @@ export class InputMgr {
             this.trigger("drag", e);
         });
         window.addEventListener( "mouseleave", (evt: any) => {
-            if( evt.button != 2) return;
+            if( evt.button != 0) return;
             this.bIsDragging = false;
             var e = {
                 x: evt.pageX,  

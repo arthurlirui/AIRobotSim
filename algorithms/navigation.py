@@ -179,7 +179,12 @@ class AStarDwaNav(NavigationBase):
         g = {start: 0}
 
         def h(a, b):
-            return abs(a[0] - b[0]) + abs(a[1] - b[1])
+            # octile 启发式：8 邻接（对角步长 1.414，见下方 step）下
+            # Manhattan 会高估真实代价，A* 不再容许、可能返回次优路径。
+            # 系数取 1.414-1 与步长精确匹配，保证 h ≤ 真实代价。
+            dx = abs(a[0] - b[0])
+            dy = abs(a[1] - b[1])
+            return max(dx, dy) + 0.414 * min(dx, dy)
 
         while open_h:
             _, cur = heapq.heappop(open_h)

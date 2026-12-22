@@ -70,11 +70,16 @@ def compare(variants: dict[str, list[dict[str, float]]],
         metric_keys: metric names to compare.
 
     Returns ``{metric: {variant: mean}}``.
+
+    缺失指标记 NaN（与 ``aggregate`` 的策略一致，审查 H4）：以 0.0
+    计入会让崩溃的 episode 在"越低越好"指标的对比表里伪装成最优；
+    NaN 使该 episode 在该指标上被自然排除，全空序列返回 NaN 而非 0。
     """
     out: dict[str, dict[str, float]] = {}
     for k in metric_keys:
         out[k] = {}
         for vname, eps in variants.items():
-            vals = [float(e.get(k, 0.0)) for e in eps]
-            out[k][vname] = float(np.mean(vals)) if vals else 0.0
+            vals = [float(e.get(k, float("nan"))) for e in eps]
+            valid = [v for v in vals if not np.isnan(v)]
+            out[k][vname] = float(np.mean(valid)) if valid else float("nan")
     return out

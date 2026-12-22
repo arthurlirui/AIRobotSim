@@ -132,16 +132,23 @@ def fk_world_frames(links, joints):
         raise SystemExit(f"expect single root link, got {roots}")
     frames = {roots[0]: ([0.0, 0.0, 0.0], [[1, 0, 0], [0, 1, 0], [0, 0, 1]])}
     queue = [roots[0]]
+    visited = {roots[0]}
     while queue:
         parent = queue.pop(0)
         pxyz, prot = frames[parent]
         for j in joints.values():
             if j["parent"] != parent:
                 continue
+            if j["child"] in visited:
+                # 关节成环或一个 link 有两个父关节：不做 BFS 会死循环
+                raise SystemExit(
+                    f"URDF 结构非法：link {j['child']!r} 被多个关节引用"
+                    f"（joint {j['name']!r}），存在环或多父")
             (oxyz, orot) = j["origin"]
             wxyz = [pxyz[i] + _matvec(prot, oxyz)[i] for i in range(3)]
             wrot = _matmul(prot, orot)
             frames[j["child"]] = (wxyz, wrot)
+            visited.add(j["child"])
             queue.append(j["child"])
     return roots[0], frames
 
@@ -179,11 +186,18 @@ def build_armature(name, links, joints, root_link, frames):
 
 
 def attach_collision_proxies(arm_obj, links, frames):
-    """每个 <collision> 生成盒/圆柱/球代理网格，全权重绑定到所属骨骼。"""
+    """每个 <collision> 生成盒/圆柱/球代理网格，全权重绑定到所属骨骼。
+
+    代理位姿 = link 世界位姿 ∘ <collision><origin>（URDF 中碰撞几何
+    相对 link frame 允许有 xyz/rpy 偏移——此前被解析但未应用，导致
+    偏移过的碰撞体代理摆在错误的位姿上）。
+    """
     count = 0
     for link, spec in links.items():
+        lxyz, lrot = frames[link]
         for idx, c in enumerate(spec["collisions"]):
-            wxyz, wrot = frames[link]
+            wxyz = [lxyz[i] + _matvec(lrot, c["xyz"])[i] for i in range(3)]
+            wrot = _matmul(lrot, c["rot"])
             if c["kind"] == "box":
                 bpy.ops.mesh.primitive_cube_add(size=1.0, location=wxyz)
                 proxy = bpy.context.active_object

@@ -180,6 +180,10 @@ class AdaptiveSignal(SignalControllerBase):
 
     def _decide(self, inter: IntersectionState) -> int:
         n = max(inter.n_approaches, 1)
+        if not inter.queues:
+            # 尚无任何排队数据（如刚建好的路口）：保持当前相位，
+            # 否则下面的 inter.queues[p] 直接 IndexError
+            return inter.phase
         if inter.elapsed < inter.min_green:
             return inter.phase
         # total demand per candidate phase (approach + opposing arm)
