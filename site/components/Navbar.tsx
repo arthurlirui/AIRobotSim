@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { GithubIcon, LogoMark } from "@/components/icons";
 import { getModules, pick } from "@/lib/content";
@@ -72,15 +73,15 @@ export default function Navbar() {
       )}
     >
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <a href="/" className="flex items-center gap-2.5">
-          <LogoMark className="h-8 w-8 shrink-0" />
+        <Link href="/" className="flex items-center gap-2.5">
+          <LogoMark className="h-9 w-auto shrink-0" />
           <span className="font-mono text-sm font-semibold tracking-wide">
             AIRobotSim
             <span className="ml-1.5 rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-cyan-300">
               v1.2.0
             </span>
           </span>
-        </a>
+        </Link>
 
         <div className="hidden items-center gap-6 lg:flex">
           {LINKS.map((l) => (

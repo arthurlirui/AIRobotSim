@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { getMetadata, getModules, pick } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
 import { GithubIcon } from "@/components/icons";
@@ -103,9 +104,9 @@ export default function Footer() {
                 </a>
               </li>
               <li>
-                <a href="/#demo" className="text-sm text-zinc-400 transition-colors hover:text-white">
+                <Link href="/#demo" className="text-sm text-zinc-400 transition-colors hover:text-white">
                   {t.footer.liveDemo}
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
