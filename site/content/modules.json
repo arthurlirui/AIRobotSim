@@ -87,8 +87,8 @@
       "name_en": "City-Scale Simulation",
       "tagline": "OSM 真实路网、程序化生成与数字孪生",
       "tagline_en": "Real OSM networks, procedural generation and digital twins",
-      "description": "内核 citymap/ 把 OSM 路网变成城市级空间底座：有向路网图（含路由）、建筑挤出白模（射线/碰撞查询）与语义分区（禁飞区、无人机走廊、弱通信区）；citylab/ 在其上叠加内置微观交通流（Krauss 跟驰），并可耦合 SUMO / CARLA 做多层次孪生，TwinWorld 瓦片调度按需加载 3DGS 城市分块。浏览器端 demo 覆盖程序化生成、航拍影像重建与刚体物理城市。",
-      "description_en": "The kernel's citymap/ turns OSM networks into a city-scale spatial foundation: a directed road graph with routing, extruded building white models with ray/collision queries, and semantic zoning (no-fly zones, drone corridors, weak-comm areas). citylab/ layers built-in microscopic traffic (Krauss car-following) on top and couples SUMO / CARLA for multi-level twins, while TwinWorld tiles stream 3DGS city chunks on demand. Browser demos cover procedural generation, aerial-imagery reconstruction and rigid-body city physics.",
+      "description": "内核 citymap/ 把 OSM 路网变成城市级空间底座：有向路网图（含路由）、建筑挤出白模（射线/碰撞查询）与语义分区（禁飞区、无人机走廊、弱通信区）；citylab/ 在其上叠加内置微观交通流（Krauss 跟驰），并可耦合 SUMO / CARLA 做多层次孪生，TwinWorld 瓦片调度按需加载 3DGS 城市分块。浏览器端 demo 覆盖程序化生成、航拍影像重建、刚体物理城市与八城综合沙盘。",
+      "description_en": "The kernel's citymap/ turns OSM networks into a city-scale spatial foundation: a directed road graph with routing, extruded building white models with ray/collision queries, and semantic zoning (no-fly zones, drone corridors, weak-comm areas). citylab/ layers built-in microscopic traffic (Krauss car-following) on top and couples SUMO / CARLA for multi-level twins, while TwinWorld tiles stream 3DGS city chunks on demand. Browser demos cover procedural generation, aerial-imagery reconstruction, rigid-body city physics and an eight-city showcase.",
       "capabilities": [
         {
           "title": "OSM 路网与建筑白模",

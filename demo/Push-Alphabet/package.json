@@ -1,0 +1,14 @@
+{
+  "name": "push-alphabet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Push Alphabet — type a word of up to seven letters and two UR5e arms push 3D-printed letter blocks across a mat until they spell it. Browser adaptation of ehehee/push-alphabet's Push-X letter MPC on a Rapier 2D twin, rendered with Three.js. Bilingual EN/中文 UI.",
+  "author": "AIRobotSim Contributors",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "test": "node src/test/headless.mjs",
+    "data": "py scripts/build_data.py"
+  }
+}

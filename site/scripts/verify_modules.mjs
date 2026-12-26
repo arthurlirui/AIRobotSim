@@ -207,6 +207,28 @@ await verifyLiveDemo(
     },
   }
 );
+await verifyLiveDemo(
+  "city-simulation",
+  `${base}/demos/city-simulation/index.html?scene=dubai-frame`,
+  {
+    extraCheck: async (page) => {
+      // 等待城市模型 + 行人 + TreeGen 植被层全部就绪
+      const report = await page
+        .waitForFunction(() => window.__citySim?.ready === true, { timeout: 120_000, polling: 500 })
+        .then(() =>
+          page.evaluate(() => ({
+            scene: window.__citySim.state.sceneId,
+            peds: window.__citySim.state.pedsCount,
+            trees: window.__citySim.state.treesCount,
+            tris: window.__citySim.state.triangleCount,
+          }))
+        );
+      if (report.scene === "dubai-frame" && report.peds > 0 && report.trees > 0 && report.tris > 0)
+        ok(`city-simulation ready ${report.tris} tris · ${report.peds} peds · ${report.trees} trees`);
+      else bad("city-simulation ready", JSON.stringify(report).slice(0, 200));
+    },
+  }
+);
 
 await browser.close();
 console.log(`\n截图目录：${shots}`);

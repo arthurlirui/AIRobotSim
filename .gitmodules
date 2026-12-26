@@ -7,3 +7,6 @@
 [submodule "external/berkeley-humanoid-lite"]
 	path = external/berkeley-humanoid-lite
 	url = https://github.com/HybridRobotics/berkeley-humanoid-lite.git
+[submodule "external/push-alphabet"]
+	path = external/push-alphabet
+	url = https://github.com/ehehee/push-alphabet.git

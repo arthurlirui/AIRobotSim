@@ -310,6 +310,58 @@
         "Channel Models",
         "Coverage Map"
       ]
+    },
+    {
+      "id": "city-simulation",
+      "category": "city",
+      "title": "城市级模拟沙盘",
+      "title_en": "City Simulation",
+      "description": "一个下拉框纵览八座城市与地标：迪拜帆船酒店、Opus、平安金融中心、迪拜相框四个建筑设计方案，以及迪拜市中心、KAUST 校园、卢浮宫、深圳福田中轴四个城市级三维模型。每个场景都配置了关节动画行人、程序化车辆与多种 TreeGen 实时生成的高质量植被。",
+      "description_en": "One dropdown, eight cities and landmarks: four architectural designs — Burj Al Arab, The Opus, Ping An Finance Centre and Dubai Frame — plus four city-scale models: Dubai Downtown, KAUST Campus, Louvre Gallery and Shenzhen Futian. Every scene comes alive with articulated pedestrians, procedural traffic and multi-species TreeGen vegetation.",
+      "src": "/demos/city-simulation/index.html",
+      "poster": "/posters/city-simulation.jpg",
+      "hint": "下拉切换城市 · 视角胶囊 · P 行人 / T 植被 / V 车辆 / N 夜景",
+      "hint_en": "Switch city from the dropdown · view chips · P pedestrians / T plants / V vehicles / N evening",
+      "footnote": "8 城模型经 Meshopt/WebP 压缩并按需加载；每城 4–5 种 TreeGen（MIT）运行时树木 + 程序化行人/车辆 · Three.js",
+      "footnote_en": "8 scenes compressed with Meshopt/WebP and loaded on demand; each city grows 4–5 TreeGen (MIT) species plus procedural pedestrians and traffic · Three.js",
+      "tags": [
+        "Three.js",
+        "城市模型",
+        "程序化植被",
+        "交通"
+      ],
+      "tags_en": [
+        "Three.js",
+        "City Models",
+        "Procedural Trees",
+        "Traffic"
+      ]
+    },
+    {
+      "id": "push-alphabet",
+      "category": "robotics",
+      "title": "字母推排",
+      "title_en": "Push Alphabet",
+      "description": "输入 1–7 个字母，两只 UR5e 机械臂闭合夹爪当推头，把 3D 打印字母块推成一排拼出单词。接触库初筛 + Rapier 2D 孪生上的射击 MPC，双色字母块、实时规划遥测与确定性起点种子。",
+      "description_en": "Type up to seven letters and two UR5e arms with closed grippers push 3D-printed letter blocks into a row that spells them: contact-library prescreen and shooting MPC over a Rapier 2D twin, with two-ink blocks, live planner telemetry and deterministic start seeds.",
+      "src": "/demos/push-alphabet/index.html",
+      "poster": "/posters/push-alphabet.jpg",
+      "hint": "输入 1–7 个字母回车 · 种子 / 速度 / 视角胶囊 · 中文 / EN",
+      "hint_en": "Type 1–7 letters and press Enter · seed / speed / camera chips · 中文 / EN",
+      "footnote": "Push-X 字母 MPC 的浏览器适配（接触库 + Rapier 2D 孪生射击规划），26 个字母轮廓、排布与可达图来自 ehehee/push-alphabet（Apache-2.0）· Three.js",
+      "footnote_en": "Push-X letter MPC adapted to the browser (contact library + shooting MPC over a Rapier 2D twin); 26 glyph footprints, layout and reach maps from ehehee/push-alphabet (Apache-2.0) · Three.js",
+      "tags": [
+        "Three.js",
+        "双臂推块",
+        "MPC 规划",
+        "Rapier"
+      ],
+      "tags_en": [
+        "Three.js",
+        "Bimanual Pushing",
+        "MPC Planning",
+        "Rapier"
+      ]
     }
   ]
 }

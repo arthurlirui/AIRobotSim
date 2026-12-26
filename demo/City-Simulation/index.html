@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1622">
+  <meta name="description" content="City Simulation — an interactive showcase of architectural landmarks, city-scale 3D models, animated pedestrians and procedural trees.">
+  <title>City Simulation · AIRobotSim</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1622'/%3E%3Cpath d='M14 48V26l8-10v32M28 48V18l9 7v23M43 48V30l7-4v22' stroke='%2367e8f9' stroke-width='3.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./src/styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js",
+        "three/addons/": "./vendor/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="app">
+    <canvas id="viewport" aria-label="Interactive city simulation"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <!-- top bar: brand + city selector -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none">
+            <rect x="1" y="1" width="42" height="42" rx="11" stroke="currentColor" stroke-opacity=".35"/>
+            <path d="M10 32V18l5.5-7v21M19 32V12l6.4 5V32M29 32V20l5-3v15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="kicker">AIRobotsim · City Simulation</span>
+          <strong id="sceneTitle">Burj Al Arab</strong>
+          <span id="sceneCategory" class="category">Architectural Design</span>
+        </div>
+      </div>
+
+      <div class="selector-wrap">
+        <label class="selector-label" for="city-select" data-i18n="cityLabel">City</label>
+        <div class="select-shell">
+          <select id="city-select" aria-label="Choose a city or landmark">
+            <optgroup id="group-architecture" label="Architectural Design">
+              <option value="burj-al-arab">Burj Al Arab · Dubai</option>
+              <option value="opus">The Opus · Dubai</option>
+              <option value="pingan-financial-center">Ping An Finance Centre · Shenzhen</option>
+              <option value="dubai-frame">Dubai Frame · Dubai</option>
+            </optgroup>
+            <optgroup id="group-city" label="City 3D Modeling">
+              <option value="dubai-city">Dubai Downtown · City Model</option>
+              <option value="kaust-campus">KAUST Campus · Thuwal</option>
+              <option value="louvre-gallery">Louvre Gallery · Paris</option>
+              <option value="shenzhen-futian">Shenzhen Futian · Civic Axis</option>
+            </optgroup>
+          </select>
+          <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <button id="langToggle" class="lang-button" type="button" title="Switch language / 切换语言">中文</button>
+      </div>
+    </header>
+
+    <!-- view presets -->
+    <nav id="viewBar" class="view-bar" aria-label="Camera presets"></nav>
+
+    <!-- scene dossier -->
+    <aside class="info-card glass">
+      <div class="info-head">
+        <span class="info-dot" aria-hidden="true"></span>
+        <span id="infoGroup" class="info-group">Architectural Design</span>
+      </div>
+      <p id="sceneDescription" class="info-desc"></p>
+      <div class="info-stats">
+        <span id="statModel">—</span>
+        <span id="statLife">—</span>
+      </div>
+    </aside>
+
+    <!-- bottom toolbar -->
+    <footer class="toolbar glass" aria-label="Display controls">
+      <button id="btnPeds" class="tool-btn is-on" type="button" aria-pressed="true">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="4.2" r="2" stroke="currentColor" stroke-width="1.5"/><path d="M10 7v5.5M10 9.5 5.6 12M10 9.5l4.4 2.4M10 12.5 7.4 18M10 12.5l2.6 5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span data-i18n="pedestrians">Pedestrians</span>
+      </button>
+      <button id="btnTrees" class="tool-btn is-on" type="button" aria-pressed="true">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5 4.8 10h10.4L10 2.5ZM10 8.5 5.6 15h8.8L10 8.5ZM10 15v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="plants">Plants</span>
+      </button>
+      <button id="btnVehicles" class="tool-btn is-on" type="button" aria-pressed="true">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M2.8 13.2V9.4l1.7-3.1h7.2l2.2 3.1h2.6c.6 0 1 .5 1 1.1v2.7h-2M6.5 13.2h7.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5.2" cy="13.4" r="1.7" stroke="currentColor" stroke-width="1.5"/><circle cx="15.1" cy="13.4" r="1.7" stroke="currentColor" stroke-width="1.5"/></svg>
+        <span data-i18n="vehicles">Vehicles</span>
+      </button>
+      <span class="tool-divider" aria-hidden="true"></span>
+      <button id="btnNight" class="tool-btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M15.8 12.4A6.4 6.4 0 0 1 7.6 4.2a6.4 6.4 0 1 0 8.2 8.2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span data-i18n="night">Evening</span>
+      </button>
+      <button id="btnOrbit" class="tool-btn" type="button" aria-pressed="false">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16.4 10a6.4 6.4 0 1 1-1.9-4.5M16.6 2.8v3.6H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="orbit">Auto orbit</span>
+      </button>
+      <button id="btnReset" class="tool-btn" type="button">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 10 10 4.6l5.8 5.4M5.6 9.2V16h8.8V9.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="reset">Reset view</span>
+      </button>
+    </footer>
+
+    <div class="hint-bar" id="hintBar" data-i18n="hint">Drag to orbit · scroll to zoom · right-drag to pan</div>
+
+    <!-- loading overlay -->
+    <div id="loading" class="loading" role="status" aria-live="polite">
+      <div class="loading-box">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <strong id="loadingTitle">Loading city…</strong>
+        <span id="loadingStep">Preparing geometry</span>
+        <div class="loading-track"><i id="loadingBar"></i></div>
+      </div>
+    </div>
+
+    <div id="errorBox" class="error-box" hidden role="alert"></div>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

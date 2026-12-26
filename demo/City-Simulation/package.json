@@ -1,0 +1,10 @@
+{
+  "name": "city-simulation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "City Simulation — unified architectural / city-scale 3D showcase with animated pedestrians and procedural TreeGen vegetation",
+  "scripts": {
+    "serve": "python -m http.server 8766"
+  }
+}

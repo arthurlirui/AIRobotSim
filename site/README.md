@@ -44,6 +44,8 @@ npm run dev       # http://localhost:3000
 | `chemlab/` | `chemlab/` 经 Vite 构建（`--base=./`） | 3D 虚拟化学实验室；需要 npm，可 `--skip-chemlab` 跳过 |
 | `smart-factory/` | 拷贝自 `demo/Smart-Factory` | InstancedMesh vs 逐 Mesh 渲染对比（vendored Three.js，无需构建） |
 | `smart-factory-twin/` | 拷贝自 `demo/Smart-Factory-Advanced` | 双六轴机械臂数字孪生产线（vendored Three.js，无需构建） |
+| `city-simulation/` | 拷贝自 `demo/City-Simulation` | 8 城/地标场景下拉切换 + 行人 + TreeGen 植被（vendored Three.js + TreeGen，无需构建） |
+| `push-alphabet/` | 拷贝自 `demo/Push-Alphabet` | 双臂 UR5e 字母推排：Push-X 字母 MPC 的浏览器适配（接触库 + Rapier 2D 孪生射击规划，双语 HUD，无需构建） |
 
 demo 清单与文案在 `content/demos.json`（`lib/content.ts` 的 `DemoItem` 含可选 `poster` / `hint` / `footnote` 字段）；
 `components/DemoMatrix.tsx` 把全部 demo 部署成主页上的实时小窗口矩阵：小窗口进入视口才挂载 iframe
