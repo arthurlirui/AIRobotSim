@@ -1,7 +1,11 @@
 # 程序化视觉验证：正确解码 PNG（含反滤波），检查每张截图有真实渲染内容。
 import sys
+import tempfile
 import zlib, struct
 from pathlib import Path
+
+
+SHOTS_DIR = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(tempfile.gettempdir()) / "site-shots"
 
 
 def png_pixels(path: str):
@@ -67,8 +71,8 @@ def stats(path: str) -> dict:
 
 
 fail = False
-for name in ["1-hero", "2-how", "3-features", "4-videos", "5-demo", "6-pipeline", "7-faq", "8-modal"]:
-    s = stats(f"/tmp/site-shots/{name}.png")
+for name in ["1-hero", "2-solutions", "3-demo", "4-how", "5-pipeline", "6-faq", "7-rf-fullscreen"]:
+    s = stats(str(SHOTS_DIR / f"{name}.png"))
     # 真实渲染内容：色彩种类多 + 亮度有分布（纯色/空白页 std 接近 0）
     ok = s["unique_colors"] > 15 and s["lum_std"] > 8
     print(f"{name}: {s}  {'OK' if ok else 'SUSPICIOUS'}")

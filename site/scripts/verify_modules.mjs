@@ -7,7 +7,7 @@
  * 检查项：
  *   1. demos.json 里全部 demo src 在站点上返回 200
  *   2. /modules/<slug> 四个模块页可渲染：标题、demo 卡片数、空态
- *   3. 首页 #demo 的模块 tab：5 个按钮，点击后网格按模块过滤
+ *   3. 首页 #solutions 的四场景入口，以及 #demo 的四个精选实时实验
  *   4. 新上线的分发副本 mujoco-playground / city-online 无 JS 错误且
  *      WebGL 真实推进（双帧像素对比，不信任 toDataURL）
  *
@@ -107,44 +107,28 @@ for (const m of modules) {
   await page.close();
 }
 
-// ---------- 3. 首页 tab 筛选 ----------
+// ---------- 3. 首页四场景入口 + 四个精选实时实验 ----------
 {
   const { page, errors } = await newPage();
   await page.goto(`${base}/#demo`, { waitUntil: "domcontentloaded", timeout: 120_000 });
   await page.waitForSelector("#demo", { timeout: 30_000 });
-  const tabs = await page.$$eval("#demo .mb-8.flex > button", (els) =>
-    els.map((e) => e.textContent.trim())
+
+  const featureIds = ["rf-coverage-lab", "robot-arm", "city-online", "chemlab"];
+  const expectedTitles = featureIds.map((id) => demos.find((demo) => demo.id === id).title_en);
+  const titles = await page.$$eval("#demo .grid article h3", (els) =>
+    els.map((el) => el.textContent.trim())
   );
-  if (tabs.length !== modules.length + 1)
-    bad("homepage tabs", `按钮数 ${tabs.length} ≠ ${modules.length + 1}（全部 + 四模块）`);
-  else ok(`homepage tabs ${tabs.length}`);
+  if (JSON.stringify(titles) !== JSON.stringify(expectedTitles)) {
+    bad("homepage curated live demos", JSON.stringify(titles));
+  } else ok(`homepage curated live demos=${titles.length}`);
 
-  const allTiles = (await page.$$("#demo .grid article")).length;
-  if (allTiles !== demos.length) bad("homepage all tiles", `${allTiles} ≠ ${demos.length}`);
-  else ok(`homepage all tiles=${allTiles}`);
-
-  // 点 robotics tab（modules 顺序：wireless, robotics, ...）。SSR 的 DOM 会先于
-  // React 水合出现——先等水合完成（按钮可点），点击后未生效则重试一次
-  await new Promise((r) => setTimeout(r, 2500));
-  let filtered = 0;
-  for (let attempt = 0; attempt < 3 && filtered !== countBy("robotics"); attempt++) {
-    await page.click("#demo .mb-8.flex > button:nth-child(3)");
-    await new Promise((r) => setTimeout(r, 800));
-    filtered = (await page.$$("#demo .grid article")).length;
-  }
-  const expectedRobotics = countBy("robotics");
-  if (filtered !== expectedRobotics)
-    bad("homepage robotics filter", `${filtered} ≠ ${expectedRobotics}`);
-  else ok(`homepage robotics filter tiles=${filtered}`);
-
-  // 筛选中应出现「模块详情页」入口
-  const moduleLink = await page.evaluate(() =>
-    [...document.querySelectorAll("#demo a")].some((a) =>
-      /modules\/robotics/.test(a.getAttribute("href") ?? "")
-    )
+  const moduleLinks = await page.$$eval("#solutions a[href^='/modules/']", (els) =>
+    els.map((el) => el.getAttribute("href"))
   );
-  if (moduleLink) ok("homepage module-page link");
-  else bad("homepage module-page link", "未找到 /modules/robotics 链接");
+  const expectedLinks = modules.map((module) => `/modules/${module.slug}`);
+  if (JSON.stringify(moduleLinks) !== JSON.stringify(expectedLinks)) {
+    bad("homepage solution-module links", JSON.stringify(moduleLinks));
+  } else ok("homepage four solution-module links");
 
   if (errors.length) bad("homepage", errors.slice(0, 3).join(" | "));
   await page.screenshot({ path: join(shots, "homepage-demo.png") });

@@ -1,74 +1,80 @@
-/* 对本地站点截屏验证：hero / 各区块 / 视频弹层
- * 运行：node scripts/screenshot_check.mjs（依赖 tools/city-shot 的 puppeteer）
+/* 对本地站点截屏验证：首屏 / 场景区 / 实时 Demo 弹层。
+ * 运行：node scripts/screenshot_check.mjs [homepage-url]
+ * 默认 http://127.0.0.1:3010/，截图目录可用 SCREENSHOT_DIR 覆盖。
  */
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const require = createRequire("/home/pz03-b-003-pcl/tools/city-shot/node_modules/");
-const puppeteer = require("puppeteer");
+const here = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+let puppeteer;
+try {
+  puppeteer = require("puppeteer");
+} catch {
+  puppeteer = require(resolve(here, "../../demo/Robot-Arm-Simulator/node_modules/puppeteer"));
+}
 
-const OUT = "/tmp/site-shots";
-mkdirSync(OUT, { recursive: true });
+const base = process.argv[2] || "http://127.0.0.1:3010/";
+const out = process.env.SCREENSHOT_DIR || join(tmpdir(), "site-shots");
+mkdirSync(out, { recursive: true });
 
 const browser = await puppeteer.launch({
   headless: true,
-  args: ["--no-sandbox", "--use-gl=angle", "--enable-unsafe-swiftshader", "--window-size=1440,900"],
+  args: ["--no-sandbox", "--use-gl=angle", "--enable-webgl", "--window-size=1440,900"],
   defaultViewport: { width: 1440, height: 900 },
 });
 
 const page = await browser.newPage();
 const errors = [];
-page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-page.on("console", (m) => m.type() === "error" && errors.push(`console: ${m.text()}`));
+page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+page.on("console", (message) => {
+  if (message.type() === "error" && !/favicon|\/_next\/hmr/i.test(message.text())) {
+    errors.push(`console: ${message.text()}`);
+  }
+});
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-await page.goto("http://localhost:3100/", { waitUntil: "networkidle0", timeout: 60000 });
-// 等 WebGL 首帧
-await new Promise((r) => setTimeout(r, 3500));
-await page.screenshot({ path: `${OUT}/1-hero.png` });
+try {
+  await page.goto(base, { waitUntil: "domcontentloaded", timeout: 120_000 });
+  await page.waitForSelector("#solutions h2", { visible: true, timeout: 30_000 });
+  await sleep(2500);
+  await page.screenshot({ path: join(out, "1-hero.png") });
 
-for (const [name, sel] of [
-  ["2-how", "#how"],
-  ["3-features", "#features"],
-  ["4-videos", "#videos"],
-  ["5-demo", "#demo"],
-  ["6-pipeline", "#pipeline"],
-  ["7-faq", "#faq"],
-]) {
-  await page.evaluate((s) => document.querySelector(s)?.scrollIntoView(), sel);
-  await new Promise((r) => setTimeout(r, 1200));
-  await page.screenshot({ path: `${OUT}/${name}.png` });
+  for (const [name, selector] of [
+    ["2-solutions", "#solutions"],
+    ["3-demo", "#demo"],
+    ["4-how", "#how"],
+    ["5-pipeline", "#pipeline"],
+    ["6-faq", "#faq"],
+  ]) {
+    await page.evaluate((target) => document.querySelector(target)?.scrollIntoView(), selector);
+    await sleep(1200);
+    await page.screenshot({ path: join(out, `${name}.png`) });
+  }
+
+  await page.click("button[aria-label='Open fullscreen: RF Coverage Lab']");
+  await page.waitForSelector("iframe[title='RF Coverage Lab']", { timeout: 45_000 });
+  await page.waitForFunction(() => {
+    const frame = document.querySelector("iframe[title='RF Coverage Lab']");
+    return frame?.contentDocument?.body?.innerText.includes("THz 140 GHz") ?? false;
+  }, { timeout: 45_000 });
+  await sleep(500);
+  await page.screenshot({ path: join(out, "7-rf-fullscreen.png") });
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector("button[aria-label='Close']"));
+
+  const canvas = await page.evaluate(() => {
+    const first = document.querySelector("canvas");
+    return first ? { width: first.width, height: first.height } : null;
+  });
+  console.log("hero canvas:", JSON.stringify(canvas));
+  console.log("errors:", errors.length ? errors.slice(0, 8).join("\n") : "none");
+  if (errors.length) throw new Error("Console/page errors were captured");
+  console.log(`Screenshots: ${out}`);
+  console.log("SCREENSHOT CHECK OK");
+} finally {
+  await browser.close();
 }
-
-// 打开一个视频弹层（注意：#videos 下第一个 button 是分类筛选，卡片在 .grid 内）
-await page.evaluate(() => document.querySelector("#videos .grid button")?.click());
-await new Promise((r) => setTimeout(r, 1500));
-await page.screenshot({ path: `${OUT}/8-modal.png` });
-// 验证弹层确实打开（存在 video 元素）
-const modalVideo = await page.evaluate(
-  () => !!document.querySelector("video[controls]")
-);
-
-// 验证分类筛选可用
-await page.keyboard.press("Escape");
-await new Promise((r) => setTimeout(r, 500));
-const filterWorked = await page.evaluate(() => {
-  const btns = [...document.querySelectorAll("#videos > div > div.mb-8 button")];
-  if (btns.length < 2) return false;
-  btns[1].click();
-  return new Promise((resolve) =>
-    setTimeout(() => {
-      resolve(document.querySelectorAll("#videos .grid button").length > 0);
-    }, 800)
-  );
-});
-
-const webgl = await page.evaluate(() => {
-  const c = document.querySelector("canvas");
-  return c ? { w: c.width, h: c.height } : null;
-});
-
-console.log("canvas:", JSON.stringify(webgl));
-console.log("modal-opened:", modalVideo, "| filter-worked:", filterWorked);
-console.log("errors:", errors.length ? errors.slice(0, 8).join("\n") : "none");
-await browser.close();
-process.exit(errors.length || !modalVideo || !filterWorked ? 1 : 0);
