@@ -9,6 +9,7 @@ export type Lang = "en" | "zh";
 const en = {
   nav: {
     how: "How it works",
+    solutions: "Solutions",
     features: "Features",
     videos: "Videos",
     demo: "Live demo",
@@ -22,17 +23,119 @@ const en = {
     close: "Dismiss announcement",
   },
   hero: {
-    badge: "Open source · Graphics × Vision, full stack",
+    badge: "OPEN SIMULATION · FOUR WORLDS TO EXPLORE",
     titleA: "Build Your",
     titleB: "World",
     subtitle:
-      "Realistic simulation technology models how the world works.",
-    watch: "Watch demos",
-    tryLive: "Try it live",
+      "Explore robots, cities, wireless networks and interactive experiments in one open simulation platform.",
+    watch: "Explore four worlds",
+    tryLive: "Launch a live demo",
     scrollDown: "Scroll down",
   },
+  solutions: {
+    kicker: "01 / FOUR WORLDS",
+    titleA: "One simulation platform.",
+    titleB: " Four worlds to build.",
+    lead:
+      "Move from real-world inputs to models you can inspect, manipulate and understand. Each world is an experiment, not a disconnected showcase.",
+    dossier: "REAL CODE. REAL CONTROLS.",
+    moduleLink: "Explore this world",
+    homePreview: {
+      kicker: "INTERACTIVE SPACE / CHEMLAB",
+      title: "A virtual bench for real curiosity.",
+      steps: [
+        "Choose apparatus & reagents",
+        "Pour, stir and heat",
+        "Observe a live reaction",
+      ],
+    },
+    tracks: [
+      {
+        slug: "wireless",
+        title: "See how a city stays connected.",
+        summary:
+          "Change the physical world and the link responds. Explore coverage as a spatial problem, not just a number on a dashboard.",
+        cases: [
+          {
+            id: "rf-coverage-lab",
+            focus:
+              "Compare sub-6 GHz, mmWave and THz coverage while a patrol robot reports capacity, handovers and outages.",
+          },
+        ],
+      },
+      {
+        slug: "robotics",
+        title: "Turn physical models into meaningful work.",
+        summary:
+          "Start with a joint, then build toward coordinated tasks and production systems. Every level remains open to inspection and intervention.",
+        cases: [
+          {
+            id: "robot-arm",
+            focus:
+              "Drive six joints or set an IK target, then follow a pick-and-place task through each observable state.",
+          },
+          {
+            id: "smart-factory-twin",
+            focus:
+              "Connect robotic cells, conveyors and AGV logistics. Inject a fault and watch the production line react.",
+          },
+          {
+            id: "mujoco-playground",
+            focus:
+              "Apply forces to real MuJoCo bodies in the browser, with contacts and joint responses solved live.",
+          },
+          {
+            id: "push-alphabet",
+            focus:
+              "Watch two UR5e arms plan pushes in a Rapier twin, with millimetre errors and incomplete outcomes made visible.",
+          },
+        ],
+      },
+      {
+        slug: "city",
+        title: "Give every place a computable world.",
+        summary:
+          "Go from an aerial image to an editable street network, or explore a living city scene with its own scale, rhythm and agents.",
+        cases: [
+          {
+            id: "city-online",
+            focus:
+              "Turn aerial imagery into classified geometry and an editable street network, then export the result.",
+          },
+          {
+            id: "city-simulation",
+            focus:
+              "Move between eight landmark and city scenes with traffic, articulated pedestrians and runtime-grown vegetation.",
+          },
+        ],
+      },
+      {
+        slug: "home",
+        title: "Make room for everyday discovery.",
+        summary:
+          "The same interactive spaces and real-time feedback can support safe learning at home, in a classroom or wherever curiosity starts.",
+        cases: [
+          {
+            id: "chemlab",
+            focus:
+              "Mix reagents, heat or stir apparatus, and observe rule-driven reactions across five guided experiments.",
+          },
+        ],
+      },
+    ],
+  },
+  demoShowcase: {
+    kicker: "02 / LIVE LAB",
+    titleA: "Don't just watch.",
+    titleB: " Run the world.",
+    lead:
+      "Four experiments, one shared invitation: take the controls. Real models and interactive state run in your browser, with no installation required.",
+    badge: "4 REAL EXPERIMENTS · NO INSTALL",
+    catalog: "Explore all four simulation modules",
+    catalogHint: "15 live demos across robots, cities, networks and virtual experiments.",
+  },
   how: {
-    kicker: "01 / HOW IT WORKS",
+    kicker: "03 / HOW IT WORKS",
     titleA: "From reality to",
     titleB: " intelligent action",
     lead:
@@ -226,7 +329,7 @@ const en = {
     themeHint: "INJECT FAULT pauses Cell B with a line alarm · REPAIR ALL clears it and resumes production",
   },
   pipeline: {
-    kicker: "05 / ARCHITECTURE",
+    kicker: "04 / ARCHITECTURE",
     titleA: "From simulation kernel to",
     titleB: " digital twin frontend",
     lead:
@@ -270,7 +373,7 @@ const en = {
     },
   },
   faq: {
-    kicker: "06 / FAQ",
+    kicker: "05 / FAQ",
     titleA: "Think it through",
     titleB: " before you dive in",
     lead:
@@ -299,6 +402,7 @@ export type Strings = typeof en;
 const zh: Strings = {
   nav: {
     how: "工作原理",
+    solutions: "场景方案",
     features: "核心能力",
     videos: "演示视频",
     demo: "在线体验",
@@ -312,17 +416,108 @@ const zh: Strings = {
     close: "关闭公告",
   },
   hero: {
-    badge: "开源 · 图形学 × 视觉全栈",
+    badge: "开放仿真平台 · 四种世界等你来探索",
     titleA: "Build Your",
     titleB: "World",
     subtitle:
-      "使用真实仿真技术，模拟世界的运转。",
-    watch: "观看演示",
-    tryLive: "在线体验",
+      "在开放的仿真平台中，探索机器人、城市、无线通信与交互实验。",
+    watch: "探索四种世界",
+    tryLive: "启动实时实验",
     scrollDown: "向下滚动",
   },
+  solutions: {
+    kicker: "01 / 四种世界",
+    titleA: "一个仿真平台，",
+    titleB: "四种世界由你构建。",
+    lead:
+      "从真实世界的输入，走到可观察、可操作、可理解的模型。每一个世界都是一次完整实验，而不是孤立的展示窗口。",
+    dossier: "真实代码，亲手交互。",
+    moduleLink: "探索这个世界",
+    homePreview: {
+      kicker: "交互空间 / 虚拟化学实验室",
+      title: "让好奇心，有一座可以亲手操作的实验台。",
+      steps: ["选择器材与试剂", "倾倒、搅拌与加热", "观察实时反应反馈"],
+    },
+    tracks: [
+      {
+        slug: "wireless",
+        title: "看见城市如何保持连接。",
+        summary:
+          "改变物理场景，通信链路随之响应。把覆盖问题放进空间里理解，而不只看仪表盘上的一个数字。",
+        cases: [
+          {
+            id: "rf-coverage-lab",
+            focus:
+              "对比 sub-6 GHz、毫米波与太赫兹的覆盖差异，同时观察巡逻机器人的容量、切换与掉线事件。",
+          },
+        ],
+      },
+      {
+        slug: "robotics",
+        title: "把物理模型，变成有意义的任务。",
+        summary:
+          "从一个关节开始，逐步走向协同任务与生产系统。每一层都允许观察、干预与验证。",
+        cases: [
+          {
+            id: "robot-arm",
+            focus: "控制六个关节或给定 IK 目标，跟随自动抓放任务，观察每一个执行状态。",
+          },
+          {
+            id: "smart-factory-twin",
+            focus: "连接机械臂单元、传送带与 AGV 物流，注入故障，观察产线遥测与告警联动。",
+          },
+          {
+            id: "mujoco-playground",
+            focus: "在浏览器里向真实 MuJoCo 刚体施力，观察实时求解的接触与关节响应。",
+          },
+          {
+            id: "push-alphabet",
+            focus: "看两台 UR5e 在 Rapier 孪生中规划推排，公开展示毫米误差与未完成的任务结果。",
+          },
+        ],
+      },
+      {
+        slug: "city",
+        title: "为每一个地方，构建可计算的世界。",
+        summary:
+          "从一张航拍影像走到可编辑的路网，也可以进入一座有节奏、有角色、正在运转的城市。",
+        cases: [
+          {
+            id: "city-online",
+            focus: "把航拍影像转化为分类几何与可编辑路网，继续营造城市并导出结果。",
+          },
+          {
+            id: "city-simulation",
+            focus: "在八个地标与城市场景中切换，观察交通、关节动画行人与实时生成的植被。",
+          },
+        ],
+      },
+      {
+        slug: "home",
+        title: "为日常的好奇心，留出实验空间。",
+        summary:
+          "可交互的空间与实时反馈，同样可以服务家庭、课堂与安全学习，让探索从身边开始。",
+        cases: [
+          {
+            id: "chemlab",
+            focus: "选择试剂、加热或搅拌器材，在五组引导实验中观察规则驱动的反应变化。",
+          },
+        ],
+      },
+    ],
+  },
+  demoShowcase: {
+    kicker: "02 / 实时实验室",
+    titleA: "不止观看，",
+    titleB: "亲手运行世界。",
+    lead:
+      "精选四个实验，邀请你亲自操作。真实模型与交互状态直接在浏览器中运行，无需安装。",
+    badge: "4 个真实实验 · 免安装",
+    catalog: "探索全部四个仿真模块",
+    catalogHint: "15 个实时 Demo，覆盖机器人、城市、通信与虚拟实验。",
+  },
   how: {
-    kicker: "01 / 工作原理",
+    kicker: "03 / 工作原理",
     titleA: "从真实世界",
     titleB: "到智能行动",
     lead:
@@ -516,7 +711,7 @@ const zh: Strings = {
     themeHint: "INJECT FAULT 注入 CELL B 故障并弹出产线告警 · REPAIR ALL 清除告警恢复生产",
   },
   pipeline: {
-    kicker: "05 / 技术架构",
+    kicker: "04 / 技术架构",
     titleA: "从仿真内核到",
     titleB: " 数字孪生前端",
     lead:
@@ -560,7 +755,7 @@ const zh: Strings = {
     },
   },
   faq: {
-    kicker: "06 / 常见问题",
+    kicker: "05 / 常见问题",
     titleA: "想清楚了",
     titleB: "再上手",
     lead:

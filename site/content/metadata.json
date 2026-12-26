@@ -17,16 +17,16 @@
       "value": "97.3 km"
     },
     {
-      "label": "能力演示视频",
-      "label_en": "Capability demo videos",
-      "value": "8 大场景",
-      "value_en": "8 scenarios"
+      "label": "浏览器交互实验",
+      "label_en": "Live browser demos",
+      "value": "15 个",
+      "value_en": "15 demos"
     },
     {
-      "label": "真实道路数据",
-      "label_en": "Real road data records",
-      "value": "62,088 条",
-      "value_en": "62,088"
+      "label": "模拟场景领域",
+      "label_en": "Simulation domains",
+      "value": "4 大领域",
+      "value_en": "4 domains"
     }
   ],
   "links": {

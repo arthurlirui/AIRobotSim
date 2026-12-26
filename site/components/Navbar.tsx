@@ -48,10 +48,9 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   const LINKS = [
-    { href: "/#how", label: t.nav.how },
-    { href: "/#features", label: t.nav.features },
-    { href: "/#videos", label: t.nav.videos },
+    { href: "/#solutions", label: t.nav.solutions },
     { href: "/#demo", label: t.nav.demo },
+    { href: "/#how", label: t.nav.how },
     { href: "/#pipeline", label: t.nav.pipeline },
     { href: "/#faq", label: t.nav.faq },
   ];

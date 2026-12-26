@@ -35,7 +35,7 @@ body {
   background: #363654;
 }
 
-/* re-usable surface treatments */
+/* Shared surfaces for marketing sections and interactive labs. */
 .glass {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);

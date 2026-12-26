@@ -172,7 +172,13 @@ function DemoTile({
  * 实时 demo 网格 + 全屏沉浸弹层（从首页 DemoMatrix 抽出的公共部分，
  * 首页矩阵与 /modules/[slug] 模块页共用同一套小窗口/弹层交互）。
  */
-export default function DemoGrid({ demos }: { demos: DemoItem[] }) {
+export default function DemoGrid({
+  demos,
+  gridClassName = "grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3",
+}: {
+  demos: DemoItem[];
+  gridClassName?: string;
+}) {
   const { lang, t } = useI18n();
   const [active, setActive] = useState<DemoItem | null>(null);
   const [isNativeFs, setIsNativeFs] = useState(false);
@@ -223,7 +229,7 @@ export default function DemoGrid({ demos }: { demos: DemoItem[] }) {
   return (
     <>
       {/* demo 矩阵：每个小窗口都是一个正在运行的实时 demo */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div className={cn("grid", gridClassName)}>
         {demos.map((d) => (
           <DemoTile key={d.id} demo={d} suspended={!!active} onOpen={setActive} />
         ))}

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { motion } from "motion/react";
-import { ArrowDown, Play } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Play } from "lucide-react";
 import { GithubIcon } from "@/components/icons";
 import { getMetadata, pick } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
@@ -31,7 +31,7 @@ export default function Hero() {
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#050508]/70 via-transparent to-[#050508]" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,#050508_100%)]" />
 
-      <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col items-center justify-center px-6 text-center">
+      <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col items-start justify-center px-6 pb-28 pt-24 text-left">
         <motion.div
           {...fadeUp}
           transition={{ duration: 0.7, delay: 0.1 }}
@@ -44,7 +44,7 @@ export default function Hero() {
         <motion.h1
           {...fadeUp}
           transition={{ duration: 0.7, delay: 0.25 }}
-          className="max-w-4xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl md:whitespace-nowrap md:text-6xl"
+          className="max-w-5xl text-5xl font-semibold leading-[0.98] tracking-[-0.045em] sm:text-7xl lg:text-8xl"
         >
           {t.hero.titleA}
           {" "}
@@ -62,20 +62,21 @@ export default function Hero() {
         <motion.div
           {...fadeUp}
           transition={{ duration: 0.7, delay: 0.55 }}
-          className="mt-10 flex flex-wrap items-center justify-center gap-4"
+          className="mt-10 flex flex-wrap items-center justify-start gap-4"
         >
           <a
-            href="#videos"
+            href="#demo"
             className="flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-400 to-violet-500 px-7 py-3 text-sm font-semibold text-black transition-transform hover:scale-105"
           >
             <Play className="h-4 w-4 fill-black" />
-            {t.hero.watch}
+            {t.hero.tryLive}
           </a>
           <a
-            href="#demo"
+            href="#solutions"
             className="glass flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-zinc-200 transition-colors hover:text-white"
           >
-            {t.hero.tryLive}
+            {t.hero.watch}
+            <ArrowUpRight className="h-4 w-4" />
           </a>
           <a
             href={meta.links.github}
@@ -100,7 +101,7 @@ export default function Hero() {
           {meta.stats.map((s) => (
             <div
               key={s.label}
-              className="flex flex-col items-center bg-[#050508]/80 py-4 backdrop-blur-sm"
+              className="flex flex-col items-start bg-[#050508]/65 px-6 py-5 backdrop-blur-sm"
             >
               <span className="font-mono text-lg font-bold text-cyan-300 sm:text-xl">
                 {pick(s, "value", lang)}
@@ -114,7 +115,7 @@ export default function Hero() {
       </motion.div>
 
       <motion.a
-        href="#how"
+        href="#solutions"
         aria-label={t.hero.scrollDown}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

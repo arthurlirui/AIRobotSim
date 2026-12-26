@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { getMetadata, getModules, pick } from "@/lib/content";
 import { useI18n } from "@/lib/i18n";
-import { GithubIcon } from "@/components/icons";
+import { GithubIcon, LogoMark } from "@/components/icons";
 
 export default function Footer() {
   const { lang, t } = useI18n();
@@ -11,9 +11,9 @@ export default function Footer() {
   const modules = getModules();
 
   const SECTION_LINKS = [
+    { href: "/#solutions", label: t.nav.solutions },
+    { href: "/#demo", label: t.nav.demo },
     { href: "/#how", label: t.nav.how },
-    { href: "/#features", label: t.nav.features },
-    { href: "/#videos", label: t.nav.videos },
     { href: "/#pipeline", label: t.nav.pipeline },
     { href: "/#faq", label: t.nav.faq },
   ];
@@ -25,9 +25,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr,1fr,1fr,1fr]">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-cyan-400 to-violet-500 font-mono text-xs font-bold text-black">
-                A
-              </span>
+              <LogoMark className="h-9 w-auto shrink-0" />
               <span className="font-mono text-sm font-semibold">
                 {meta.name} <span className="text-zinc-500">{meta.version}</span>
               </span>
