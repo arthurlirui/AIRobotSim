@@ -1,10 +1,10 @@
 {
   "name": "AIRobotSim",
   "version": "v1.2.0",
-  "tagline": "把真实世界交给仿真",
-  "tagline_en": "Real world to simulation",
-  "description": "街道、机器人与无线链路，都被重建为可计算的世界。以计算机图形学与计算机视觉为核心引擎，3DGS 高保真重建作空间底座，真实 URDF 机器人作行为主体，物理级传感器与通信模型作感知通道，让每一次决策先在仿真中排练，再走进现实。",
-  "description_en": "Streets, robots and radio links become computable worlds. Computer graphics and vision drive the core engine: 3DGS high-fidelity reconstruction as the spatial foundation, real URDF robots as actors, and physics-grade sensor and communication models as perception channels. Every decision is rehearsed in simulation before it meets reality.",
+  "tagline": "构建你的世界",
+  "tagline_en": "Build Your World",
+  "description": "使用真实仿真技术，模拟世界的运转。",
+  "description_en": "Realistic simulation technology models how the world works.",
   "stats": [
     {
       "label": "机器人运动形态",

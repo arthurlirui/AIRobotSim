@@ -23,10 +23,10 @@ const en = {
   },
   hero: {
     badge: "Open source · Graphics × Vision, full stack",
-    titleA: "Real world",
-    titleB: "to simulation",
+    titleA: "Build Your",
+    titleB: "World",
     subtitle:
-      "Streets, robots and radio links become computable worlds. Every decision is rehearsed in simulation before it meets reality.",
+      "Realistic simulation technology models how the world works.",
     watch: "Watch demos",
     tryLive: "Try it live",
     scrollDown: "Scroll down",
@@ -313,10 +313,10 @@ const zh: Strings = {
   },
   hero: {
     badge: "开源 · 图形学 × 视觉全栈",
-    titleA: "把真实世界",
-    titleB: "交给仿真",
+    titleA: "Build Your",
+    titleB: "World",
     subtitle:
-      "街道、机器人与无线链路，都被重建为可计算的世界。每一次决策，先在仿真中排练，再走进现实。",
+      "使用真实仿真技术，模拟世界的运转。",
     watch: "观看演示",
     tryLive: "在线体验",
     scrollDown: "向下滚动",
